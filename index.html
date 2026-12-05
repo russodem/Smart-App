@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Emergency Go-Bag Health Record</title>
+  <title>Emergency &amp; Urgent Care Health Summary</title>
   <script src="https://cdn.jsdelivr.net/npm/fhirclient@3.0.1/bundle/fhir-client.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
   <style>
@@ -208,7 +208,7 @@
     table.results-table th,
     table.results-table td {
       text-align: left;
-      padding: 0.75rem 0.5rem;
+      padding: 0.7rem 0.5rem;
       border-bottom: 1px solid var(--border);
       vertical-align: top;
     }
@@ -330,7 +330,7 @@
   <div class="container">
     <header>
       <div class="header-title-group">
-        <span class="eyebrow">Urgent Care Go-Bag Summary</span>
+        <span class="eyebrow">Emergency &amp; Urgent Care Summary</span>
         <h1 id="page-title">Patient Health Record</h1>
       </div>
       <button type="button" id="sign-out-btn" class="btn" hidden>Sign out</button>
@@ -338,7 +338,7 @@
 
     <!-- Loading banner shown while Patient and clinical requests are in flight -->
     <div id="loading-banner" class="banner" role="status" aria-live="polite">
-      Loading your emergency health summary...
+      Loading your clinical summary...
     </div>
 
     <!-- Error banner for sign-in or patient load failures -->
@@ -379,15 +379,15 @@
         </dl>
       </section>
 
-      <!-- 2. Emergency Triage Priority: Allergies -->
-      <section class="card card-priority" aria-labelledby="allergies-heading">
+      <!-- 2. Allergies (Amber highlight applied dynamically ONLY when allergies are present) -->
+      <section id="allergies-card" class="card" aria-labelledby="allergies-heading">
         <h2 id="allergies-heading">Allergies &amp; Reactions</h2>
         <p id="allergies-empty" class="item-meta">No known allergies recorded in this sandbox record.</p>
         <ul id="allergies-list" class="clinical-list" hidden></ul>
       </section>
 
-      <!-- 3. Active Medications (with High-Alert Triage Flags) -->
-      <section class="card card-priority" aria-labelledby="meds-heading">
+      <!-- 3. Active Medications (Amber highlight applied dynamically ONLY when high-alert meds are present) -->
+      <section id="meds-card" class="card" aria-labelledby="meds-heading">
         <h2 id="meds-heading">Active Medications</h2>
         <p id="meds-empty" class="item-meta">No active medications recorded in this sandbox record.</p>
         <ul id="meds-list" class="clinical-list" hidden></ul>
@@ -400,34 +400,85 @@
         <ul id="conditions-list" class="clinical-list" hidden></ul>
       </section>
 
-      <!-- 5. Baseline Vitals & Labs -->
-      <section class="card" aria-labelledby="results-heading">
-        <h2 id="results-heading">Recent results</h2>
+      <!-- 5. Vital Signs -->
+      <section class="card" aria-labelledby="vitals-heading">
+        <h2 id="vitals-heading">Vital Signs</h2>
 
         <div id="obs-error" class="banner banner-error" role="alert" hidden></div>
-        <p id="obs-empty" class="banner" hidden>
-          The sandbox patient has no matching observations.
+        <p id="vitals-empty" class="banner" hidden>
+          The sandbox patient has no recorded vital signs.
         </p>
 
-        <table id="results-table" class="results-table" aria-label="Recent clinical observations">
+        <table class="results-table" aria-label="Most recent vital signs">
           <thead>
             <tr>
-              <th scope="col">Measure</th>
+              <th scope="col">Vital Sign</th>
               <th scope="col">Result</th>
               <th scope="col">Date</th>
             </tr>
           </thead>
           <tbody>
             <tr>
+              <td class="result-label">Blood pressure</td>
+              <td class="result-value" id="val-bp">Not recorded</td>
+              <td class="result-date" id="date-bp">—</td>
+            </tr>
+            <tr>
+              <td class="result-label">Heart rate</td>
+              <td class="result-value" id="val-hr">Not recorded</td>
+              <td class="result-date" id="date-hr">—</td>
+            </tr>
+            <tr>
+              <td class="result-label">Respiratory rate</td>
+              <td class="result-value" id="val-rr">Not recorded</td>
+              <td class="result-date" id="date-rr">—</td>
+            </tr>
+            <tr>
+              <td class="result-label">Body temperature</td>
+              <td class="result-value" id="val-temp">Not recorded</td>
+              <td class="result-date" id="date-temp">—</td>
+            </tr>
+            <tr>
+              <td class="result-label">Oxygen saturation (SpO₂)</td>
+              <td class="result-value" id="val-spo2">Not recorded</td>
+              <td class="result-date" id="date-spo2">—</td>
+            </tr>
+            <tr>
               <td class="result-label">Height</td>
               <td class="result-value" id="val-height">Not recorded</td>
               <td class="result-date" id="date-height">—</td>
             </tr>
             <tr>
-              <td class="result-label">Blood pressure</td>
-              <td class="result-value" id="val-bp">Not recorded</td>
-              <td class="result-date" id="date-bp">—</td>
+              <td class="result-label">Weight</td>
+              <td class="result-value" id="val-weight">Not recorded</td>
+              <td class="result-date" id="date-weight">—</td>
             </tr>
+            <tr>
+              <td class="result-label">BMI</td>
+              <td class="result-value" id="val-bmi">Not recorded</td>
+              <td class="result-date" id="date-bmi">—</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- 6. Recent Labs -->
+      <section class="card" aria-labelledby="labs-heading">
+        <h2 id="labs-heading">Recent Labs</h2>
+
+        <p id="labs-empty" class="banner" hidden>
+          The sandbox patient has no matching lipid results.
+        </p>
+
+        <table class="results-table" aria-label="Recent laboratory results">
+          <thead>
+            <tr>
+              <th scope="col">Lab</th>
+              <th scope="col">Result</th>
+              <th scope="col">Date</th>
+            </tr>
+          </thead>
+          <tbody>
             <tr>
               <td class="result-label">HDL</td>
               <td class="result-value" id="val-hdl">Not recorded</td>
@@ -442,16 +493,16 @@
         </table>
       </section>
 
-      <!-- 6. Immunizations -->
+      <!-- 7. Immunizations -->
       <section class="card" aria-labelledby="immunizations-heading">
         <h2 id="immunizations-heading">Immunizations</h2>
         <p id="immunizations-empty" class="item-meta">No immunizations recorded in this sandbox record.</p>
         <ul id="immunizations-list" class="clinical-list" hidden></ul>
       </section>
 
-      <!-- 7. SMART Health Link (IPS QR Code) Generator -->
+      <!-- 8. SMART Health Link (IPS QR Code) Generator -->
       <section class="card" aria-labelledby="shl-heading">
-        <h2 id="shl-heading">Share Emergency Go-Bag (SMART Health Link)</h2>
+        <h2 id="shl-heading">Share Emergency &amp; Urgent Care Summary (SMART Health Link)</h2>
         <p class="item-meta">
           Generates an encrypted International Patient Summary (IPS) FHIR bundle and scannable QR code for urgent care check-in.
         </p>
@@ -467,7 +518,7 @@
           <div class="shl-details">
             <strong>Scan at Urgent Care Check-In</strong>
             <p class="item-meta" style="margin: 0.25rem 0;">
-              Encrypted with a 256-bit key. The key stays inside this link and QR code.
+              Encrypted with a 256-bit key. The decryption key stays inside this link and QR code.
             </p>
             <div id="shl-uri-display" class="shl-uri-box"></div>
             <button type="button" id="copy-shl-btn" class="btn">Copy Link</button>
@@ -486,11 +537,18 @@
     var SHL_DEMO_SERVER = "https://api.vaxx.link/api/shl";
     var SHL_VIEWER_BASE = "https://viewer.tcpdev.org/#";
 
+    // LOINC code mappings for Vital Signs and Labs (includes standard R4 and Synthea variants)
     var LOINC_GROUPS = {
-      height: ["8302-2", "8306-3"],
       bpPanel: ["85354-9", "55284-4"],
       systolic: ["8480-6"],
       diastolic: ["8462-4"],
+      heartRate: ["8867-4"],
+      respRate: ["9279-1"],
+      temperature: ["8310-5", "8331-1"],
+      spo2: ["59408-5", "2708-6", "20564-1"],
+      height: ["8302-2", "8306-3"],
+      weight: ["29463-7", "3141-9"],
+      bmi: ["39156-5"],
       hdl: ["2085-9"],
       ldl: ["13457-7", "18262-6", "2089-1"]
     };
@@ -516,7 +574,6 @@
     /**
      * Safely formats the patient's display name from FHIR HumanName[].
      * Does not request external data; reads patient.name (text, given, and family arrays).
-     * The student sees the patient's readable full name or "Unknown patient" if missing.
      */
     function formatPatientName(patient) {
       if (!patient || !Array.isArray(patient.name) || patient.name.length === 0) {
@@ -534,8 +591,6 @@
 
     /**
      * Extracts a readable label from any FHIR CodeableConcept (text, coding[0].display, or code).
-     * Does not request external data; reads codeableConcept.text and codeableConcept.coding[].
-     * Used across allergies, conditions, medications, and immunizations.
      */
     function getConceptDisplay(concept, fallback) {
       if (!concept) {
@@ -558,8 +613,6 @@
 
     /**
      * Calculates age in whole years from a FHIR birthDate string (YYYY-MM-DD).
-     * Does not request external data; reads patient.birthDate.
-     * The student sees the patient's current age in years or "Not recorded" if unavailable.
      */
     function calculateAge(birthDateStr) {
       if (!birthDateStr || typeof birthDateStr !== "string") {
@@ -587,8 +640,6 @@
 
     /**
      * Formats an ISO date/datetime string into a readable local date.
-     * Does not request external data; reads effectiveDateTime, issued, onsetDateTime, or occurrenceDateTime.
-     * The student sees a clean date (e.g., "Nov 14, 2024") or "—" when no date exists.
      */
     function formatDate(dateStr) {
       if (!dateStr || typeof dateStr !== "string") {
@@ -624,7 +675,7 @@
       if (!quantity || typeof quantity.value !== "number") {
         return null;
       }
-      var rounded = Math.round(quantity.value * 100) / 100;
+      var rounded = Math.round(quantity.value * 10) / 10;
       var unit = quantity.unit || quantity.code || "";
       return (rounded + " " + unit).trim();
     }
@@ -682,7 +733,7 @@
 
     function renderPatientIdentity(patient) {
       var fullName = formatPatientName(patient);
-      document.title = fullName + " — Emergency Go-Bag";
+      document.title = fullName + " — Emergency & Urgent Care Summary";
       document.getElementById("page-title").textContent = fullName + " — Health Record";
       document.getElementById("patient-name").textContent = fullName;
 
@@ -704,36 +755,48 @@
       return Boolean(formattedVal);
     }
 
+    /**
+     * Populates both the Vital Signs table and the Recent Labs table from Observation resources.
+     * Reads BP, HR, RR, Temp, SpO2, Height, Weight, BMI, HDL, and LDL.
+     */
     function renderObservations(observations) {
-      var hasHeight = renderSingleRow(observations, LOINC_GROUPS.height, "val-height", "date-height");
-
       var bp = extractBloodPressure(observations);
       document.getElementById("val-bp").textContent = bp.text;
       document.getElementById("date-bp").textContent = bp.date;
 
+      var hasHr = renderSingleRow(observations, LOINC_GROUPS.heartRate, "val-hr", "date-hr");
+      var hasRr = renderSingleRow(observations, LOINC_GROUPS.respRate, "val-rr", "date-rr");
+      var hasTemp = renderSingleRow(observations, LOINC_GROUPS.temperature, "val-temp", "date-temp");
+      var hasSpo2 = renderSingleRow(observations, LOINC_GROUPS.spo2, "val-spo2", "date-spo2");
+      var hasHeight = renderSingleRow(observations, LOINC_GROUPS.height, "val-height", "date-height");
+      var hasWeight = renderSingleRow(observations, LOINC_GROUPS.weight, "val-weight", "date-weight");
+      var hasBmi = renderSingleRow(observations, LOINC_GROUPS.bmi, "val-bmi", "date-bmi");
+
+      var anyVitalFound = bp.found || hasHr || hasRr || hasTemp || hasSpo2 || hasHeight || hasWeight || hasBmi;
+      document.getElementById("vitals-empty").hidden = anyVitalFound;
+
       var hasHdl = renderSingleRow(observations, LOINC_GROUPS.hdl, "val-hdl", "date-hdl");
       var hasLdl = renderSingleRow(observations, LOINC_GROUPS.ldl, "val-ldl", "date-ldl");
-
-      var anyFound = hasHeight || bp.found || hasHdl || hasLdl;
-      document.getElementById("obs-empty").hidden = anyFound;
+      document.getElementById("labs-empty").hidden = (hasHdl || hasLdl);
     }
 
     /**
-     * Renders AllergyIntolerance resources into the priority triage card.
-     * Does not request external data; reads AllergyIntolerance.code, criticality, and reaction[].
-     * The student sees each allergen with its criticality or reaction label.
+     * Renders AllergyIntolerance resources and applies the amber priority border ONLY if allergies exist.
      */
     function renderAllergies(allergies) {
+      var cardEl = document.getElementById("allergies-card");
       var listEl = document.getElementById("allergies-list");
       var emptyEl = document.getElementById("allergies-empty");
       listEl.innerHTML = "";
 
       if (!allergies || allergies.length === 0) {
+        cardEl.classList.remove("card-priority");
         emptyEl.hidden = false;
         listEl.hidden = true;
         return;
       }
 
+      cardEl.classList.add("card-priority");
       emptyEl.hidden = true;
       listEl.hidden = false;
 
@@ -765,11 +828,10 @@
     }
 
     /**
-     * Renders active MedicationRequest resources and flags high-alert classes for urgent care triage.
-     * Does not request external data; reads medicationCodeableConcept, status, and authoredOn.
-     * The student sees active medications with clear text badges on high-alert drugs.
+     * Renders active MedicationRequest resources and highlights the card only if high-alert meds are found.
      */
     function renderMedications(medications) {
+      var cardEl = document.getElementById("meds-card");
       var listEl = document.getElementById("meds-list");
       var emptyEl = document.getElementById("meds-empty");
       listEl.innerHTML = "";
@@ -779,6 +841,7 @@
       });
 
       if (activeMeds.length === 0) {
+        cardEl.classList.remove("card-priority");
         emptyEl.hidden = false;
         listEl.hidden = true;
         return;
@@ -786,11 +849,15 @@
 
       emptyEl.hidden = true;
       listEl.hidden = false;
+      var anyHighAlert = false;
 
       activeMeds.forEach(function (med) {
         var label = getConceptDisplay(med.medicationCodeableConcept, "Unnamed medication");
         var lower = label.toLowerCase();
         var isHighAlert = HIGH_ALERT_KEYWORDS.some(function (kw) { return lower.indexOf(kw) !== -1; });
+        if (isHighAlert) {
+          anyHighAlert = true;
+        }
 
         var li = document.createElement("li");
         var nameSpan = document.createElement("span");
@@ -812,13 +879,14 @@
         li.appendChild(metaSpan);
         listEl.appendChild(li);
       });
+
+      if (anyHighAlert) {
+        cardEl.classList.add("card-priority");
+      } else {
+        cardEl.classList.remove("card-priority");
+      }
     }
 
-    /**
-     * Renders active Condition resources into the Active Health Conditions section.
-     * Does not request external data; reads Condition.code, clinicalStatus, and onsetDateTime.
-     * The student sees active diagnoses and onset dates clearly listed.
-     */
     function renderConditions(conditions) {
       var listEl = document.getElementById("conditions-list");
       var emptyEl = document.getElementById("conditions-empty");
@@ -856,11 +924,6 @@
       });
     }
 
-    /**
-     * Renders Immunization resources into the Immunizations card.
-     * Does not request external data; reads Immunization.vaccineCode and occurrenceDateTime.
-     * The student sees vaccine names and administration dates.
-     */
     function renderImmunizations(immunizations) {
       var listEl = document.getElementById("immunizations-list");
       var emptyEl = document.getElementById("immunizations-empty");
@@ -891,11 +954,6 @@
       });
     }
 
-    /**
-     * Helper to fetch a FHIR resource list safely for the signed-in patient.
-     * Requests GET /<resourceType>?patient=<cleanId>&_count=100 via the SMART client.
-     * Returns an array of matching resources, or an empty array if that resource type has none.
-     */
     function fetchResourceArray(client, query, expectedType) {
       return client.request(query)
         .then(function (bundle) {
@@ -909,11 +967,6 @@
         });
     }
 
-    /**
-     * Loads Observations, Allergies, Medications, Conditions, and Immunizations for the patient.
-     * Requests read-only FHIR R4 endpoints scoped strictly to cleanId.
-     * Updates both the UI sections and currentRecordState for the IPS bundle generator.
-     */
     function fetchAllClinicalData(client, patientId) {
       var cleanId = String(patientId).replace(/^Patient\//, "");
 
@@ -928,7 +981,7 @@
         })
         .catch(function (err) {
           var obsError = document.getElementById("obs-error");
-          obsError.textContent = "Unable to load recent results right now. (" +
+          obsError.textContent = "Unable to load vital signs and labs right now. (" +
             (err && err.message ? err.message : "Observation request failed") + ")";
           obsError.hidden = false;
         });
@@ -972,11 +1025,6 @@
       return Promise.all([obsPromise, allergiesPromise, medsPromise, conditionsPromise, immunizationsPromise]);
     }
 
-    /**
-     * Assembles a FHIR R4 International Patient Summary (IPS) Document Bundle.
-     * Does not request external data; combines currentRecordState into a Composition + clinical entries.
-     * Returns a valid FHIR Bundle (type: "document") ready for encryption and QR sharing.
-     */
     function buildIPSBundle() {
       var patient = currentRecordState.patient;
       var nowIso = new Date().toISOString();
@@ -1001,7 +1049,7 @@
         },
         subject: { reference: patientRef },
         date: nowIso,
-        author: [{ display: "Emergency Go-Bag SMART App" }],
+        author: [{ display: "Emergency & Urgent Care Summary SMART App" }],
         title: "International Patient Summary — " + formatPatientName(patient),
         section: [
           {
@@ -1057,9 +1105,6 @@
       };
     }
 
-    /**
-     * Converts an ArrayBuffer or Uint8Array to URL-safe Base64url string without padding.
-     */
     function toBase64Url(buffer) {
       var bytes = buffer instanceof Uint8Array ? buffer : new Uint8Array(buffer);
       var binary = "";
@@ -1069,12 +1114,6 @@
       return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
     }
 
-    /**
-     * Encrypts the IPS Bundle with a 256-bit AES-GCM key, posts it to the SHLink demo host,
-     * and constructs a spec-compliant shlink:/ URI + QR code.
-     * Requests POST https://api.vaxx.link/api/shl with the encrypted JWE payload.
-     * The student sees the scannable QR code, copyable link, and IPS JSON preview.
-     */
     function createHealthLink() {
       var btn = document.getElementById("create-shl-btn");
       var statusEl = document.getElementById("shl-status");
@@ -1101,7 +1140,6 @@
         })
         .then(function (cipherBuffer) {
           var cipherBytes = new Uint8Array(cipherBuffer);
-          // Compact JWE serialization (header.encryptedKey.iv.ciphertext.tag)
           var tagLength = 16;
           var bodyBytes = cipherBytes.slice(0, cipherBytes.length - tagLength);
           var tagBytes = cipherBytes.slice(cipherBytes.length - tagLength);
@@ -1139,7 +1177,7 @@
               var shlPayload = {
                 url: manifestData.url,
                 key: keyB64Url,
-                label: "Emergency Go-Bag IPS — " + formatPatientName(currentRecordState.patient)
+                label: "Emergency & Urgent Care IPS — " + formatPatientName(currentRecordState.patient)
               };
               return SHL_VIEWER_BASE + "shlink:/" + toBase64Url(new TextEncoder().encode(JSON.stringify(shlPayload)));
             });
@@ -1158,11 +1196,10 @@
             "). Your IPS Bundle JSON was still generated and can be inspected below.";
           errEl.hidden = false;
 
-          // Render a local shlink:/ demo URI QR code so QR rendering can still be verified offline
           var fallbackPayload = {
             url: "https://example.org/shl/demo-manifest",
             key: keyB64Url,
-            label: "Emergency Go-Bag IPS — " + formatPatientName(currentRecordState.patient)
+            label: "Emergency & Urgent Care IPS — " + formatPatientName(currentRecordState.patient)
           };
           var fallbackUri = "shlink:/" + toBase64Url(new TextEncoder().encode(JSON.stringify(fallbackPayload)));
           drawQRCode(fallbackUri);
@@ -1171,10 +1208,6 @@
         });
     }
 
-    /**
-     * Renders a scannable QR code on the page for a given SMART Health Link URI.
-     * Does not request external data; uses QRCode() from qrcodejs to draw onto #qr-container.
-     */
     function drawQRCode(shlinkUri) {
       var qrContainer = document.getElementById("qr-container");
       qrContainer.innerHTML = "";
@@ -1206,9 +1239,6 @@
       }
     });
 
-    /**
-     * Clears SMART session state from browser storage and switches the UI to the signed-out view.
-     */
     function signOut() {
       try {
         sessionStorage.clear();
@@ -1219,13 +1249,12 @@
       document.getElementById("page-error").hidden = true;
       document.getElementById("sign-out-btn").hidden = true;
       document.getElementById("page-title").textContent = "Patient Health Record";
-      document.title = "Emergency Go-Bag Health Record";
+      document.title = "Emergency & Urgent Care Health Summary";
       document.getElementById("signed-out-view").hidden = false;
     }
 
     document.getElementById("sign-out-btn").addEventListener("click", signOut);
 
-    // 1. Check for OAuth2 redirect errors (?error=invalid_scope, etc.) BEFORE reading any cached session
     var urlParams = new URLSearchParams(window.location.search);
     var oauthError = urlParams.get("error");
     var oauthErrorDesc = urlParams.get("error_description");
@@ -1242,7 +1271,6 @@
       pageError.hidden = false;
       document.getElementById("signed-out-view").hidden = false;
     } else {
-      // 2. Complete SMART on FHIR OAuth2 handshake, load Patient, then load all IPS clinical resources
       FHIR.oauth2.ready()
         .then(function (client) {
           document.getElementById("sign-out-btn").hidden = false;
