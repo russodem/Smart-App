@@ -82,20 +82,15 @@
       cursor: pointer;
     }
 
+    .btn:hover,
+    .btn:focus {
+      background: #f3f4f6;
+    }
+
     .btn-primary {
       background: var(--accent);
       border-color: var(--accent);
       color: #ffffff;
-    }
-
-    .btn-primary:hover,
-    .btn-primary:focus {
-      background: var(--accent-hover);
-    }
-
-    .btn:hover,
-    .btn:focus {
-      background: #f3f4f6;
     }
 
     .btn-primary:hover,
@@ -304,14 +299,15 @@
   </div>
 
   <script>
-    var TARGET_CODES = [
-      "8302-2",  // Height
-      "85354-9", // Blood pressure panel
-      "8480-6",  // Systolic blood pressure
-      "8462-4",  // Diastolic blood pressure
-      "2085-9",  // HDL
-      "13457-7"  // LDL
-    ];
+    // LOINC code lists (includes standard R4 and common Synthea variants for Height and LDL)
+    var LOINC_GROUPS = {
+      height: ["8302-2", "8306-3"],
+      bpPanel: ["85354-9", "55284-4"],
+      systolic: ["8480-6"],
+      diastolic: ["8462-4"],
+      hdl: ["2085-9"],
+      ldl: ["13457-7", "18262-6", "2089-1"]
+    };
 
     /**
      * Safely formats the patient's display name from FHIR HumanName[].
@@ -393,16 +389,16 @@
     }
 
     /**
-     * Checks whether a FHIR CodeableConcept contains a specific LOINC code.
+     * Checks whether a FHIR CodeableConcept contains any LOINC code in targetCodes.
      * Does not request external data; reads codeableConcept.coding[].code.
      * Helps match incoming Observation resources and blood pressure components to the 4 display rows.
      */
-    function hasLoincCode(codeableConcept, targetCode) {
+    function hasAnyLoincCode(codeableConcept, targetCodes) {
       if (!codeableConcept || !Array.isArray(codeableConcept.coding)) {
         return false;
       }
       return codeableConcept.coding.some(function (c) {
-        return c && c.code === targetCode;
+        return c && targetCodes.indexOf(c.code) !== -1;
       });
     }
 
@@ -415,18 +411,19 @@
       if (!quantity || typeof quantity.value !== "number") {
         return null;
       }
+      var rounded = Math.round(quantity.value * 100) / 100;
       var unit = quantity.unit || quantity.code || "";
-      return (quantity.value + " " + unit).trim();
+      return (rounded + " " + unit).trim();
     }
 
     /**
-     * Finds the single most recent Observation matching a target LOINC code.
+     * Finds the single most recent Observation matching any code in targetCodes.
      * Does not request external data; reads an array of Observation resources and sorts by date.
      * Ensures the student sees the latest result when multiple historical entries exist.
      */
-    function getMostRecentByCode(observations, loincCode) {
+    function getMostRecentByCodes(observations, targetCodes) {
       var matching = observations.filter(function (obs) {
-        return obs && obs.resourceType === "Observation" && hasLoincCode(obs.code, loincCode);
+        return obs && obs.resourceType === "Observation" && hasAnyLoincCode(obs.code, targetCodes);
       });
       if (matching.length === 0) {
         return null;
@@ -443,40 +440,42 @@
      * The student sees blood pressure formatted as "120/80 mmHg" with its result date, or "Not recorded".
      */
     function extractBloodPressure(observations) {
-      var panel = getMostRecentByCode(observations, "85354-9");
+      var panel = getMostRecentByCodes(observations, LOINC_GROUPS.bpPanel);
       if (panel && Array.isArray(panel.component)) {
-        var sysComp = panel.component.find(function (c) { return hasLoincCode(c.code, "8480-6"); });
-        var diaComp = panel.component.find(function (c) { return hasLoincCode(c.code, "8462-4"); });
+        var sysComp = panel.component.find(function (c) { return hasAnyLoincCode(c.code, LOINC_GROUPS.systolic); });
+        var diaComp = panel.component.find(function (c) { return hasAnyLoincCode(c.code, LOINC_GROUPS.diastolic); });
         var sysQty = sysComp && sysComp.valueQuantity;
         var diaQty = diaComp && diaComp.valueQuantity;
 
         if (sysQty && typeof sysQty.value === "number" && diaQty && typeof diaQty.value === "number") {
-          var unit = sysQty.unit || diaQty.unit || sysQty.code || diaQty.code || "";
+          var unit = sysQty.unit || diaQty.unit || sysQty.code || diaQty.code || "mmHg";
           var rawDate = panel.effectiveDateTime || panel.issued || "";
           return {
-            text: (sysQty.value + "/" + diaQty.value + " " + unit).trim(),
+            found: true,
+            text: (Math.round(sysQty.value) + "/" + Math.round(diaQty.value) + " " + unit).trim(),
             date: rawDate ? formatDate(rawDate) : "—"
           };
         }
       }
 
       // Fallback if the FHIR server stores systolic and diastolic as separate Observation resources
-      var sysObs = getMostRecentByCode(observations, "8480-6");
-      var diaObs = getMostRecentByCode(observations, "8462-4");
+      var sysObs = getMostRecentByCodes(observations, LOINC_GROUPS.systolic);
+      var diaObs = getMostRecentByCodes(observations, LOINC_GROUPS.diastolic);
       var sysSolo = sysObs && sysObs.valueQuantity;
       var diaSolo = diaObs && diaObs.valueQuantity;
 
       if (sysSolo && typeof sysSolo.value === "number" && diaSolo && typeof diaSolo.value === "number") {
-        var soloUnit = sysSolo.unit || diaSolo.unit || sysSolo.code || diaSolo.code || "";
+        var soloUnit = sysSolo.unit || diaSolo.unit || sysSolo.code || diaSolo.code || "mmHg";
         var soloDate = (sysObs && (sysObs.effectiveDateTime || sysObs.issued)) ||
                        (diaObs && (diaObs.effectiveDateTime || diaObs.issued)) || "";
         return {
-          text: (sysSolo.value + "/" + diaSolo.value + " " + soloUnit).trim(),
+          found: true,
+          text: (Math.round(sysSolo.value) + "/" + Math.round(diaSolo.value) + " " + soloUnit).trim(),
           date: soloDate ? formatDate(soloDate) : "—"
         };
       }
 
-      return { text: "Not recorded", date: "—" };
+      return { found: false, text: "Not recorded", date: "—" };
     }
 
     /**
@@ -503,13 +502,14 @@
      * Does not request external data; reads valueQuantity, effectiveDateTime, and issued on the Observation.
      * The student sees the value + unit and date, or "Not recorded" if missing.
      */
-    function renderSingleRow(observations, loincCode, valElementId, dateElementId) {
-      var obs = getMostRecentByCode(observations, loincCode);
+    function renderSingleRow(observations, targetCodes, valElementId, dateElementId) {
+      var obs = getMostRecentByCodes(observations, targetCodes);
       var formattedVal = obs ? formatQuantity(obs.valueQuantity) : null;
       var rawDate = obs ? (obs.effectiveDateTime || obs.issued) : "";
 
       document.getElementById(valElementId).textContent = formattedVal || "Not recorded";
       document.getElementById(dateElementId).textContent = formattedVal && rawDate ? formatDate(rawDate) : "—";
+      return Boolean(formattedVal);
     }
 
     /**
@@ -518,35 +518,32 @@
      * The student sees Height, Blood pressure, HDL, and LDL values or a clear empty state.
      */
     function renderObservations(observations) {
-      var emptyNotice = document.getElementById("obs-empty");
-      if (!Array.isArray(observations) || observations.length === 0) {
-        emptyNotice.hidden = false;
-      } else {
-        emptyNotice.hidden = true;
-      }
-
-      renderSingleRow(observations, "8302-2", "val-height", "date-height");
+      var hasHeight = renderSingleRow(observations, LOINC_GROUPS.height, "val-height", "date-height");
 
       var bp = extractBloodPressure(observations);
       document.getElementById("val-bp").textContent = bp.text;
       document.getElementById("date-bp").textContent = bp.date;
 
-      renderSingleRow(observations, "2085-9", "val-hdl", "date-hdl");
-      renderSingleRow(observations, "13457-7", "val-ldl", "date-ldl");
+      var hasHdl = renderSingleRow(observations, LOINC_GROUPS.hdl, "val-hdl", "date-hdl");
+      var hasLdl = renderSingleRow(observations, LOINC_GROUPS.ldl, "val-ldl", "date-ldl");
+
+      var anyFound = hasHeight || bp.found || hasHdl || hasLdl;
+      var emptyNotice = document.getElementById("obs-empty");
+      emptyNotice.hidden = anyFound;
     }
 
     /**
      * Queries the FHIR R4 server for Observation resources belonging only to the signed-in patient.
-     * Requests GET /Observation?patient=<patientId>&code=<loincCodes> using the authorized SMART client.
-     * Reads Bundle.entry[].resource and passes the observations to renderObservations().
+     * Requests GET /Observation?patient=<cleanId>&_sort=-date&_count=200 using the authorized SMART client.
+     * Reads Bundle.entry[].resource and filters client-side for Height, Blood Pressure, HDL, and LDL.
      * The student sees the loaded vitals/labs or a plain-language error while patient identity stays visible.
      */
     function fetchPatientObservations(client, patientId) {
-      var query = "Observation?patient=" + encodeURIComponent(patientId) +
-                  "&code=" + encodeURIComponent(TARGET_CODES.join(",")) +
-                  "&_count=100";
+      var cleanId = String(patientId).replace(/^Patient\//, "");
+      var query = "Observation?patient=" + encodeURIComponent(cleanId) +
+                  "&_sort=-date&_count=200";
 
-      return client.request(query, { pageLimit: 0 })
+      return client.request(query)
         .then(function (bundle) {
           var entries = (bundle && Array.isArray(bundle.entry)) ? bundle.entry : [];
           var observations = entries
