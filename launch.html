@@ -1,48 +1,59 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Sign in | SMART Patient App</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Launching Patient Record...</title>
   <script src="https://cdn.jsdelivr.net/npm/fhirclient@3.0.1/bundle/fhir-client.js"></script>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: #1f2937;
+      background-color: #f8fafc;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 1rem;
+      line-height: 1.5;
+    }
+    .status-box {
+      background: #ffffff;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      padding: 1.5rem 2rem;
+      max-width: 420px;
+      width: 100%;
+    }
+    .error {
+      color: #991b1b;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      padding: 0.75rem;
+      border-radius: 6px;
+      margin-top: 1rem;
+    }
+  </style>
 </head>
 <body>
-  <main>
-    <h1>Starting patient sign-in…</h1>
-    <p>You are leaving this page for the SMART sandbox. Sign in there as the patient, then the sandbox sends you back here.</p>
-    <p id="error"></p>
+  <main class="status-box" role="status" aria-live="polite">
+    <h1>Connecting to Health Record</h1>
+    <p id="launch-message">Redirecting to sign-in...</p>
+    <div id="launch-error" class="error" hidden></div>
   </main>
+
   <script>
-    // Patient standalone against the SMART Health IT R4 sandbox.
-    // The sandbox reads the "/sim/..." segment and shows a patient login
-    // because the launch type is patient-standalone (the 3 below).
-    // A different iss on the query string wins, so the SMART Launcher can
-    // still start this same page.
-    var launchOptions = [
-      3, "", "", "AUTO",
-      0, 0, 0,
-      "", "", "", "", "", "", "",
-      0, 1, ""
-    ];
-
-    var sandboxIss = "https://launch.smarthealthit.org/v/r4/sim/"
-      + btoa(JSON.stringify(launchOptions)).replace(/=+$/g, "").replace(/\+/g, "-").replace(/\//g, "_")
-      + "/fhir";
-
-    // authorize() redirects the browser. Code after it does not run
-    // unless the sandbox cannot be reached.
+    // Starts the SMART on FHIR OAuth2 sign-in flow with read-only Patient and Observation scopes.
     FHIR.oauth2.authorize({
-      // Public client. The sandbox does not require a registered secret.
       clientId: "my_web_app",
-      // launch/patient asks the sandbox to pick the patient during sign-in.
-      scope: "launch/patient openid fhirUser patient/Patient.read patient/AllergyIntolerance.read patient/Condition.read patient/MedicationRequest.read patient/Immunization.read patient/Observation.read",
-      // Must be this app's index.html. fhir-client turns the relative URL
-      // into the full GitHub Pages URL before sending it.
-      redirectUri: "index.html",
-      iss: sandboxIss
-    }).catch(function (error) {
-      document.querySelector("h1").textContent = "Could not start sign-in";
-      document.getElementById("error").textContent = error.message || String(error);
+      scope: "launch/patient openid fhirUser patient/Patient.read patient/Observation.read",
+      redirectUri: "index.html"
+    }).catch(function (err) {
+      var errorBox = document.getElementById("launch-error");
+      document.getElementById("launch-message").textContent = "Sign-in could not start.";
+      errorBox.textContent = "Error details: " + (err && err.message ? err.message : String(err));
+      errorBox.hidden = false;
     });
   </script>
 </body>
