@@ -44,6 +44,12 @@
   </main>
 
   <script>
+    // Wipe any previous SMART session so every launch tests fresh authorization
+    try {
+      sessionStorage.clear();
+      localStorage.removeItem("SMART_KEY");
+    } catch (e) {}
+
     // Starts the SMART on FHIR OAuth2 sign-in flow with read-only Patient and Observation scopes.
     FHIR.oauth2.authorize({
       clientId: "my_web_app",
