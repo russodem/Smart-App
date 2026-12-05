@@ -18,6 +18,12 @@
       --alert-bg: #fffbeb;
       --alert-border: #f59e0b;
       --alert-text: #92400e;
+      --high-bg: #fef2f2;
+      --high-border: #f87171;
+      --high-text: #991b1b;
+      --ok-bg: #ecfdf5;
+      --ok-border: #6ee7b7;
+      --ok-text: #065f46;
       --error-bg: #fef2f2;
       --error-border: #fca5a5;
       --error-text: #991b1b;
@@ -191,13 +197,26 @@
       border: 1px solid var(--border);
       background: #f3f4f6;
       color: var(--text);
-      margin-left: 0.4rem;
+      margin-left: 0.45rem;
+      vertical-align: middle;
     }
 
-    .badge-alert {
+    .badge-warn {
       background: var(--alert-bg);
       border-color: var(--alert-border);
       color: var(--alert-text);
+    }
+
+    .badge-high {
+      background: var(--high-bg);
+      border-color: var(--high-border);
+      color: var(--high-text);
+    }
+
+    .badge-normal {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok-text);
     }
 
     table.results-table {
@@ -210,7 +229,7 @@
       text-align: left;
       padding: 0.7rem 0.5rem;
       border-bottom: 1px solid var(--border);
-      vertical-align: top;
+      vertical-align: middle;
     }
 
     table.results-table th {
@@ -379,28 +398,28 @@
         </dl>
       </section>
 
-      <!-- 2. Allergies (Amber highlight applied dynamically ONLY when allergies are present) -->
+      <!-- 2. Allergies (Highlighted ONLY when allergies exist) -->
       <section id="allergies-card" class="card" aria-labelledby="allergies-heading">
         <h2 id="allergies-heading">Allergies &amp; Reactions</h2>
         <p id="allergies-empty" class="item-meta">No known allergies recorded in this sandbox record.</p>
         <ul id="allergies-list" class="clinical-list" hidden></ul>
       </section>
 
-      <!-- 3. Active Medications (Amber highlight applied dynamically ONLY when high-alert meds are present) -->
+      <!-- 3. Active Medications (Highlighted whenever active medications exist) -->
       <section id="meds-card" class="card" aria-labelledby="meds-heading">
         <h2 id="meds-heading">Active Medications</h2>
         <p id="meds-empty" class="item-meta">No active medications recorded in this sandbox record.</p>
         <ul id="meds-list" class="clinical-list" hidden></ul>
       </section>
 
-      <!-- 4. Active Conditions / Problems -->
-      <section class="card" aria-labelledby="conditions-heading">
-        <h2 id="conditions-heading">Active Health Conditions</h2>
-        <p id="conditions-empty" class="item-meta">No active conditions recorded in this sandbox record.</p>
+      <!-- 4. Active Problems / Conditions (Highlighted whenever active problems exist) -->
+      <section id="conditions-card" class="card" aria-labelledby="conditions-heading">
+        <h2 id="conditions-heading">Problems &amp; Active Conditions</h2>
+        <p id="conditions-empty" class="item-meta">No active problems recorded in this sandbox record.</p>
         <ul id="conditions-list" class="clinical-list" hidden></ul>
       </section>
 
-      <!-- 5. Vital Signs -->
+      <!-- 5. Vital Signs (with color + text range indicators) -->
       <section class="card" aria-labelledby="vitals-heading">
         <h2 id="vitals-heading">Vital Signs</h2>
 
@@ -462,7 +481,7 @@
         </table>
       </section>
 
-      <!-- 6. Recent Labs -->
+      <!-- 6. Recent Labs (with color + text range indicators) -->
       <section class="card" aria-labelledby="labs-heading">
         <h2 id="labs-heading">Recent Labs</h2>
 
@@ -533,11 +552,9 @@
   </div>
 
   <script>
-    // Public HL7/SMART Health Link demo manifest host used in Break the Code Week 10
     var SHL_DEMO_SERVER = "https://api.vaxx.link/api/shl";
     var SHL_VIEWER_BASE = "https://viewer.tcpdev.org/#";
 
-    // LOINC code mappings for Vital Signs and Labs (includes standard R4 and Synthea variants)
     var LOINC_GROUPS = {
       bpPanel: ["85354-9", "55284-4"],
       systolic: ["8480-6"],
@@ -553,7 +570,6 @@
       ldl: ["13457-7", "18262-6", "2089-1"]
     };
 
-    // High-alert medication keywords surfaced with explicit text badges for triage safety
     var HIGH_ALERT_KEYWORDS = [
       "warfarin", "apixaban", "rivaroxaban", "dabigatran", "heparin", "enoxaparin", "clopidogrel",
       "insulin", "glargine", "lispro", "aspart", "metformin",
@@ -561,7 +577,6 @@
       "digoxin", "amiodarone", "epinephrine", "nitroglycerin"
     ];
 
-    // Stores loaded FHIR resources in memory so buildIPSBundle() can package them on demand
     var currentRecordState = {
       patient: null,
       allergies: [],
@@ -571,10 +586,6 @@
       immunizations: []
     };
 
-    /**
-     * Safely formats the patient's display name from FHIR HumanName[].
-     * Does not request external data; reads patient.name (text, given, and family arrays).
-     */
     function formatPatientName(patient) {
       if (!patient || !Array.isArray(patient.name) || patient.name.length === 0) {
         return "Unknown patient";
@@ -589,9 +600,6 @@
       return full || "Unknown patient";
     }
 
-    /**
-     * Extracts a readable label from any FHIR CodeableConcept (text, coding[0].display, or code).
-     */
     function getConceptDisplay(concept, fallback) {
       if (!concept) {
         return fallback || "Not specified";
@@ -611,9 +619,6 @@
       return fallback || "Not specified";
     }
 
-    /**
-     * Calculates age in whole years from a FHIR birthDate string (YYYY-MM-DD).
-     */
     function calculateAge(birthDateStr) {
       if (!birthDateStr || typeof birthDateStr !== "string") {
         return "Not recorded";
@@ -638,9 +643,6 @@
       return age >= 0 ? age + " years" : "Not recorded";
     }
 
-    /**
-     * Formats an ISO date/datetime string into a readable local date.
-     */
     function formatDate(dateStr) {
       if (!dateStr || typeof dateStr !== "string") {
         return "—";
@@ -693,6 +695,95 @@
       return matching[0];
     }
 
+    /**
+     * Evaluates standard adult clinical reference ranges and returns { label, level }
+     * where level is "normal", "warn", or "high" (always paired with text, never color alone).
+     */
+    function classifyMeasure(measureKey, value, unitStr) {
+      if (typeof value !== "number" || isNaN(value)) {
+        return null;
+      }
+      var u = (unitStr || "").toLowerCase();
+
+      switch (measureKey) {
+        case "heartRate":
+          if (value < 60) return { label: "Low", level: "warn" };
+          if (value > 100) return { label: "High", level: "high" };
+          return { label: "Normal", level: "normal" };
+
+        case "respRate":
+          if (value < 12) return { label: "Low", level: "warn" };
+          if (value > 20) return { label: "High", level: "high" };
+          return { label: "Normal", level: "normal" };
+
+        case "temperature":
+          // Handle both Celsius and Fahrenheit
+          if (u.indexOf("f") !== -1) {
+            if (value < 97.0) return { label: "Low", level: "warn" };
+            if (value >= 100.4) return { label: "Fever", level: "high" };
+            return { label: "Normal", level: "normal" };
+          } else {
+            if (value < 36.1) return { label: "Low", level: "warn" };
+            if (value >= 38.0) return { label: "Fever", level: "high" };
+            return { label: "Normal", level: "normal" };
+          }
+
+        case "spo2":
+          if (value < 95) return { label: "Low", level: "high" };
+          return { label: "Normal", level: "normal" };
+
+        case "bmi":
+          if (value < 18.5) return { label: "Underweight", level: "warn" };
+          if (value < 25.0) return { label: "Normal", level: "normal" };
+          if (value < 30.0) return { label: "Overweight", level: "warn" };
+          return { label: "Obesity", level: "high" };
+
+        case "hdl":
+          if (value < 40) return { label: "Low HDL", level: "warn" };
+          return { label: "Normal", level: "normal" };
+
+        case "ldl":
+          if (value >= 160) return { label: "High", level: "high" };
+          if (value >= 100) return { label: "Borderline", level: "warn" };
+          return { label: "Optimal", level: "normal" };
+
+        default:
+          return null;
+      }
+    }
+
+    function classifyBloodPressure(sys, dia) {
+      if (sys < 90 || dia < 60) {
+        return { label: "Low", level: "warn" };
+      }
+      if (sys >= 140 || dia >= 90) {
+        return { label: "High (Stage 2)", level: "high" };
+      }
+      if (sys >= 130 || dia >= 80) {
+        return { label: "High (Stage 1)", level: "high" };
+      }
+      if (sys >= 120 && dia < 80) {
+        return { label: "Elevated", level: "warn" };
+      }
+      return { label: "Normal", level: "normal" };
+    }
+
+    /**
+     * Renders a value string plus an optional color+text status badge inside a table cell.
+     */
+    function setCellWithBadge(cellElementId, text, statusObj) {
+      var cell = document.getElementById(cellElementId);
+      cell.innerHTML = "";
+      cell.appendChild(document.createTextNode(text));
+
+      if (statusObj && statusObj.label) {
+        var badge = document.createElement("span");
+        badge.className = "badge badge-" + statusObj.level;
+        badge.textContent = statusObj.label;
+        cell.appendChild(badge);
+      }
+    }
+
     function extractBloodPressure(observations) {
       var panel = getMostRecentByCodes(observations, LOINC_GROUPS.bpPanel);
       if (panel && Array.isArray(panel.component)) {
@@ -707,7 +798,8 @@
           return {
             found: true,
             text: (Math.round(sysQty.value) + "/" + Math.round(diaQty.value) + " " + unit).trim(),
-            date: rawDate ? formatDate(rawDate) : "—"
+            date: rawDate ? formatDate(rawDate) : "—",
+            status: classifyBloodPressure(sysQty.value, diaQty.value)
           };
         }
       }
@@ -724,11 +816,12 @@
         return {
           found: true,
           text: (Math.round(sysSolo.value) + "/" + Math.round(diaSolo.value) + " " + soloUnit).trim(),
-          date: soloDate ? formatDate(soloDate) : "—"
+          date: soloDate ? formatDate(soloDate) : "—",
+          status: classifyBloodPressure(sysSolo.value, diaSolo.value)
         };
       }
 
-      return { found: false, text: "Not recorded", date: "—" };
+      return { found: false, text: "Not recorded", date: "—", status: null };
     }
 
     function renderPatientIdentity(patient) {
@@ -745,38 +838,36 @@
       document.getElementById("patient-age").textContent = calculateAge(patient && patient.birthDate);
     }
 
-    function renderSingleRow(observations, targetCodes, valElementId, dateElementId) {
+    function renderSingleRow(observations, targetCodes, valElementId, dateElementId, measureKey) {
       var obs = getMostRecentByCodes(observations, targetCodes);
-      var formattedVal = obs ? formatQuantity(obs.valueQuantity) : null;
+      var qty = obs ? obs.valueQuantity : null;
+      var formattedVal = formatQuantity(qty);
       var rawDate = obs ? (obs.effectiveDateTime || obs.issued) : "";
+      var statusObj = (qty && measureKey) ? classifyMeasure(measureKey, qty.value, qty.unit || qty.code) : null;
 
-      document.getElementById(valElementId).textContent = formattedVal || "Not recorded";
+      setCellWithBadge(valElementId, formattedVal || "Not recorded", statusObj);
       document.getElementById(dateElementId).textContent = formattedVal && rawDate ? formatDate(rawDate) : "—";
       return Boolean(formattedVal);
     }
 
-    /**
-     * Populates both the Vital Signs table and the Recent Labs table from Observation resources.
-     * Reads BP, HR, RR, Temp, SpO2, Height, Weight, BMI, HDL, and LDL.
-     */
     function renderObservations(observations) {
       var bp = extractBloodPressure(observations);
-      document.getElementById("val-bp").textContent = bp.text;
+      setCellWithBadge("val-bp", bp.text, bp.status);
       document.getElementById("date-bp").textContent = bp.date;
 
-      var hasHr = renderSingleRow(observations, LOINC_GROUPS.heartRate, "val-hr", "date-hr");
-      var hasRr = renderSingleRow(observations, LOINC_GROUPS.respRate, "val-rr", "date-rr");
-      var hasTemp = renderSingleRow(observations, LOINC_GROUPS.temperature, "val-temp", "date-temp");
-      var hasSpo2 = renderSingleRow(observations, LOINC_GROUPS.spo2, "val-spo2", "date-spo2");
-      var hasHeight = renderSingleRow(observations, LOINC_GROUPS.height, "val-height", "date-height");
-      var hasWeight = renderSingleRow(observations, LOINC_GROUPS.weight, "val-weight", "date-weight");
-      var hasBmi = renderSingleRow(observations, LOINC_GROUPS.bmi, "val-bmi", "date-bmi");
+      var hasHr = renderSingleRow(observations, LOINC_GROUPS.heartRate, "val-hr", "date-hr", "heartRate");
+      var hasRr = renderSingleRow(observations, LOINC_GROUPS.respRate, "val-rr", "date-rr", "respRate");
+      var hasTemp = renderSingleRow(observations, LOINC_GROUPS.temperature, "val-temp", "date-temp", "temperature");
+      var hasSpo2 = renderSingleRow(observations, LOINC_GROUPS.spo2, "val-spo2", "date-spo2", "spo2");
+      var hasHeight = renderSingleRow(observations, LOINC_GROUPS.height, "val-height", "date-height", null);
+      var hasWeight = renderSingleRow(observations, LOINC_GROUPS.weight, "val-weight", "date-weight", null);
+      var hasBmi = renderSingleRow(observations, LOINC_GROUPS.bmi, "val-bmi", "date-bmi", "bmi");
 
       var anyVitalFound = bp.found || hasHr || hasRr || hasTemp || hasSpo2 || hasHeight || hasWeight || hasBmi;
       document.getElementById("vitals-empty").hidden = anyVitalFound;
 
-      var hasHdl = renderSingleRow(observations, LOINC_GROUPS.hdl, "val-hdl", "date-hdl");
-      var hasLdl = renderSingleRow(observations, LOINC_GROUPS.ldl, "val-ldl", "date-ldl");
+      var hasHdl = renderSingleRow(observations, LOINC_GROUPS.hdl, "val-hdl", "date-hdl", "hdl");
+      var hasLdl = renderSingleRow(observations, LOINC_GROUPS.ldl, "val-ldl", "date-ldl", "ldl");
       document.getElementById("labs-empty").hidden = (hasHdl || hasLdl);
     }
 
@@ -808,7 +899,7 @@
 
         if (allergy.criticality === "high") {
           var badge = document.createElement("span");
-          badge.className = "badge badge-alert";
+          badge.className = "badge badge-high";
           badge.textContent = "High criticality";
           nameSpan.appendChild(badge);
         }
@@ -828,7 +919,7 @@
     }
 
     /**
-     * Renders active MedicationRequest resources and highlights the card only if high-alert meds are found.
+     * Renders active MedicationRequest resources and applies the priority border whenever active meds exist.
      */
     function renderMedications(medications) {
       var cardEl = document.getElementById("meds-card");
@@ -847,17 +938,14 @@
         return;
       }
 
+      cardEl.classList.add("card-priority");
       emptyEl.hidden = true;
       listEl.hidden = false;
-      var anyHighAlert = false;
 
       activeMeds.forEach(function (med) {
         var label = getConceptDisplay(med.medicationCodeableConcept, "Unnamed medication");
         var lower = label.toLowerCase();
         var isHighAlert = HIGH_ALERT_KEYWORDS.some(function (kw) { return lower.indexOf(kw) !== -1; });
-        if (isHighAlert) {
-          anyHighAlert = true;
-        }
 
         var li = document.createElement("li");
         var nameSpan = document.createElement("span");
@@ -866,7 +954,7 @@
 
         if (isHighAlert) {
           var badge = document.createElement("span");
-          badge.className = "badge badge-alert";
+          badge.className = "badge badge-warn";
           badge.textContent = "High-alert med";
           nameSpan.appendChild(badge);
         }
@@ -879,15 +967,13 @@
         li.appendChild(metaSpan);
         listEl.appendChild(li);
       });
-
-      if (anyHighAlert) {
-        cardEl.classList.add("card-priority");
-      } else {
-        cardEl.classList.remove("card-priority");
-      }
     }
 
+    /**
+     * Renders active/unresolved Condition (Problem) resources and highlights the card when problems exist.
+     */
     function renderConditions(conditions) {
+      var cardEl = document.getElementById("conditions-card");
       var listEl = document.getElementById("conditions-list");
       var emptyEl = document.getElementById("conditions-empty");
       listEl.innerHTML = "";
@@ -896,15 +982,17 @@
         var statusCode = c.clinicalStatus && Array.isArray(c.clinicalStatus.coding) && c.clinicalStatus.coding[0]
           ? c.clinicalStatus.coding[0].code
           : "active";
-        return statusCode === "active" || statusCode === "recurrence" || statusCode === "relapse";
+        return statusCode !== "resolved" && statusCode !== "inactive" && statusCode !== "remission";
       });
 
       if (activeConditions.length === 0) {
+        cardEl.classList.remove("card-priority");
         emptyEl.hidden = false;
         listEl.hidden = true;
         return;
       }
 
+      cardEl.classList.add("card-priority");
       emptyEl.hidden = true;
       listEl.hidden = false;
 
@@ -912,7 +1000,7 @@
         var li = document.createElement("li");
         var nameSpan = document.createElement("span");
         nameSpan.className = "item-main";
-        nameSpan.textContent = getConceptDisplay(cond.code, "Unspecified condition");
+        nameSpan.textContent = getConceptDisplay(cond.code, "Unspecified problem");
 
         var metaSpan = document.createElement("span");
         metaSpan.className = "item-meta";
