@@ -582,40 +582,60 @@
 
     document.getElementById("sign-out-btn").addEventListener("click", signOut);
 
-    // Completes SMART on FHIR OAuth2 handshake, loads the Patient resource first, then loads Observations.
-    FHIR.oauth2.ready()
-      .then(function (client) {
-        document.getElementById("sign-out-btn").hidden = false;
+    // 1. Check for OAuth2 redirect errors (?error=invalid_scope, etc.) BEFORE reading any cached session
+    var urlParams = new URLSearchParams(window.location.search);
+    var oauthError = urlParams.get("error");
+    var oauthErrorDesc = urlParams.get("error_description");
 
-        return client.patient.read().then(function (patient) {
-          renderPatientIdentity(patient);
-          document.getElementById("record-view").hidden = false;
+    if (oauthError) {
+      try {
+        sessionStorage.clear();
+        localStorage.removeItem("SMART_KEY");
+      } catch (e) {}
+      document.getElementById("loading-banner").hidden = true;
+      var pageError = document.getElementById("page-error");
+      pageError.textContent = "Authorization failed (" + oauthError + "): " +
+        (oauthErrorDesc || "The authorization server rejected the request.");
+      pageError.hidden = false;
+      document.getElementById("signed-out-view").hidden = false;
+    } else {
+      // 2. Complete SMART on FHIR OAuth2 handshake, load Patient, then load Observations
+      FHIR.oauth2.ready()
+        .then(function (client) {
+          document.getElementById("sign-out-btn").hidden = false;
 
-          var patientId = (patient && patient.id) || client.patient.id;
-          if (!patientId) {
-            throw new Error("Authorized patient ID was not returned by the server.");
+          return client.patient.read().then(function (patient) {
+            renderPatientIdentity(patient);
+            document.getElementById("record-view").hidden = false;
+
+            var patientId = (patient && patient.id) || client.patient.id;
+            if (!patientId) {
+              throw new Error("Authorized patient ID was not returned by the server.");
+            }
+            return fetchPatientObservations(client, patientId);
+          });
+        })
+        .then(function () {
+          document.getElementById("loading-banner").hidden = true;
+        })
+        .catch(function (err) {
+          document.getElementById("loading-banner").hidden = true;
+          var isNotSignedIn = !sessionStorage.getItem("SMART_KEY") &&
+                              err && /No 'state' parameter|not found/i.test(err.message || "");
+
+          if (isNotSignedIn) {
+            document.getElementById("signed-out-view").hidden = false;
+          } else {
+            var pageError = document.getElementById("page-error");
+            var statusNote = (err && err.status === 401)
+              ? "Your session or access token has expired (401 Unauthorized). Please sign in again."
+              : (err && err.message ? err.message : "Authorization or patient read failed.");
+            pageError.textContent = "Could not load the patient record: " + statusNote;
+            pageError.hidden = false;
+            document.getElementById("signed-out-view").hidden = false;
           }
-          return fetchPatientObservations(client, patientId);
         });
-      })
-      .then(function () {
-        document.getElementById("loading-banner").hidden = true;
-      })
-      .catch(function (err) {
-        document.getElementById("loading-banner").hidden = true;
-        var isNotSignedIn = !sessionStorage.getItem("SMART_KEY") &&
-                            err && /No 'state' parameter|not found/i.test(err.message || "");
-
-        if (isNotSignedIn) {
-          document.getElementById("signed-out-view").hidden = false;
-        } else {
-          var pageError = document.getElementById("page-error");
-          pageError.textContent = "Could not load the patient record: " +
-            (err && err.message ? err.message : "Authorization or patient read failed.");
-          pageError.hidden = false;
-          document.getElementById("signed-out-view").hidden = false;
-        }
-      });
+    }
   </script>
 </body>
 </html>
