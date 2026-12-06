@@ -27,9 +27,6 @@
       --deceased-bg: #1f2937;
       --deceased-border: #111827;
       --deceased-text: #f9fafb;
-      --bday-bg: #eef2ff;
-      --bday-border: #818cf8;
-      --bday-text: #3730a3;
       --error-bg: #fef2f2;
       --error-border: #fca5a5;
       --error-text: #991b1b;
@@ -134,17 +131,6 @@
       gap: 0.5rem;
     }
 
-    .bday-banner {
-      background: var(--bday-bg);
-      color: var(--bday-text);
-      border: 1px solid var(--bday-border);
-      border-radius: 8px;
-      padding: 0.75rem 1rem;
-      margin-bottom: 1.25rem;
-      font-weight: 600;
-      font-size: 0.95rem;
-    }
-
     .mode-toggle {
       display: inline-flex;
       border: 1px solid var(--border);
@@ -229,6 +215,14 @@
       font-weight: 500;
     }
 
+    .bday-cake {
+      display: inline-block;
+      margin-left: 0.35rem;
+      font-size: 0.95rem;
+      line-height: 1;
+      vertical-align: baseline;
+    }
+
     ul.clinical-list {
       list-style: none;
       margin: 0;
@@ -270,7 +264,7 @@
       color: var(--text);
     }
 
-    .plain-note {
+    .patient-note {
       font-size: 0.88rem;
       color: #1e3a8a;
       background: #eff6ff;
@@ -342,12 +336,6 @@
       background: var(--deceased-bg);
       border-color: var(--deceased-border);
       color: var(--deceased-text);
-    }
-
-    .badge-bday {
-      background: var(--bday-bg);
-      border-color: var(--bday-border);
-      color: var(--bday-text);
     }
 
     table.results-table {
@@ -491,8 +479,8 @@
         <h1 id="page-title">Patient Health Record</h1>
       </div>
       <div class="header-actions">
-        <div id="mode-toggle-group" class="mode-toggle" role="group" aria-label="Display language mode" hidden>
-          <button type="button" id="btn-plain-mode" aria-pressed="true">Plain-Language</button>
+        <div id="mode-toggle-group" class="mode-toggle" role="group" aria-label="Audience view mode" hidden>
+          <button type="button" id="btn-patient-mode" aria-pressed="true">Patient-Facing</button>
           <button type="button" id="btn-clinician-mode" aria-pressed="false">Clinician</button>
         </div>
         <button type="button" id="sign-out-btn" class="btn" hidden>Sign out</button>
@@ -524,9 +512,6 @@
         <span id="deceased-banner-text">DECEASED PATIENT RECORD</span>
         <span class="badge badge-deceased">Inactive / Deceased</span>
       </div>
-
-      <!-- Birth Month Banner (shown ONLY during the patient's birth month for living patients) -->
-      <div id="bday-banner" class="bday-banner" role="status" hidden></div>
 
       <!-- 1. Patient Identity -->
       <section id="identity-card" class="card" aria-labelledby="identity-heading">
@@ -562,7 +547,7 @@
         <ul id="allergies-list" class="clinical-list" hidden></ul>
       </section>
 
-      <!-- 3. Active Medications (Surfaces Dosages & Instructions + Plain-Language Purpose) -->
+      <!-- 3. Active Medications (Surfaces Dosages & Instructions + Patient-Facing Notes) -->
       <section id="meds-card" class="card" aria-labelledby="meds-heading">
         <h2 id="meds-heading">Active Medications</h2>
         <p id="meds-empty" class="item-meta">No active medications documented in this record — verify if patient takes any over-the-counter or home meds.</p>
@@ -576,7 +561,7 @@
         <ul id="conditions-list" class="clinical-list" hidden></ul>
       </section>
 
-      <!-- 5. Vital Signs (with color + text range indicators + plain-language descriptions) -->
+      <!-- 5. Vital Signs (with color + text range indicators + patient-facing descriptions) -->
       <section class="card" aria-labelledby="vitals-heading">
         <h2 id="vitals-heading">Vital Signs</h2>
 
@@ -597,7 +582,7 @@
             <tr>
               <td class="result-label">
                 Blood pressure
-                <span class="result-subnote plain-only">Pressure in arteries when the heart beats and rests</span>
+                <span class="result-subnote patient-only">Pressure in arteries when the heart beats and rests</span>
               </td>
               <td class="result-value" id="val-bp">Not recorded</td>
               <td class="result-date" id="date-bp">—</td>
@@ -605,7 +590,7 @@
             <tr>
               <td class="result-label">
                 Heart rate
-                <span class="result-subnote plain-only">Number of heartbeats per minute (pulse)</span>
+                <span class="result-subnote patient-only">Number of heartbeats per minute (pulse)</span>
               </td>
               <td class="result-value" id="val-hr">Not recorded</td>
               <td class="result-date" id="date-hr">—</td>
@@ -613,7 +598,7 @@
             <tr>
               <td class="result-label">
                 Respiratory rate
-                <span class="result-subnote plain-only">Number of breaths per minute</span>
+                <span class="result-subnote patient-only">Number of breaths per minute</span>
               </td>
               <td class="result-value" id="val-rr">Not recorded</td>
               <td class="result-date" id="date-rr">—</td>
@@ -621,7 +606,7 @@
             <tr>
               <td class="result-label">
                 Body temperature
-                <span class="result-subnote plain-only">Checks for fever or low body temperature</span>
+                <span class="result-subnote patient-only">Checks for fever or low body temperature</span>
               </td>
               <td class="result-value" id="val-temp">Not recorded</td>
               <td class="result-date" id="date-temp">—</td>
@@ -629,7 +614,7 @@
             <tr>
               <td class="result-label">
                 Oxygen saturation (SpO₂)
-                <span class="result-subnote plain-only">Percentage of oxygen carried in the blood</span>
+                <span class="result-subnote patient-only">Percentage of oxygen carried in the blood</span>
               </td>
               <td class="result-value" id="val-spo2">Not recorded</td>
               <td class="result-date" id="date-spo2">—</td>
@@ -647,7 +632,7 @@
             <tr>
               <td class="result-label">
                 BMI
-                <span class="result-subnote plain-only">Body Mass Index (weight relative to height)</span>
+                <span class="result-subnote patient-only">Body Mass Index (weight relative to height)</span>
               </td>
               <td class="result-value" id="val-bmi">Not recorded</td>
               <td class="result-date" id="date-bmi">—</td>
@@ -719,7 +704,7 @@
     var SHL_DEMO_SERVER = "https://api.vaxx.link/api/shl";
     var SHL_VIEWER_BASE = "https://viewer.tcpdev.org/#";
 
-    var isPlainLanguageMode = true;
+    var isPatientFacingMode = true;
 
     // Vital sign LOINC codes handled in the dedicated Vital Signs table (excluded from Recent Labs to avoid duplicates)
     var VITAL_LOINC_GROUPS = {
@@ -762,7 +747,7 @@
       "160244002"
     ];
 
-    var MED_PLAIN_MAP = [
+    var MED_PATIENT_MAP = [
       { match: "lisinopril", note: "Lowers blood pressure and protects kidneys (ACE inhibitor)" },
       { match: "amlodipine", note: "Relaxes blood vessels to lower blood pressure (calcium channel blocker)" },
       { match: "losartan", note: "Lowers blood pressure and protects kidneys (ARB)" },
@@ -788,7 +773,7 @@
       { match: "amoxicillin", note: "Penicillin-type antibiotic used to treat bacterial infections" }
     ];
 
-    var CONDITION_PLAIN_MAP = [
+    var CONDITION_PATIENT_MAP = [
       { match: "hypertension", note: "High blood pressure — extra force against artery walls over time" },
       { match: "hyperlipidemia", note: "High cholesterol or fats in the blood" },
       { match: "diabetes", note: "Condition affecting how the body regulates blood sugar (glucose)" },
@@ -813,7 +798,7 @@
       { match: "depressive", note: "Persistent low mood or loss of interest (depression)" }
     ];
 
-    var LAB_PLAIN_MAP = [
+    var LAB_PATIENT_MAP = [
       { match: "hdl", note: "\"Good\" cholesterol that helps clear fats from blood vessels" },
       { match: "ldl", note: "\"Bad\" cholesterol that can build up in artery walls" },
       { match: "total cholesterol", note: "Combined measure of HDL, LDL, and other blood fats" },
@@ -838,7 +823,7 @@
       immunizations: []
     };
 
-    function lookupPlainNote(label, mapList) {
+    function lookupPatientNote(label, mapList) {
       if (!label) return null;
       var lower = label.toLowerCase();
       for (var i = 0; i < mapList.length; i++) {
@@ -924,9 +909,6 @@
       return parts.length > 0 ? parts.join(" • ") : "Sig / dosing instructions not specified in record";
     }
 
-    /**
-     * Calculates age in whole years from birthDate up to either today or deceasedDateTime.
-     */
     function calculateAge(birthDateStr, referenceDateStr) {
       if (!birthDateStr || typeof birthDateStr !== "string") {
         return "Not recorded";
@@ -1079,9 +1061,6 @@
       return { label: "Normal", level: "normal" };
     }
 
-    /**
-     * Evaluates a lab Observation against built-in LOINC rules OR FHIR Observation.referenceRange[].
-     */
     function classifyLabObservation(obs) {
       if (!obs || !obs.valueQuantity || typeof obs.valueQuantity.value !== "number") {
         return null;
@@ -1111,7 +1090,6 @@
         }
       }
 
-      // Check FHIR interpretation codes if present (H, HH, L, LL, N)
       if (Array.isArray(obs.interpretation) && obs.interpretation[0]) {
         var interpCode = getStatusCode(obs.interpretation[0]).toUpperCase();
         if (interpCode === "H" || interpCode === "HH" || interpCode === "A" || interpCode === "AA") {
@@ -1184,12 +1162,13 @@
     }
 
     /**
-     * Renders Patient Identity, including Deceased flags/date and Birth Month highlights.
+     * Renders Patient Identity, including Deceased flags/date and a mini birthday cake emoji during birth month in both views.
      */
     function renderPatientIdentity(patient) {
+      if (!patient) return;
       var fullName = formatPatientName(patient);
-      var isDeceased = Boolean(patient && (patient.deceasedBoolean === true || patient.deceasedDateTime));
-      var deceasedDateStr = (patient && typeof patient.deceasedDateTime === "string") ? patient.deceasedDateTime : "";
+      var isDeceased = Boolean(patient.deceasedBoolean === true || patient.deceasedDateTime);
+      var deceasedDateStr = (typeof patient.deceasedDateTime === "string") ? patient.deceasedDateTime : "";
 
       document.title = fullName + (isDeceased ? " (Deceased)" : "") + " — Health Summary";
       document.getElementById("page-title").textContent = fullName + " — Health Record";
@@ -1200,18 +1179,17 @@
         appendBadgeToElement(nameEl, "Deceased", "badge-deceased");
       }
 
-      var gender = patient && patient.gender
+      var gender = patient.gender
         ? patient.gender.charAt(0).toUpperCase() + patient.gender.slice(1)
         : "Not recorded";
       document.getElementById("patient-gender").textContent = gender;
 
       var dobEl = document.getElementById("patient-dob");
-      dobEl.textContent = (patient && patient.birthDate) || "Not recorded";
+      dobEl.textContent = patient.birthDate || "Not recorded";
 
       var identityCard = document.getElementById("identity-card");
       var deceasedBanner = document.getElementById("deceased-banner");
       var deceasedDateBlock = document.getElementById("deceased-date-block");
-      var bdayBanner = document.getElementById("bday-banner");
 
       if (isDeceased) {
         identityCard.classList.add("card-deceased");
@@ -1220,7 +1198,7 @@
           ? ("DECEASED PATIENT — Recorded date of death: " + formatDate(deceasedDateStr))
           : "DECEASED PATIENT RECORD";
         document.getElementById("age-label").textContent = "Age at death";
-        document.getElementById("patient-age").textContent = calculateAge(patient && patient.birthDate, deceasedDateStr);
+        document.getElementById("patient-age").textContent = calculateAge(patient.birthDate, deceasedDateStr);
 
         if (deceasedDateStr) {
           deceasedDateBlock.hidden = false;
@@ -1228,21 +1206,21 @@
         } else {
           deceasedDateBlock.hidden = true;
         }
-        bdayBanner.hidden = true;
       } else {
         identityCard.classList.remove("card-deceased");
         deceasedBanner.hidden = true;
         deceasedDateBlock.hidden = true;
         document.getElementById("age-label").textContent = "Age";
-        document.getElementById("patient-age").textContent = calculateAge(patient && patient.birthDate);
+        document.getElementById("patient-age").textContent = calculateAge(patient.birthDate);
 
-        if (patient && isBirthMonth(patient.birthDate)) {
-          appendBadgeToElement(dobEl, "Birth Month", "badge-bday");
-          var monthName = new Date().toLocaleDateString(undefined, { month: "long" });
-          bdayBanner.textContent = "Happy Birth Month! (" + monthName + " birthday on file — confirm date of birth at check-in.)";
-          bdayBanner.hidden = false;
-        } else {
-          bdayBanner.hidden = true;
+        if (isBirthMonth(patient.birthDate)) {
+          var cakeSpan = document.createElement("span");
+          cakeSpan.className = "bday-cake";
+          cakeSpan.setAttribute("role", "img");
+          cakeSpan.setAttribute("aria-label", "Birth month");
+          cakeSpan.setAttribute("title", "Birth month");
+          cakeSpan.textContent = "\uD83C\uDF82";
+          dobEl.appendChild(cakeSpan);
         }
       }
     }
@@ -1259,30 +1237,22 @@
       return Boolean(formattedVal);
     }
 
-    /**
-     * Renders all non-vital-sign observations dynamically into the Recent Labs & Diagnostic Results table,
-     * deduplicating by test code/name so the patient sees the most recent result for every recorded lab.
-     */
     function renderAllRecentLabs(observations) {
       var emptyEl = document.getElementById("labs-empty");
       var tableEl = document.getElementById("labs-table");
       var tbodyEl = document.getElementById("labs-tbody");
       tbodyEl.innerHTML = "";
 
-      // Filter out vital signs already shown in the Vital Signs table
       var nonVitalObs = (observations || []).filter(function (obs) {
         if (!obs || obs.resourceType !== "Observation") return false;
         if (hasAnyLoincCode(obs.code, ALL_VITAL_CODES)) return false;
-        // Must have a displayable value (Quantity, CodeableConcept, or String)
         return Boolean(obs.valueQuantity || obs.valueCodeableConcept || obs.valueString);
       });
 
-      // Sort newest first
       nonVitalObs.sort(function (a, b) {
         return getObservationTimestamp(b) - getObservationTimestamp(a);
       });
 
-      // Deduplicate to keep the single most recent result per test name
       var seenTests = {};
       var latestLabs = [];
       nonVitalObs.forEach(function (obs) {
@@ -1307,15 +1277,15 @@
         var tr = document.createElement("tr");
 
         var testName = getConceptDisplay(obs.code, "Diagnostic Result");
-        var plainNote = lookupPlainNote(testName, LAB_PLAIN_MAP);
+        var patientNote = lookupPatientNote(testName, LAB_PATIENT_MAP);
 
         var tdLabel = document.createElement("td");
         tdLabel.className = "result-label";
         tdLabel.appendChild(document.createTextNode(testName));
-        if (isPlainLanguageMode && plainNote) {
+        if (isPatientFacingMode && patientNote) {
           var sub = document.createElement("span");
           sub.className = "result-subnote";
-          sub.textContent = plainNote;
+          sub.textContent = patientNote;
           tdLabel.appendChild(sub);
         }
 
@@ -1396,7 +1366,7 @@
         listEl.hidden = true;
         var unverified = document.createElement("div");
         unverified.className = "unverified-box";
-        unverified.textContent = isPlainLanguageMode
+        unverified.textContent = isPatientFacingMode
           ? "No allergies are listed in this record — please let your care team know if you have any allergies."
           : "Allergy status not documented in this record (missing data — verify allergies with patient at check-in).";
         statusBox.appendChild(unverified);
@@ -1412,7 +1382,7 @@
         var nkaBox = document.createElement("div");
         nkaBox.className = "pertinent-negative-box";
         var nkaLabel = getConceptDisplay(negatedEntries[0].code, "No Known Allergies (NKA)");
-        nkaBox.textContent = isPlainLanguageMode
+        nkaBox.textContent = isPatientFacingMode
           ? ("Confirmed: " + nkaLabel + " (recorded in your chart)")
           : ("Confirmed Pertinent Negative: " + nkaLabel);
         statusBox.appendChild(nkaBox);
@@ -1434,7 +1404,7 @@
         if (allergy.criticality === "high") {
           var badge = document.createElement("span");
           badge.className = "badge badge-high";
-          badge.textContent = isPlainLanguageMode ? "Severe allergy" : "High criticality";
+          badge.textContent = isPatientFacingMode ? "Severe allergy" : "High criticality";
           nameSpan.appendChild(badge);
         }
 
@@ -1479,7 +1449,7 @@
         var lower = label.toLowerCase();
         var isHighAlert = HIGH_ALERT_KEYWORDS.some(function (kw) { return lower.indexOf(kw) !== -1; });
         var dosageText = formatDosageInstruction(med);
-        var plainNote = lookupPlainNote(label, MED_PLAIN_MAP);
+        var patientNote = lookupPatientNote(label, MED_PATIENT_MAP);
 
         var li = document.createElement("li");
 
@@ -1510,10 +1480,10 @@
         dosageDiv.textContent = dosageText;
         li.appendChild(dosageDiv);
 
-        if (isPlainLanguageMode && plainNote) {
+        if (isPatientFacingMode && patientNote) {
           var noteDiv = document.createElement("div");
-          noteDiv.className = "plain-note";
-          noteDiv.textContent = "Plain language: " + plainNote;
+          noteDiv.className = "patient-note";
+          noteDiv.textContent = "Note: " + patientNote;
           li.appendChild(noteDiv);
         }
 
@@ -1545,7 +1515,7 @@
 
       activeConditions.forEach(function (cond) {
         var label = getConceptDisplay(cond.code, "Unspecified problem");
-        var plainNote = lookupPlainNote(label, CONDITION_PLAIN_MAP);
+        var patientNote = lookupPatientNote(label, CONDITION_PATIENT_MAP);
 
         var li = document.createElement("li");
         var topRow = document.createElement("div");
@@ -1563,10 +1533,10 @@
         topRow.appendChild(metaSpan);
         li.appendChild(topRow);
 
-        if (isPlainLanguageMode && plainNote) {
+        if (isPatientFacingMode && patientNote) {
           var noteDiv = document.createElement("div");
-          noteDiv.className = "plain-note";
-          noteDiv.textContent = "Plain language: " + plainNote;
+          noteDiv.className = "patient-note";
+          noteDiv.textContent = "Note: " + patientNote;
           li.appendChild(noteDiv);
         }
 
@@ -1608,14 +1578,14 @@
       });
     }
 
-    function setLanguageMode(plainEnabled) {
-      isPlainLanguageMode = plainEnabled;
-      document.getElementById("btn-plain-mode").setAttribute("aria-pressed", String(plainEnabled));
-      document.getElementById("btn-clinician-mode").setAttribute("aria-pressed", String(!plainEnabled));
+    function setAudienceMode(patientEnabled) {
+      isPatientFacingMode = patientEnabled;
+      document.getElementById("btn-patient-mode").setAttribute("aria-pressed", String(patientEnabled));
+      document.getElementById("btn-clinician-mode").setAttribute("aria-pressed", String(!patientEnabled));
 
-      var plainSubnotes = document.querySelectorAll(".plain-only");
-      plainSubnotes.forEach(function (el) {
-        el.hidden = !plainEnabled;
+      var patientSubnotes = document.querySelectorAll(".patient-only");
+      patientSubnotes.forEach(function (el) {
+        el.hidden = !patientEnabled;
       });
 
       renderAllergies(currentRecordState.allergies);
@@ -1624,11 +1594,11 @@
       renderAllRecentLabs(currentRecordState.observations);
     }
 
-    document.getElementById("btn-plain-mode").addEventListener("click", function () {
-      setLanguageMode(true);
+    document.getElementById("btn-patient-mode").addEventListener("click", function () {
+      setAudienceMode(true);
     });
     document.getElementById("btn-clinician-mode").addEventListener("click", function () {
-      setLanguageMode(false);
+      setAudienceMode(false);
     });
 
     function fetchResourceArray(client, query, expectedType) {
