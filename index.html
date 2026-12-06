@@ -95,6 +95,25 @@
       margin: 0 0 0.75rem 0;
     }
 
+    .section-header-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .section-header-row h2 {
+      margin: 0;
+    }
+
+    .section-window-tag {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -228,14 +247,14 @@
       vertical-align: baseline;
     }
 
-    /* Expandable Identity Verification Drawer */
-    details.identity-drawer {
+    /* Expandable Section Drawers */
+    details.section-drawer {
       margin-top: 1rem;
       padding-top: 0.85rem;
       border-top: 1px solid var(--border);
     }
 
-    details.identity-drawer summary {
+    details.section-drawer summary {
       cursor: pointer;
       font-size: 0.9rem;
       font-weight: 600;
@@ -243,7 +262,7 @@
       user-select: none;
     }
 
-    details.identity-drawer summary:hover {
+    details.section-drawer summary:hover {
       color: var(--accent-hover);
     }
 
@@ -620,8 +639,7 @@
           </div>
         </dl>
 
-        <!-- Expandable drawer for positive patient identification (Address, Phone, Email, MRN, DL, Passport) -->
-        <details id="identity-drawer" class="identity-drawer">
+        <details id="identity-drawer" class="section-drawer">
           <summary id="identity-drawer-summary">Verify Identity &amp; Contact Details (Address, Phone, IDs)</summary>
           <div class="drawer-content">
             <div class="drawer-toolbar">
@@ -655,7 +673,25 @@
         <ul id="conditions-list" class="clinical-list" hidden></ul>
       </section>
 
-      <!-- 5. Vital Signs -->
+      <!-- 5. Recent Visits & Encounters (Last 2 Years + Expandable Older History) -->
+      <section id="encounters-card" class="card" aria-labelledby="encounters-heading">
+        <div class="section-header-row">
+          <h2 id="encounters-heading">Recent Visits &amp; Care Encounters</h2>
+          <span class="section-window-tag">Last 2 years</span>
+        </div>
+        <div id="encounters-error" class="banner banner-error" role="alert" hidden></div>
+        <p id="encounters-empty" class="item-meta">No healthcare visits recorded in the past 2 years.</p>
+        <ul id="encounters-list" class="clinical-list" hidden></ul>
+
+        <details id="older-encounters-drawer" class="section-drawer" hidden>
+          <summary id="older-encounters-summary">View Older Visits (&gt; 2 years ago)</summary>
+          <div class="drawer-content">
+            <ul id="older-encounters-list" class="clinical-list"></ul>
+          </div>
+        </details>
+      </section>
+
+      <!-- 6. Vital Signs -->
       <section class="card" aria-labelledby="vitals-heading">
         <h2 id="vitals-heading">Vital Signs</h2>
 
@@ -735,12 +771,15 @@
         </table>
       </section>
 
-      <!-- 6. Recent Labs -->
+      <!-- 7. Recent Labs (Last 2 Years + Expandable Older Results) -->
       <section class="card" aria-labelledby="labs-heading">
-        <h2 id="labs-heading">Recent Labs &amp; Diagnostic Results</h2>
+        <div class="section-header-row">
+          <h2 id="labs-heading">Recent Labs &amp; Diagnostic Results</h2>
+          <span class="section-window-tag">Last 2 years</span>
+        </div>
 
         <p id="labs-empty" class="item-meta">
-          No laboratory results recorded in this sandbox record.
+          No laboratory or diagnostic results recorded in the past 2 years.
         </p>
 
         <table id="labs-table" class="results-table" aria-label="Recent laboratory results" hidden>
@@ -753,16 +792,42 @@
           </thead>
           <tbody id="labs-tbody"></tbody>
         </table>
+
+        <details id="older-labs-drawer" class="section-drawer" hidden>
+          <summary id="older-labs-summary">View Older Labs &amp; Diagnostic Results (&gt; 2 years ago)</summary>
+          <div class="drawer-content">
+            <table class="results-table" aria-label="Older laboratory results">
+              <thead>
+                <tr>
+                  <th scope="col">Lab / Test</th>
+                  <th scope="col">Result</th>
+                  <th scope="col">Date</th>
+                </tr>
+              </thead>
+              <tbody id="older-labs-tbody"></tbody>
+            </table>
+          </div>
+        </details>
       </section>
 
-      <!-- 7. Immunizations -->
+      <!-- 8. Immunizations (Last 2 Years + Expandable Older History) -->
       <section class="card" aria-labelledby="immunizations-heading">
-        <h2 id="immunizations-heading">Immunizations</h2>
-        <p id="immunizations-empty" class="item-meta">No immunization records found in this sandbox record.</p>
+        <div class="section-header-row">
+          <h2 id="immunizations-heading">Immunizations</h2>
+          <span class="section-window-tag">Last 2 years</span>
+        </div>
+        <p id="immunizations-empty" class="item-meta">No immunizations recorded in the past 2 years.</p>
         <ul id="immunizations-list" class="clinical-list" hidden></ul>
+
+        <details id="older-immunizations-drawer" class="section-drawer" hidden>
+          <summary id="older-immunizations-summary">View Older Immunizations (&gt; 2 years ago)</summary>
+          <div class="drawer-content">
+            <ul id="older-immunizations-list" class="clinical-list"></ul>
+          </div>
+        </details>
       </section>
 
-      <!-- 8. SMART Health Link (IPS QR Code) Generator -->
+      <!-- 9. SMART Health Link (IPS QR Code) Generator -->
       <section class="card" aria-labelledby="shl-heading">
         <h2 id="shl-heading">Share Emergency &amp; Urgent Care Summary (SMART Health Link)</h2>
         <p class="item-meta">
@@ -913,9 +978,19 @@
       allergies: [],
       medications: [],
       conditions: [],
+      encounters: [],
       observations: [],
       immunizations: []
     };
+
+    /**
+     * Returns the timestamp (ms) representing 2 years ago from today for recent vs. historical splitting.
+     */
+    function getTwoYearsAgoCutoff() {
+      var cutoff = new Date();
+      cutoff.setFullYear(cutoff.getFullYear() - 2);
+      return cutoff.getTime();
+    }
 
     function lookupPatientNote(label, mapList) {
       if (!label) return null;
@@ -972,9 +1047,6 @@
       return "";
     }
 
-    /**
-     * Masks sensitive government IDs (SSN, Driver's License, Passport) showing only the last 4 characters.
-     */
     function maskIdentifierValue(val) {
       if (!val) return "";
       var str = String(val).trim();
@@ -982,9 +1054,6 @@
       return "•••• " + str.slice(-4);
     }
 
-    /**
-     * Classifies a FHIR Patient.identifier entry into a friendly label + sensitivity flag.
-     */
     function parsePatientIdentifier(ident) {
       if (!ident || !ident.value) return null;
       var code = getStatusCode(ident.type).toUpperCase();
@@ -1007,9 +1076,6 @@
       return { label: fallbackLabel, value: ident.value, sensitive: false };
     }
 
-    /**
-     * Formats FHIR Address[] into readable street/city/state/postal lines.
-     */
     function formatPatientAddresses(addresses) {
       if (!Array.isArray(addresses) || addresses.length === 0) return [];
       return addresses.map(function (addr) {
@@ -1023,10 +1089,6 @@
       }).filter(Boolean);
     }
 
-    /**
-     * Dynamically populates the expandable Verify Identity & Contact Details drawer
-     * using Patient.address[], Patient.telecom[], Patient.identifier[], and Patient.communication[].
-     */
     function renderExtendedDemographics(patient) {
       var gridEl = document.getElementById("extended-demo-grid");
       var summaryEl = document.getElementById("identity-drawer-summary");
@@ -1038,7 +1100,6 @@
       var items = [];
       var hasSensitiveIds = false;
 
-      // 1. Address(es)
       var formattedAddresses = formatPatientAddresses(patient.address);
       if (formattedAddresses.length > 0) {
         items.push({
@@ -1048,7 +1109,6 @@
         });
       }
 
-      // 2. Telecom (Phone & Email)
       if (Array.isArray(patient.telecom)) {
         var phones = [];
         var emails = [];
@@ -1069,7 +1129,6 @@
         }
       }
 
-      // 3. Identifiers (MRN, Driver's License, Passport, SSN)
       if (Array.isArray(patient.identifier)) {
         patient.identifier.forEach(function (ident) {
           var parsed = parsePatientIdentifier(ident);
@@ -1088,7 +1147,6 @@
         });
       }
 
-      // 4. Preferred Language (Patient.communication)
       if (Array.isArray(patient.communication) && patient.communication.length > 0) {
         var langs = patient.communication.map(function (c) {
           return c && c.language ? getConceptDisplay(c.language, "") : "";
@@ -1098,7 +1156,6 @@
         }
       }
 
-      // 5. FHIR Resource ID (useful for technical verification)
       if (patient.id) {
         items.push({ label: "FHIR Patient ID", value: patient.id, mono: true });
       }
@@ -1500,11 +1557,61 @@
       return Boolean(formattedVal);
     }
 
+    function buildLabTableRow(obs) {
+      var tr = document.createElement("tr");
+
+      var testName = getConceptDisplay(obs.code, "Diagnostic Result");
+      var patientNote = lookupPatientNote(testName, LAB_PATIENT_MAP);
+
+      var tdLabel = document.createElement("td");
+      tdLabel.className = "result-label";
+      tdLabel.appendChild(document.createTextNode(testName));
+      if (isPatientFacingMode && patientNote) {
+        var sub = document.createElement("span");
+        sub.className = "result-subnote";
+        sub.textContent = patientNote;
+        tdLabel.appendChild(sub);
+      }
+
+      var tdVal = document.createElement("td");
+      tdVal.className = "result-value";
+      var displayVal = "Recorded";
+      if (obs.valueQuantity) {
+        displayVal = formatQuantity(obs.valueQuantity) || "Recorded";
+      } else if (obs.valueCodeableConcept) {
+        displayVal = getConceptDisplay(obs.valueCodeableConcept, "Recorded");
+      } else if (typeof obs.valueString === "string") {
+        displayVal = obs.valueString;
+      }
+      var statusObj = classifyLabObservation(obs);
+      setCellWithBadge(tdVal, displayVal, statusObj);
+
+      var tdDate = document.createElement("td");
+      tdDate.className = "result-date";
+      var rawDate = obs.effectiveDateTime || obs.issued || "";
+      tdDate.textContent = rawDate ? formatDate(rawDate) : "—";
+
+      tr.appendChild(tdLabel);
+      tr.appendChild(tdVal);
+      tr.appendChild(tdDate);
+      return tr;
+    }
+
+    /**
+     * Splits deduplicated labs into two buckets:
+     * 1. Within the last 2 years -> shown immediately in the main Recent Labs table
+     * 2. Older than 2 years -> tucked into an expandable drawer
+     */
     function renderAllRecentLabs(observations) {
       var emptyEl = document.getElementById("labs-empty");
       var tableEl = document.getElementById("labs-table");
       var tbodyEl = document.getElementById("labs-tbody");
+      var olderDrawer = document.getElementById("older-labs-drawer");
+      var olderSummary = document.getElementById("older-labs-summary");
+      var olderTbody = document.getElementById("older-labs-tbody");
+
       tbodyEl.innerHTML = "";
+      olderTbody.innerHTML = "";
 
       var nonVitalObs = (observations || []).filter(function (obs) {
         if (!obs || obs.resourceType !== "Observation") return false;
@@ -1527,54 +1634,39 @@
         }
       });
 
-      if (latestLabs.length === 0) {
+      var cutoffMs = getTwoYearsAgoCutoff();
+      var recentLabs = [];
+      var olderLabs = [];
+
+      latestLabs.forEach(function (obs) {
+        var ts = getObservationTimestamp(obs);
+        if (ts > 0 && ts < cutoffMs) {
+          olderLabs.push(obs);
+        } else {
+          recentLabs.push(obs);
+        }
+      });
+
+      if (recentLabs.length === 0) {
         emptyEl.hidden = false;
         tableEl.hidden = true;
-        return;
+      } else {
+        emptyEl.hidden = true;
+        tableEl.hidden = false;
+        recentLabs.slice(0, 25).forEach(function (obs) {
+          tbodyEl.appendChild(buildLabTableRow(obs));
+        });
       }
 
-      emptyEl.hidden = true;
-      tableEl.hidden = false;
-
-      latestLabs.slice(0, 25).forEach(function (obs) {
-        var tr = document.createElement("tr");
-
-        var testName = getConceptDisplay(obs.code, "Diagnostic Result");
-        var patientNote = lookupPatientNote(testName, LAB_PATIENT_MAP);
-
-        var tdLabel = document.createElement("td");
-        tdLabel.className = "result-label";
-        tdLabel.appendChild(document.createTextNode(testName));
-        if (isPatientFacingMode && patientNote) {
-          var sub = document.createElement("span");
-          sub.className = "result-subnote";
-          sub.textContent = patientNote;
-          tdLabel.appendChild(sub);
-        }
-
-        var tdVal = document.createElement("td");
-        tdVal.className = "result-value";
-        var displayVal = "Recorded";
-        if (obs.valueQuantity) {
-          displayVal = formatQuantity(obs.valueQuantity) || "Recorded";
-        } else if (obs.valueCodeableConcept) {
-          displayVal = getConceptDisplay(obs.valueCodeableConcept, "Recorded");
-        } else if (typeof obs.valueString === "string") {
-          displayVal = obs.valueString;
-        }
-        var statusObj = classifyLabObservation(obs);
-        setCellWithBadge(tdVal, displayVal, statusObj);
-
-        var tdDate = document.createElement("td");
-        tdDate.className = "result-date";
-        var rawDate = obs.effectiveDateTime || obs.issued || "";
-        tdDate.textContent = rawDate ? formatDate(rawDate) : "—";
-
-        tr.appendChild(tdLabel);
-        tr.appendChild(tdVal);
-        tr.appendChild(tdDate);
-        tbodyEl.appendChild(tr);
-      });
+      if (olderLabs.length === 0) {
+        olderDrawer.hidden = true;
+      } else {
+        olderDrawer.hidden = false;
+        olderSummary.textContent = "View Older Labs & Diagnostic Results (> 2 years ago • " + olderLabs.length + ")";
+        olderLabs.slice(0, 35).forEach(function (obs) {
+          olderTbody.appendChild(buildLabTableRow(obs));
+        });
+      }
     }
 
     function renderObservations(observations) {
@@ -1873,38 +1965,234 @@
       });
     }
 
+    /**
+     * Classifies Encounter.class (e.g., EMER, IMP, AMB, VR) into a clear care-setting badge.
+     */
+    function classifyEncounterSetting(enc) {
+      var code = (enc && enc.class && enc.class.code) ? String(enc.class.code).toUpperCase() : "";
+      var disp = (enc && enc.class && enc.class.display) ? String(enc.class.display).toLowerCase() : "";
+      var typeText = (Array.isArray(enc.type) && enc.type[0]) ? getConceptDisplay(enc.type[0], "").toLowerCase() : "";
+
+      if (code === "EMER" || disp.indexOf("emergency") !== -1 || typeText.indexOf("emergency") !== -1) {
+        return { label: "Emergency Dept", badgeClass: "badge-warn", isEd: true };
+      }
+      if (code === "IMP" || code === "ACUTE" || code === "NONAC" || disp.indexOf("inpatient") !== -1 || typeText.indexOf("inpatient") !== -1) {
+        return { label: "Inpatient / Hospital", badgeClass: "badge-high", isEd: false };
+      }
+      if (code === "VR" || disp.indexOf("virtual") !== -1 || typeText.indexOf("telehealth") !== -1) {
+        return { label: "Telehealth", badgeClass: "badge-category", isEd: false };
+      }
+      if (code === "HH" || disp.indexOf("home") !== -1) {
+        return { label: "Home Health", badgeClass: "badge-category", isEd: false };
+      }
+      if (code === "AMB" || disp.indexOf("ambulatory") !== -1 || typeText.indexOf("outpatient") !== -1 || typeText.indexOf("wellness") !== -1 || typeText.indexOf("office") !== -1) {
+        return { label: isPatientFacingMode ? "Clinic / Office Visit" : "Outpatient / Ambulatory", badgeClass: "badge-category", isEd: false };
+      }
+      if (enc && enc.class && enc.class.display) {
+        return { label: enc.class.display, badgeClass: "", isEd: false };
+      }
+      return null;
+    }
+
+    function getEncounterTimestamp(enc) {
+      var rawDate = (enc && enc.period && (enc.period.start || enc.period.end)) || "";
+      var time = Date.parse(rawDate);
+      return isNaN(time) ? 0 : time;
+    }
+
+    function buildEncounterListItem(enc) {
+      var li = document.createElement("li");
+      var topRow = document.createElement("div");
+      topRow.className = "item-top-row";
+
+      var visitTitle = (Array.isArray(enc.type) && enc.type[0])
+        ? getConceptDisplay(enc.type[0], "Healthcare Visit")
+        : "Healthcare Visit";
+
+      var nameSpan = document.createElement("span");
+      nameSpan.className = "item-main";
+      nameSpan.textContent = visitTitle;
+
+      var setting = classifyEncounterSetting(enc);
+      if (setting) {
+        appendBadgeToElement(nameSpan, setting.label, setting.badgeClass);
+      }
+
+      var metaSpan = document.createElement("span");
+      metaSpan.className = "item-meta";
+      var rawStart = (enc.period && (enc.period.start || enc.period.end)) || "";
+      metaSpan.textContent = rawStart ? formatDate(rawStart) : "Date not recorded";
+
+      topRow.appendChild(nameSpan);
+      topRow.appendChild(metaSpan);
+      li.appendChild(topRow);
+
+      // Provider, Location / Organization, and Reason details
+      var detailParts = [];
+      if (Array.isArray(enc.participant) && enc.participant.length > 0) {
+        var providers = enc.participant.map(function (p) {
+          return (p && p.individual && p.individual.display) ? p.individual.display : "";
+        }).filter(Boolean);
+        if (providers.length > 0) {
+          detailParts.push("Provider: " + providers.join(", "));
+        }
+      }
+
+      var facilityName = "";
+      if (Array.isArray(enc.location) && enc.location[0] && enc.location[0].location && enc.location[0].location.display) {
+        facilityName = enc.location[0].location.display;
+      } else if (enc.serviceProvider && enc.serviceProvider.display) {
+        facilityName = enc.serviceProvider.display;
+      }
+      if (facilityName) {
+        detailParts.push("Location: " + facilityName);
+      }
+
+      if (Array.isArray(enc.reasonCode) && enc.reasonCode[0]) {
+        var reasonStr = getConceptDisplay(enc.reasonCode[0], "");
+        if (reasonStr) {
+          detailParts.push("Reason: " + reasonStr);
+        }
+      }
+
+      if (detailParts.length > 0) {
+        var detailDiv = document.createElement("div");
+        detailDiv.className = "item-meta";
+        detailDiv.textContent = detailParts.join(" • ");
+        li.appendChild(detailDiv);
+      }
+
+      return li;
+    }
+
+    /**
+     * Renders Recent Visits & Care Encounters split at 2 years, showing provider, location, and ED vs. Clinic badges.
+     */
+    function renderEncounters(encounters) {
+      var listEl = document.getElementById("encounters-list");
+      var emptyEl = document.getElementById("encounters-empty");
+      var olderDrawer = document.getElementById("older-encounters-drawer");
+      var olderSummary = document.getElementById("older-encounters-summary");
+      var olderList = document.getElementById("older-encounters-list");
+
+      listEl.innerHTML = "";
+      olderList.innerHTML = "";
+
+      var sorted = (encounters || []).slice().sort(function (a, b) {
+        return getEncounterTimestamp(b) - getEncounterTimestamp(a);
+      });
+
+      var cutoffMs = getTwoYearsAgoCutoff();
+      var recentVisits = [];
+      var olderVisits = [];
+
+      sorted.forEach(function (enc) {
+        var ts = getEncounterTimestamp(enc);
+        if (ts > 0 && ts < cutoffMs) {
+          olderVisits.push(enc);
+        } else {
+          recentVisits.push(enc);
+        }
+      });
+
+      if (recentVisits.length === 0) {
+        emptyEl.hidden = false;
+        listEl.hidden = true;
+      } else {
+        emptyEl.hidden = true;
+        listEl.hidden = false;
+        recentVisits.slice(0, 15).forEach(function (enc) {
+          listEl.appendChild(buildEncounterListItem(enc));
+        });
+      }
+
+      if (olderVisits.length === 0) {
+        olderDrawer.hidden = true;
+      } else {
+        olderDrawer.hidden = false;
+        olderSummary.textContent = "View Older Visits (> 2 years ago • " + olderVisits.length + ")";
+        olderVisits.slice(0, 25).forEach(function (enc) {
+          olderList.appendChild(buildEncounterListItem(enc));
+        });
+      }
+    }
+
+    function getImmunizationTimestamp(imm) {
+      var rawDate = (imm && (imm.occurrenceDateTime || imm.recorded)) || "";
+      var time = Date.parse(rawDate);
+      return isNaN(time) ? 0 : time;
+    }
+
+    function buildImmunizationListItem(imm) {
+      var li = document.createElement("li");
+      var topRow = document.createElement("div");
+      topRow.className = "item-top-row";
+
+      var nameSpan = document.createElement("span");
+      nameSpan.className = "item-main";
+      nameSpan.textContent = getConceptDisplay(imm.vaccineCode, "Recorded vaccine");
+
+      var metaSpan = document.createElement("span");
+      metaSpan.className = "item-meta";
+      var rawDate = imm.occurrenceDateTime || imm.recorded || "";
+      metaSpan.textContent = rawDate ? formatDate(rawDate) : "Recorded";
+
+      topRow.appendChild(nameSpan);
+      topRow.appendChild(metaSpan);
+      li.appendChild(topRow);
+      return li;
+    }
+
+    /**
+     * Renders Immunizations split at 2 years: recent vaccines shown immediately, older ones in an expandable drawer.
+     */
     function renderImmunizations(immunizations) {
       var listEl = document.getElementById("immunizations-list");
       var emptyEl = document.getElementById("immunizations-empty");
-      listEl.innerHTML = "";
+      var olderDrawer = document.getElementById("older-immunizations-drawer");
+      var olderSummary = document.getElementById("older-immunizations-summary");
+      var olderList = document.getElementById("older-immunizations-list");
 
-      if (!immunizations || immunizations.length === 0) {
+      listEl.innerHTML = "";
+      olderList.innerHTML = "";
+
+      var sorted = (immunizations || []).slice().sort(function (a, b) {
+        return getImmunizationTimestamp(b) - getImmunizationTimestamp(a);
+      });
+
+      var cutoffMs = getTwoYearsAgoCutoff();
+      var recentImms = [];
+      var olderImms = [];
+
+      sorted.forEach(function (imm) {
+        var ts = getImmunizationTimestamp(imm);
+        if (ts > 0 && ts < cutoffMs) {
+          olderImms.push(imm);
+        } else {
+          recentImms.push(imm);
+        }
+      });
+
+      if (recentImms.length === 0) {
         emptyEl.hidden = false;
         listEl.hidden = true;
-        return;
+      } else {
+        emptyEl.hidden = true;
+        listEl.hidden = false;
+        recentImms.forEach(function (imm) {
+          listEl.appendChild(buildImmunizationListItem(imm));
+        });
       }
 
-      emptyEl.hidden = true;
-      listEl.hidden = false;
-
-      immunizations.slice(0, 10).forEach(function (imm) {
-        var li = document.createElement("li");
-        var topRow = document.createElement("div");
-        topRow.className = "item-top-row";
-
-        var nameSpan = document.createElement("span");
-        nameSpan.className = "item-main";
-        nameSpan.textContent = getConceptDisplay(imm.vaccineCode, "Recorded vaccine");
-
-        var metaSpan = document.createElement("span");
-        metaSpan.className = "item-meta";
-        metaSpan.textContent = imm.occurrenceDateTime ? formatDate(imm.occurrenceDateTime) : "Recorded";
-
-        topRow.appendChild(nameSpan);
-        topRow.appendChild(metaSpan);
-        li.appendChild(topRow);
-        listEl.appendChild(li);
-      });
+      if (olderImms.length === 0) {
+        olderDrawer.hidden = true;
+      } else {
+        olderDrawer.hidden = false;
+        olderSummary.textContent = "View Older Immunizations (> 2 years ago • " + olderImms.length + ")";
+        olderImms.slice(0, 30).forEach(function (imm) {
+          olderList.appendChild(buildImmunizationListItem(imm));
+        });
+      }
     }
 
     function setAudienceMode(patientEnabled) {
@@ -1920,6 +2208,7 @@
       renderAllergies(currentRecordState.allergies);
       renderMedications(currentRecordState.medications);
       renderConditions(currentRecordState.conditions);
+      renderEncounters(currentRecordState.encounters);
       renderAllRecentLabs(currentRecordState.observations);
     }
 
@@ -1975,6 +2264,34 @@
         });
     }
 
+    function fetchEncountersResilient(client, cleanId) {
+      var errBanner = document.getElementById("encounters-error");
+      errBanner.hidden = true;
+
+      return client.patient.request("Encounter?_sort=-date&_count=100")
+        .then(function (bundle) {
+          return extractBundleResources(bundle, "Encounter");
+        })
+        .catch(function () {
+          return client.request("Encounter?patient=" + encodeURIComponent(cleanId) + "&_sort=-date&_count=100")
+            .then(function (bundle) {
+              return extractBundleResources(bundle, "Encounter");
+            });
+        })
+        .catch(function (err) {
+          var statusCode = err && err.status;
+          if (statusCode === 401 || statusCode === 403) {
+            errBanner.textContent = "Visit history permissions were not granted in this session (" + statusCode +
+              "). Click Sign out and launch again from launch.html to authorize Encounter.read.";
+          } else {
+            errBanner.textContent = "Could not retrieve visit history (" +
+              (err && err.message ? err.message : "server error") + ").";
+          }
+          errBanner.hidden = false;
+          return [];
+        });
+    }
+
     function fetchAllClinicalData(client, patientId) {
       var cleanId = String(patientId).replace(/^Patient\//, "");
 
@@ -2015,6 +2332,12 @@
         renderConditions(list);
       });
 
+      var encountersPromise = fetchEncountersResilient(client, cleanId)
+        .then(function (list) {
+          currentRecordState.encounters = list;
+          renderEncounters(list);
+        });
+
       var immunizationsPromise = fetchResourceArray(
         client,
         "Immunization?patient=" + encodeURIComponent(cleanId) + "&_count=100",
@@ -2024,7 +2347,14 @@
         renderImmunizations(list);
       });
 
-      return Promise.all([obsPromise, allergiesPromise, medsPromise, conditionsPromise, immunizationsPromise]);
+      return Promise.all([
+        obsPromise,
+        allergiesPromise,
+        medsPromise,
+        conditionsPromise,
+        encountersPromise,
+        immunizationsPromise
+      ]);
     }
 
     function buildIPSBundle() {
@@ -2078,6 +2408,11 @@
             title: "Immunizations",
             code: { coding: [{ system: "http://loinc.org", code: "11369-6", display: "History of Immunization Narrative" }] },
             entry: toRefs(currentRecordState.immunizations, "Immunization")
+          },
+          {
+            title: "History of Encounters",
+            code: { coding: [{ system: "http://loinc.org", code: "46240-8", display: "History of Hospitalizations+Outpatient visits Narrative" }] },
+            entry: toRefs(currentRecordState.encounters.slice(0, 15), "Encounter")
           }
         ]
       };
@@ -2091,7 +2426,8 @@
         .concat(currentRecordState.medications)
         .concat(currentRecordState.conditions)
         .concat(currentRecordState.observations.slice(0, 35))
-        .concat(currentRecordState.immunizations);
+        .concat(currentRecordState.immunizations)
+        .concat(currentRecordState.encounters.slice(0, 15));
 
       return {
         resourceType: "Bundle",
