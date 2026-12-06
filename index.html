@@ -815,6 +815,16 @@
     }
 
     /**
+     * Extracts the first coding.code from a FHIR CodeableConcept (used for clinicalStatus / verificationStatus).
+     */
+    function getStatusCode(concept) {
+      if (!concept || !Array.isArray(concept.coding) || !concept.coding[0]) {
+        return "";
+      }
+      return concept.coding[0].code || "";
+    }
+
+    /**
      * Extracts readable dosage and sig instructions from MedicationRequest.dosageInstruction[].
      * Checks dosageInstruction[0].text first, then falls back to structured doseAndRate, route, and timing.
      */
@@ -1117,10 +1127,12 @@
     }
 
     /**
-     * Renders AllergyIntolerance resources, distinguishing:
-     * 1. Confirmed Pertinent Negative (No Known Allergies / NKA) -> green confirmation banner
-     * 2. Active Allergies -> amber priority border + allergen list
-     * 3. No AllergyIntolerance records -> neutral unverified/missing-data notice
+     * Renders AllergyIntolerance resources with audience-aware text (Plain-Language vs. Clinician)
+     * and accurate FHIR status filtering:
+     * 1. Ignores entries marked verificationStatus = "entered-in-error" or "refuted"
+     * 2. Confirmed Pertinent Negative (active NKA code) -> green confirmation banner
+     * 3. Active Allergies -> amber priority border + allergen list
+     * 4. Zero valid records -> neutral missing-data notice tailored to patient vs. clinician
      */
     function renderAllergies(allergies) {
       var cardEl = document.getElementById("allergies-card");
@@ -1130,24 +1142,38 @@
       listEl.innerHTML = "";
       cardEl.classList.remove("card-priority", "card-confirmed-safe");
 
-      if (!allergies || allergies.length === 0) {
+      var validEntries = (allergies || []).filter(function (a) {
+        var verStatus = getStatusCode(a.verificationStatus);
+        var clinStatus = getStatusCode(a.clinicalStatus);
+        return verStatus !== "entered-in-error" &&
+               verStatus !== "refuted" &&
+               clinStatus !== "inactive" &&
+               clinStatus !== "resolved";
+      });
+
+      if (validEntries.length === 0) {
         listEl.hidden = true;
         var unverified = document.createElement("div");
         unverified.className = "unverified-box";
-        unverified.textContent = "Allergy status not documented in this record (missing data — verify allergies with patient at check-in).";
+        unverified.textContent = isPlainLanguageMode
+          ? "No allergies are listed in this record — please let your care team know if you have any allergies."
+          : "Allergy status not documented in this record (missing data — verify allergies with patient at check-in).";
         statusBox.appendChild(unverified);
         return;
       }
 
-      var activeAllergies = allergies.filter(function (a) { return !isNegatedAllergy(a); });
-      var negatedEntries = allergies.filter(function (a) { return isNegatedAllergy(a); });
+      var activeAllergies = validEntries.filter(function (a) { return !isNegatedAllergy(a); });
+      var negatedEntries = validEntries.filter(function (a) { return isNegatedAllergy(a); });
 
       if (activeAllergies.length === 0 && negatedEntries.length > 0) {
         listEl.hidden = true;
         cardEl.classList.add("card-confirmed-safe");
         var nkaBox = document.createElement("div");
         nkaBox.className = "pertinent-negative-box";
-        nkaBox.textContent = "Confirmed: " + getConceptDisplay(negatedEntries[0].code, "No Known Allergies (NKA)");
+        var nkaLabel = getConceptDisplay(negatedEntries[0].code, "No Known Allergies (NKA)");
+        nkaBox.textContent = isPlainLanguageMode
+          ? ("Confirmed: " + nkaLabel + " (recorded in your chart)")
+          : ("Confirmed Pertinent Negative: " + nkaLabel);
         statusBox.appendChild(nkaBox);
         return;
       }
@@ -1167,7 +1193,7 @@
         if (allergy.criticality === "high") {
           var badge = document.createElement("span");
           badge.className = "badge badge-high";
-          badge.textContent = "High criticality";
+          badge.textContent = isPlainLanguageMode ? "Severe allergy" : "High criticality";
           nameSpan.appendChild(badge);
         }
 
@@ -1362,6 +1388,7 @@
         el.hidden = !plainEnabled;
       });
 
+      renderAllergies(currentRecordState.allergies);
       renderMedications(currentRecordState.medications);
       renderConditions(currentRecordState.conditions);
     }
