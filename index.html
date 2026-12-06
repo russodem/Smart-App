@@ -67,6 +67,13 @@
       gap: 0.2rem;
     }
 
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
     .eyebrow {
       font-size: 0.8rem;
       font-weight: 700;
@@ -97,10 +104,37 @@
       border-left: 5px solid var(--alert-border);
     }
 
+    .card-confirmed-safe {
+      border-left: 5px solid var(--ok-border);
+    }
+
+    .mode-toggle {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+      background: var(--surface);
+    }
+
+    .mode-toggle button {
+      border: none;
+      background: transparent;
+      padding: 0.45rem 0.75rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .mode-toggle button[aria-pressed="true"] {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
     .btn {
       display: inline-block;
-      padding: 0.55rem 0.95rem;
-      font-size: 0.95rem;
+      padding: 0.5rem 0.9rem;
+      font-size: 0.9rem;
       font-weight: 600;
       text-decoration: none;
       border-radius: 6px;
@@ -165,13 +199,11 @@
     }
 
     ul.clinical-list li {
-      padding: 0.65rem 0;
+      padding: 0.75rem 0;
       border-bottom: 1px solid var(--border);
       display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 0.5rem;
+      flex-direction: column;
+      gap: 0.25rem;
     }
 
     ul.clinical-list li:last-child {
@@ -179,13 +211,63 @@
       padding-bottom: 0;
     }
 
+    .item-top-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.5rem;
+    }
+
     .item-main {
       font-weight: 600;
     }
 
     .item-meta {
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       color: var(--muted);
+    }
+
+    .item-dosage {
+      font-size: 0.92rem;
+      color: var(--text);
+    }
+
+    .plain-note {
+      font-size: 0.88rem;
+      color: #1e3a8a;
+      background: #eff6ff;
+      border-left: 3px solid #93c5fd;
+      padding: 0.3rem 0.6rem;
+      border-radius: 0 4px 4px 0;
+      margin-top: 0.15rem;
+    }
+
+    .pertinent-negative-box {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.65rem 0.85rem;
+      border-radius: 6px;
+      background: var(--ok-bg);
+      border: 1px solid var(--ok-border);
+      color: var(--ok-text);
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .unverified-box {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.65rem 0.85rem;
+      border-radius: 6px;
+      background: #f9fafb;
+      border: 1px dashed var(--border);
+      color: var(--muted);
+      font-size: 0.92rem;
     }
 
     .badge {
@@ -244,6 +326,13 @@
 
     .result-label {
       font-weight: 600;
+    }
+
+    .result-subnote {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 400;
+      color: var(--muted);
     }
 
     .result-value {
@@ -323,7 +412,7 @@
       display: none !important;
     }
 
-    @media (max-width: 520px) {
+    @media (max-width: 560px) {
       table.results-table thead {
         display: none;
       }
@@ -352,7 +441,13 @@
         <span class="eyebrow">Emergency &amp; Urgent Care Summary</span>
         <h1 id="page-title">Patient Health Record</h1>
       </div>
-      <button type="button" id="sign-out-btn" class="btn" hidden>Sign out</button>
+      <div class="header-actions">
+        <div id="mode-toggle-group" class="mode-toggle" role="group" aria-label="Display language mode" hidden>
+          <button type="button" id="btn-plain-mode" aria-pressed="true">Plain-Language</button>
+          <button type="button" id="btn-clinician-mode" aria-pressed="false">Clinician</button>
+        </div>
+        <button type="button" id="sign-out-btn" class="btn" hidden>Sign out</button>
+      </div>
     </header>
 
     <!-- Loading banner shown while Patient and clinical requests are in flight -->
@@ -398,34 +493,34 @@
         </dl>
       </section>
 
-      <!-- 2. Allergies (Highlighted ONLY when allergies exist) -->
+      <!-- 2. Allergies (Distinguishes Confirmed NKA vs. Unverified/Missing Data vs. Active Allergies) -->
       <section id="allergies-card" class="card" aria-labelledby="allergies-heading">
         <h2 id="allergies-heading">Allergies &amp; Reactions</h2>
-        <p id="allergies-empty" class="item-meta">No known allergies recorded in this sandbox record.</p>
+        <div id="allergies-status-box"></div>
         <ul id="allergies-list" class="clinical-list" hidden></ul>
       </section>
 
-      <!-- 3. Active Medications (Highlighted whenever active medications exist) -->
+      <!-- 3. Active Medications (Surfaces Dosages & Instructions + Plain-Language Purpose) -->
       <section id="meds-card" class="card" aria-labelledby="meds-heading">
         <h2 id="meds-heading">Active Medications</h2>
-        <p id="meds-empty" class="item-meta">No active medications recorded in this sandbox record.</p>
+        <p id="meds-empty" class="item-meta">No active medications documented in this record — verify if patient takes any over-the-counter or home meds.</p>
         <ul id="meds-list" class="clinical-list" hidden></ul>
       </section>
 
-      <!-- 4. Active Problems / Conditions (Highlighted whenever active problems exist) -->
+      <!-- 4. Problems & Active Conditions -->
       <section id="conditions-card" class="card" aria-labelledby="conditions-heading">
         <h2 id="conditions-heading">Problems &amp; Active Conditions</h2>
-        <p id="conditions-empty" class="item-meta">No active problems recorded in this sandbox record.</p>
+        <p id="conditions-empty" class="item-meta">No active conditions documented in this record.</p>
         <ul id="conditions-list" class="clinical-list" hidden></ul>
       </section>
 
-      <!-- 5. Vital Signs (with color + text range indicators) -->
+      <!-- 5. Vital Signs (with color + text range indicators + plain-language descriptions) -->
       <section class="card" aria-labelledby="vitals-heading">
         <h2 id="vitals-heading">Vital Signs</h2>
 
         <div id="obs-error" class="banner banner-error" role="alert" hidden></div>
         <p id="vitals-empty" class="banner" hidden>
-          The sandbox patient has no recorded vital signs.
+          No vital signs recorded in this sandbox record.
         </p>
 
         <table class="results-table" aria-label="Most recent vital signs">
@@ -438,27 +533,42 @@
           </thead>
           <tbody>
             <tr>
-              <td class="result-label">Blood pressure</td>
+              <td class="result-label">
+                Blood pressure
+                <span class="result-subnote plain-only">Pressure in arteries when the heart beats and rests</span>
+              </td>
               <td class="result-value" id="val-bp">Not recorded</td>
               <td class="result-date" id="date-bp">—</td>
             </tr>
             <tr>
-              <td class="result-label">Heart rate</td>
+              <td class="result-label">
+                Heart rate
+                <span class="result-subnote plain-only">Number of heartbeats per minute (pulse)</span>
+              </td>
               <td class="result-value" id="val-hr">Not recorded</td>
               <td class="result-date" id="date-hr">—</td>
             </tr>
             <tr>
-              <td class="result-label">Respiratory rate</td>
+              <td class="result-label">
+                Respiratory rate
+                <span class="result-subnote plain-only">Number of breaths per minute</span>
+              </td>
               <td class="result-value" id="val-rr">Not recorded</td>
               <td class="result-date" id="date-rr">—</td>
             </tr>
             <tr>
-              <td class="result-label">Body temperature</td>
+              <td class="result-label">
+                Body temperature
+                <span class="result-subnote plain-only">Checks for fever or low body temperature</span>
+              </td>
               <td class="result-value" id="val-temp">Not recorded</td>
               <td class="result-date" id="date-temp">—</td>
             </tr>
             <tr>
-              <td class="result-label">Oxygen saturation (SpO₂)</td>
+              <td class="result-label">
+                Oxygen saturation (SpO₂)
+                <span class="result-subnote plain-only">Percentage of oxygen carried in the blood</span>
+              </td>
               <td class="result-value" id="val-spo2">Not recorded</td>
               <td class="result-date" id="date-spo2">—</td>
             </tr>
@@ -473,7 +583,10 @@
               <td class="result-date" id="date-weight">—</td>
             </tr>
             <tr>
-              <td class="result-label">BMI</td>
+              <td class="result-label">
+                BMI
+                <span class="result-subnote plain-only">Body Mass Index (weight relative to height)</span>
+              </td>
               <td class="result-value" id="val-bmi">Not recorded</td>
               <td class="result-date" id="date-bmi">—</td>
             </tr>
@@ -481,12 +594,12 @@
         </table>
       </section>
 
-      <!-- 6. Recent Labs (with color + text range indicators) -->
+      <!-- 6. Recent Labs -->
       <section class="card" aria-labelledby="labs-heading">
         <h2 id="labs-heading">Recent Labs</h2>
 
         <p id="labs-empty" class="banner" hidden>
-          The sandbox patient has no matching lipid results.
+          No recent lipid panel results recorded in this sandbox record.
         </p>
 
         <table class="results-table" aria-label="Recent laboratory results">
@@ -499,12 +612,18 @@
           </thead>
           <tbody>
             <tr>
-              <td class="result-label">HDL</td>
+              <td class="result-label">
+                HDL
+                <span class="result-subnote plain-only">"Good" cholesterol that helps clear fats from blood vessels</span>
+              </td>
               <td class="result-value" id="val-hdl">Not recorded</td>
               <td class="result-date" id="date-hdl">—</td>
             </tr>
             <tr>
-              <td class="result-label">LDL</td>
+              <td class="result-label">
+                LDL
+                <span class="result-subnote plain-only">"Bad" cholesterol that can build up in artery walls</span>
+              </td>
               <td class="result-value" id="val-ldl">Not recorded</td>
               <td class="result-date" id="date-ldl">—</td>
             </tr>
@@ -515,7 +634,7 @@
       <!-- 7. Immunizations -->
       <section class="card" aria-labelledby="immunizations-heading">
         <h2 id="immunizations-heading">Immunizations</h2>
-        <p id="immunizations-empty" class="item-meta">No immunizations recorded in this sandbox record.</p>
+        <p id="immunizations-empty" class="item-meta">No immunization records found in this sandbox record.</p>
         <ul id="immunizations-list" class="clinical-list" hidden></ul>
       </section>
 
@@ -523,7 +642,7 @@
       <section class="card" aria-labelledby="shl-heading">
         <h2 id="shl-heading">Share Emergency &amp; Urgent Care Summary (SMART Health Link)</h2>
         <p class="item-meta">
-          Generates an encrypted International Patient Summary (IPS) FHIR bundle and scannable QR code for urgent care check-in.
+          Creates an encrypted International Patient Summary (IPS) QR code for a no-clipboard check-in.
         </p>
         <div class="signed-out-links">
           <button type="button" id="create-shl-btn" class="btn btn-primary">Create SMART Health Link QR</button>
@@ -535,7 +654,7 @@
         <div id="shl-result" class="shl-box" hidden>
           <div id="qr-container" aria-label="SMART Health Link QR code"></div>
           <div class="shl-details">
-            <strong>Scan at Urgent Care Check-In</strong>
+            <strong>Scan at Check-In</strong>
             <p class="item-meta" style="margin: 0.25rem 0;">
               Encrypted with a 256-bit key. The decryption key stays inside this link and QR code.
             </p>
@@ -554,6 +673,9 @@
   <script>
     var SHL_DEMO_SERVER = "https://api.vaxx.link/api/shl";
     var SHL_VIEWER_BASE = "https://viewer.tcpdev.org/#";
+
+    // Plain-Language mode starts ON by default for patient comprehension
+    var isPlainLanguageMode = true;
 
     var LOINC_GROUPS = {
       bpPanel: ["85354-9", "55284-4"],
@@ -577,6 +699,68 @@
       "digoxin", "amiodarone", "epinephrine", "nitroglycerin"
     ];
 
+    // Standard SNOMED CT / HL7 negation codes indicating confirmed No Known Allergies (pertinent negative)
+    var NKA_CODES = [
+      "716186003", // No known allergy
+      "409137002", // No known drug allergy
+      "429625007", // No known food allergy
+      "428607008", // No known environmental allergy
+      "160244002"  // No known allergies (legacy/context)
+    ];
+
+    // Plain-language dictionary for common Synthea / outpatient medications
+    var MED_PLAIN_MAP = [
+      { match: "lisinopril", note: "Lowers blood pressure and protects kidneys (ACE inhibitor)" },
+      { match: "amlodipine", note: "Relaxes blood vessels to lower blood pressure (calcium channel blocker)" },
+      { match: "losartan", note: "Lowers blood pressure and protects kidneys (ARB)" },
+      { match: "hydrochlorothiazide", note: "Water pill (diuretic) used to lower blood pressure" },
+      { match: "metoprolol", note: "Slows heart rate and lowers blood pressure (beta blocker)" },
+      { match: "atorvastatin", note: "Lowers LDL cholesterol to prevent heart attack and stroke (statin)" },
+      { match: "simvastatin", note: "Lowers LDL cholesterol (statin)" },
+      { match: "rosuvastatin", note: "Lowers LDL cholesterol (statin)" },
+      { match: "metformin", note: "Helps control blood sugar in Type 2 diabetes" },
+      { match: "insulin", note: "Hormone used to lower blood sugar levels" },
+      { match: "warfarin", note: "Blood thinner (anticoagulant) to prevent dangerous blood clots" },
+      { match: "apixaban", note: "Blood thinner (anticoagulant) to prevent blood clots and stroke" },
+      { match: "rivaroxaban", note: "Blood thinner (anticoagulant) to prevent blood clots" },
+      { match: "clopidogrel", note: "Antiplatelet medicine that keeps blood cells from clumping into clots" },
+      { match: "aspirin", note: "Pain reliever and low-dose blood thinner for heart/stroke protection" },
+      { match: "albuterol", note: "Quick-relief rescue inhaler that opens airways during breathing trouble" },
+      { match: "fluticasone", note: "Daily steroid inhaler or nasal spray to reduce airway/sinus swelling" },
+      { match: "omeprazole", note: "Reduces stomach acid to treat reflux or heartburn" },
+      { match: "levothyroxine", note: "Replaces low thyroid hormone levels" },
+      { match: "sertraline", note: "Antidepressant (SSRI) used for mood or anxiety" },
+      { match: "ibuprofen", note: "Anti-inflammatory pain and fever reliever (NSAID)" },
+      { match: "acetaminophen", note: "Pain and fever reliever" },
+      { match: "amoxicillin", note: "Penicillin-type antibiotic used to treat bacterial infections" }
+    ];
+
+    // Plain-language dictionary for common Synthea / outpatient conditions
+    var CONDITION_PLAIN_MAP = [
+      { match: "hypertension", note: "High blood pressure — extra force against artery walls over time" },
+      { match: "hyperlipidemia", note: "High cholesterol or fats in the blood" },
+      { match: "diabetes", note: "Condition affecting how the body regulates blood sugar (glucose)" },
+      { match: "prediabetes", note: "Blood sugar higher than normal, increasing risk of Type 2 diabetes" },
+      { match: "asthma", note: "Chronic airway inflammation causing wheezing or shortness of breath" },
+      { match: "copd", note: "Chronic lung condition that makes moving air out of the lungs harder" },
+      { match: "chronic obstructive", note: "Chronic lung condition that makes moving air out of the lungs harder" },
+      { match: "coronary arteriosclerosis", note: "Buildup of plaque in the arteries supplying the heart" },
+      { match: "myocardial infarction", note: "History of a heart attack" },
+      { match: "atrial fibrillation", note: "Irregular heartbeat that can increase blood clot/stroke risk" },
+      { match: "heart failure", note: "Heart muscle does not pump blood as strongly or efficiently as usual" },
+      { match: "chronic kidney disease", note: "Gradual loss of kidney filtering function over time" },
+      { match: "anemia", note: "Low red blood cells or hemoglobin, which can cause fatigue" },
+      { match: "hypothyroidism", note: "Underactive thyroid gland producing too little thyroid hormone" },
+      { match: "osteoarthritis", note: "Wear-and-tear joint stiffness and pain" },
+      { match: "gastroesophageal reflux", note: "Stomach acid flowing back into the food pipe (acid reflux / GERD)" },
+      { match: "sinusitis", note: "Inflammation or infection of the sinus cavities" },
+      { match: "bronchitis", note: "Inflammation of the bronchial tubes in the lungs" },
+      { match: "pharyngitis", note: "Sore throat / inflammation at the back of the throat" },
+      { match: "obesity", note: "Body weight in a range linked to higher metabolic and heart strain" },
+      { match: "anxiety", note: "Ongoing worry or stress symptoms affecting daily life" },
+      { match: "depressive", note: "Persistent low mood or loss of interest (depression)" }
+    ];
+
     var currentRecordState = {
       patient: null,
       allergies: [],
@@ -585,6 +769,17 @@
       observations: [],
       immunizations: []
     };
+
+    function lookupPlainNote(label, mapList) {
+      if (!label) return null;
+      var lower = label.toLowerCase();
+      for (var i = 0; i < mapList.length; i++) {
+        if (lower.indexOf(mapList[i].match) !== -1) {
+          return mapList[i].note;
+        }
+      }
+      return null;
+    }
 
     function formatPatientName(patient) {
       if (!patient || !Array.isArray(patient.name) || patient.name.length === 0) {
@@ -617,6 +812,49 @@
         }
       }
       return fallback || "Not specified";
+    }
+
+    /**
+     * Extracts readable dosage and sig instructions from MedicationRequest.dosageInstruction[].
+     * Checks dosageInstruction[0].text first, then falls back to structured doseAndRate, route, and timing.
+     */
+    function formatDosageInstruction(med) {
+      if (!med || !Array.isArray(med.dosageInstruction) || med.dosageInstruction.length === 0) {
+        return "Sig / dosing instructions not specified in record";
+      }
+      var first = med.dosageInstruction[0];
+      if (first.text && typeof first.text === "string" && first.text.trim() !== "") {
+        return first.text.trim();
+      }
+
+      var parts = [];
+      if (Array.isArray(first.doseAndRate) && first.doseAndRate[0] && first.doseAndRate[0].doseQuantity) {
+        var dq = first.doseAndRate[0].doseQuantity;
+        if (typeof dq.value === "number") {
+          parts.push("Dose: " + dq.value + (dq.unit ? " " + dq.unit : ""));
+        }
+      }
+      if (first.route) {
+        var routeStr = getConceptDisplay(first.route, "");
+        if (routeStr) {
+          parts.push(routeStr);
+        }
+      }
+      if (first.timing && first.timing.code) {
+        var timingStr = getConceptDisplay(first.timing.code, "");
+        if (timingStr) {
+          parts.push(timingStr);
+        }
+      } else if (first.timing && first.timing.repeat) {
+        var rep = first.timing.repeat;
+        if (rep.frequency && rep.period && rep.periodUnit) {
+          parts.push(rep.frequency + " time(s) per " + rep.period + " " + rep.periodUnit);
+        }
+      }
+      if (first.asNeededBoolean === true) {
+        parts.push("as needed (PRN)");
+      }
+      return parts.length > 0 ? parts.join(" • ") : "Sig / dosing instructions not specified in record";
     }
 
     function calculateAge(birthDateStr) {
@@ -695,10 +933,6 @@
       return matching[0];
     }
 
-    /**
-     * Evaluates standard adult clinical reference ranges and returns { label, level }
-     * where level is "normal", "warn", or "high" (always paired with text, never color alone).
-     */
     function classifyMeasure(measureKey, value, unitStr) {
       if (typeof value !== "number" || isNaN(value)) {
         return null;
@@ -717,7 +951,6 @@
           return { label: "Normal", level: "normal" };
 
         case "temperature":
-          // Handle both Celsius and Fahrenheit
           if (u.indexOf("f") !== -1) {
             if (value < 97.0) return { label: "Low", level: "warn" };
             if (value >= 100.4) return { label: "Fever", level: "high" };
@@ -768,9 +1001,6 @@
       return { label: "Normal", level: "normal" };
     }
 
-    /**
-     * Renders a value string plus an optional color+text status badge inside a table cell.
-     */
     function setCellWithBadge(cellElementId, text, statusObj) {
       var cell = document.getElementById(cellElementId);
       cell.innerHTML = "";
@@ -872,27 +1102,64 @@
     }
 
     /**
-     * Renders AllergyIntolerance resources and applies the amber priority border ONLY if allergies exist.
+     * Checks whether an AllergyIntolerance resource represents a documented pertinent negative (NKA).
+     */
+    function isNegatedAllergy(allergy) {
+      if (!allergy || !allergy.code) return false;
+      if (Array.isArray(allergy.code.coding)) {
+        var hasNkaCode = allergy.code.coding.some(function (c) {
+          return c && NKA_CODES.indexOf(c.code) !== -1;
+        });
+        if (hasNkaCode) return true;
+      }
+      var label = getConceptDisplay(allergy.code, "").toLowerCase();
+      return label.indexOf("no known allerg") !== -1 || label.indexOf("no known drug allerg") !== -1;
+    }
+
+    /**
+     * Renders AllergyIntolerance resources, distinguishing:
+     * 1. Confirmed Pertinent Negative (No Known Allergies / NKA) -> green confirmation banner
+     * 2. Active Allergies -> amber priority border + allergen list
+     * 3. No AllergyIntolerance records -> neutral unverified/missing-data notice
      */
     function renderAllergies(allergies) {
       var cardEl = document.getElementById("allergies-card");
+      var statusBox = document.getElementById("allergies-status-box");
       var listEl = document.getElementById("allergies-list");
-      var emptyEl = document.getElementById("allergies-empty");
+      statusBox.innerHTML = "";
       listEl.innerHTML = "";
+      cardEl.classList.remove("card-priority", "card-confirmed-safe");
 
       if (!allergies || allergies.length === 0) {
-        cardEl.classList.remove("card-priority");
-        emptyEl.hidden = false;
         listEl.hidden = true;
+        var unverified = document.createElement("div");
+        unverified.className = "unverified-box";
+        unverified.textContent = "Allergy status not documented in this record (missing data — verify allergies with patient at check-in).";
+        statusBox.appendChild(unverified);
+        return;
+      }
+
+      var activeAllergies = allergies.filter(function (a) { return !isNegatedAllergy(a); });
+      var negatedEntries = allergies.filter(function (a) { return isNegatedAllergy(a); });
+
+      if (activeAllergies.length === 0 && negatedEntries.length > 0) {
+        listEl.hidden = true;
+        cardEl.classList.add("card-confirmed-safe");
+        var nkaBox = document.createElement("div");
+        nkaBox.className = "pertinent-negative-box";
+        nkaBox.textContent = "Confirmed: " + getConceptDisplay(negatedEntries[0].code, "No Known Allergies (NKA)");
+        statusBox.appendChild(nkaBox);
         return;
       }
 
       cardEl.classList.add("card-priority");
-      emptyEl.hidden = true;
       listEl.hidden = false;
 
-      allergies.forEach(function (allergy) {
+      activeAllergies.forEach(function (allergy) {
         var li = document.createElement("li");
+        var topRow = document.createElement("div");
+        topRow.className = "item-top-row";
+
         var nameSpan = document.createElement("span");
         nameSpan.className = "item-main";
         nameSpan.textContent = getConceptDisplay(allergy.code, "Unspecified allergy");
@@ -912,14 +1179,15 @@
         }
         metaSpan.textContent = reactionText ? ("Reaction: " + reactionText) : (allergy.category ? allergy.category.join(", ") : "Recorded");
 
-        li.appendChild(nameSpan);
-        li.appendChild(metaSpan);
+        topRow.appendChild(nameSpan);
+        topRow.appendChild(metaSpan);
+        li.appendChild(topRow);
         listEl.appendChild(li);
       });
     }
 
     /**
-     * Renders active MedicationRequest resources and applies the priority border whenever active meds exist.
+     * Renders active MedicationRequest resources with dosage/sig instructions and plain-language notes.
      */
     function renderMedications(medications) {
       var cardEl = document.getElementById("meds-card");
@@ -946,8 +1214,14 @@
         var label = getConceptDisplay(med.medicationCodeableConcept, "Unnamed medication");
         var lower = label.toLowerCase();
         var isHighAlert = HIGH_ALERT_KEYWORDS.some(function (kw) { return lower.indexOf(kw) !== -1; });
+        var dosageText = formatDosageInstruction(med);
+        var plainNote = lookupPlainNote(label, MED_PLAIN_MAP);
 
         var li = document.createElement("li");
+
+        var topRow = document.createElement("div");
+        topRow.className = "item-top-row";
+
         var nameSpan = document.createElement("span");
         nameSpan.className = "item-main";
         nameSpan.textContent = label;
@@ -963,14 +1237,28 @@
         metaSpan.className = "item-meta";
         metaSpan.textContent = med.authoredOn ? ("Started " + formatDate(med.authoredOn)) : "Active";
 
-        li.appendChild(nameSpan);
-        li.appendChild(metaSpan);
+        topRow.appendChild(nameSpan);
+        topRow.appendChild(metaSpan);
+        li.appendChild(topRow);
+
+        var dosageDiv = document.createElement("div");
+        dosageDiv.className = "item-dosage";
+        dosageDiv.textContent = dosageText;
+        li.appendChild(dosageDiv);
+
+        if (isPlainLanguageMode && plainNote) {
+          var noteDiv = document.createElement("div");
+          noteDiv.className = "plain-note";
+          noteDiv.textContent = "Plain language: " + plainNote;
+          li.appendChild(noteDiv);
+        }
+
         listEl.appendChild(li);
       });
     }
 
     /**
-     * Renders active/unresolved Condition (Problem) resources and highlights the card when problems exist.
+     * Renders active/unresolved Condition resources with plain-language explanations when enabled.
      */
     function renderConditions(conditions) {
       var cardEl = document.getElementById("conditions-card");
@@ -997,17 +1285,32 @@
       listEl.hidden = false;
 
       activeConditions.forEach(function (cond) {
+        var label = getConceptDisplay(cond.code, "Unspecified problem");
+        var plainNote = lookupPlainNote(label, CONDITION_PLAIN_MAP);
+
         var li = document.createElement("li");
+        var topRow = document.createElement("div");
+        topRow.className = "item-top-row";
+
         var nameSpan = document.createElement("span");
         nameSpan.className = "item-main";
-        nameSpan.textContent = getConceptDisplay(cond.code, "Unspecified problem");
+        nameSpan.textContent = label;
 
         var metaSpan = document.createElement("span");
         metaSpan.className = "item-meta";
         metaSpan.textContent = cond.onsetDateTime ? ("Onset " + formatDate(cond.onsetDateTime)) : "Active";
 
-        li.appendChild(nameSpan);
-        li.appendChild(metaSpan);
+        topRow.appendChild(nameSpan);
+        topRow.appendChild(metaSpan);
+        li.appendChild(topRow);
+
+        if (isPlainLanguageMode && plainNote) {
+          var noteDiv = document.createElement("div");
+          noteDiv.className = "plain-note";
+          noteDiv.textContent = "Plain language: " + plainNote;
+          li.appendChild(noteDiv);
+        }
+
         listEl.appendChild(li);
       });
     }
@@ -1028,6 +1331,9 @@
 
       immunizations.slice(0, 10).forEach(function (imm) {
         var li = document.createElement("li");
+        var topRow = document.createElement("div");
+        topRow.className = "item-top-row";
+
         var nameSpan = document.createElement("span");
         nameSpan.className = "item-main";
         nameSpan.textContent = getConceptDisplay(imm.vaccineCode, "Recorded vaccine");
@@ -1036,11 +1342,36 @@
         metaSpan.className = "item-meta";
         metaSpan.textContent = imm.occurrenceDateTime ? formatDate(imm.occurrenceDateTime) : "Recorded";
 
-        li.appendChild(nameSpan);
-        li.appendChild(metaSpan);
+        topRow.appendChild(nameSpan);
+        topRow.appendChild(metaSpan);
+        li.appendChild(topRow);
         listEl.appendChild(li);
       });
     }
+
+    /**
+     * Switches between Plain-Language Mode and Clinician Mode and re-renders dynamic notes.
+     */
+    function setLanguageMode(plainEnabled) {
+      isPlainLanguageMode = plainEnabled;
+      document.getElementById("btn-plain-mode").setAttribute("aria-pressed", String(plainEnabled));
+      document.getElementById("btn-clinician-mode").setAttribute("aria-pressed", String(!plainEnabled));
+
+      var plainSubnotes = document.querySelectorAll(".plain-only");
+      plainSubnotes.forEach(function (el) {
+        el.hidden = !plainEnabled;
+      });
+
+      renderMedications(currentRecordState.medications);
+      renderConditions(currentRecordState.conditions);
+    }
+
+    document.getElementById("btn-plain-mode").addEventListener("click", function () {
+      setLanguageMode(true);
+    });
+    document.getElementById("btn-clinician-mode").addEventListener("click", function () {
+      setLanguageMode(false);
+    });
 
     function fetchResourceArray(client, query, expectedType) {
       return client.request(query)
@@ -1336,6 +1667,7 @@
       document.getElementById("loading-banner").hidden = true;
       document.getElementById("page-error").hidden = true;
       document.getElementById("sign-out-btn").hidden = true;
+      document.getElementById("mode-toggle-group").hidden = true;
       document.getElementById("page-title").textContent = "Patient Health Record";
       document.title = "Emergency & Urgent Care Health Summary";
       document.getElementById("signed-out-view").hidden = false;
@@ -1362,6 +1694,7 @@
       FHIR.oauth2.ready()
         .then(function (client) {
           document.getElementById("sign-out-btn").hidden = false;
+          document.getElementById("mode-toggle-group").hidden = false;
 
           return client.patient.read().then(function (patient) {
             currentRecordState.patient = patient;
