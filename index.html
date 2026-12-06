@@ -24,6 +24,12 @@
       --ok-bg: #ecfdf5;
       --ok-border: #6ee7b7;
       --ok-text: #065f46;
+      --deceased-bg: #1f2937;
+      --deceased-border: #111827;
+      --deceased-text: #f9fafb;
+      --bday-bg: #eef2ff;
+      --bday-border: #818cf8;
+      --bday-text: #3730a3;
       --error-bg: #fef2f2;
       --error-border: #fca5a5;
       --error-text: #991b1b;
@@ -108,6 +114,37 @@
       border-left: 5px solid var(--ok-border);
     }
 
+    .card-deceased {
+      border: 2px solid var(--deceased-border);
+      border-left: 6px solid var(--deceased-border);
+    }
+
+    .deceased-banner {
+      background: var(--deceased-bg);
+      color: var(--deceased-text);
+      border: 1px solid var(--deceased-border);
+      border-radius: 8px;
+      padding: 0.9rem 1.1rem;
+      margin-bottom: 1.25rem;
+      font-weight: 600;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .bday-banner {
+      background: var(--bday-bg);
+      color: var(--bday-text);
+      border: 1px solid var(--bday-border);
+      border-radius: 8px;
+      padding: 0.75rem 1rem;
+      margin-bottom: 1.25rem;
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
     .mode-toggle {
       display: inline-flex;
       border: 1px solid var(--border);
@@ -175,7 +212,7 @@
 
     dl.identity-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
       gap: 0.75rem 1rem;
       margin: 0;
     }
@@ -299,6 +336,18 @@
       background: var(--ok-bg);
       border-color: var(--ok-border);
       color: var(--ok-text);
+    }
+
+    .badge-deceased {
+      background: var(--deceased-bg);
+      border-color: var(--deceased-border);
+      color: var(--deceased-text);
+    }
+
+    .badge-bday {
+      background: var(--bday-bg);
+      border-color: var(--bday-border);
+      color: var(--bday-text);
     }
 
     table.results-table {
@@ -470,8 +519,17 @@
 
     <!-- Signed-in main content -->
     <main id="record-view" hidden>
+      <!-- Deceased Alert Banner (shown ONLY when Patient.deceasedBoolean === true or Patient.deceasedDateTime is present) -->
+      <div id="deceased-banner" class="deceased-banner" role="alert" hidden>
+        <span id="deceased-banner-text">DECEASED PATIENT RECORD</span>
+        <span class="badge badge-deceased">Inactive / Deceased</span>
+      </div>
+
+      <!-- Birth Month Banner (shown ONLY during the patient's birth month for living patients) -->
+      <div id="bday-banner" class="bday-banner" role="status" hidden></div>
+
       <!-- 1. Patient Identity -->
-      <section class="card" aria-labelledby="identity-heading">
+      <section id="identity-card" class="card" aria-labelledby="identity-heading">
         <h2 id="identity-heading">Patient Identity</h2>
         <dl class="identity-grid">
           <div>
@@ -487,8 +545,12 @@
             <dd id="patient-dob">—</dd>
           </div>
           <div>
-            <dt>Age</dt>
+            <dt id="age-label">Age</dt>
             <dd id="patient-age">—</dd>
+          </div>
+          <div id="deceased-date-block" hidden>
+            <dt>Date of death</dt>
+            <dd id="patient-deceased-date">—</dd>
           </div>
         </dl>
       </section>
@@ -594,40 +656,23 @@
         </table>
       </section>
 
-      <!-- 6. Recent Labs -->
+      <!-- 6. Recent Labs (Dynamically lists ALL recent lab/diagnostic observations returned for the patient) -->
       <section class="card" aria-labelledby="labs-heading">
-        <h2 id="labs-heading">Recent Labs</h2>
+        <h2 id="labs-heading">Recent Labs &amp; Diagnostic Results</h2>
 
-        <p id="labs-empty" class="banner" hidden>
-          No recent lipid panel results recorded in this sandbox record.
+        <p id="labs-empty" class="item-meta">
+          No laboratory results recorded in this sandbox record.
         </p>
 
-        <table class="results-table" aria-label="Recent laboratory results">
+        <table id="labs-table" class="results-table" aria-label="Recent laboratory results" hidden>
           <thead>
             <tr>
-              <th scope="col">Lab</th>
+              <th scope="col">Lab / Test</th>
               <th scope="col">Result</th>
               <th scope="col">Date</th>
             </tr>
           </thead>
-          <tbody>
-            <tr>
-              <td class="result-label">
-                HDL
-                <span class="result-subnote plain-only">"Good" cholesterol that helps clear fats from blood vessels</span>
-              </td>
-              <td class="result-value" id="val-hdl">Not recorded</td>
-              <td class="result-date" id="date-hdl">—</td>
-            </tr>
-            <tr>
-              <td class="result-label">
-                LDL
-                <span class="result-subnote plain-only">"Bad" cholesterol that can build up in artery walls</span>
-              </td>
-              <td class="result-value" id="val-ldl">Not recorded</td>
-              <td class="result-date" id="date-ldl">—</td>
-            </tr>
-          </tbody>
+          <tbody id="labs-tbody"></tbody>
         </table>
       </section>
 
@@ -674,10 +719,10 @@
     var SHL_DEMO_SERVER = "https://api.vaxx.link/api/shl";
     var SHL_VIEWER_BASE = "https://viewer.tcpdev.org/#";
 
-    // Plain-Language mode starts ON by default for patient comprehension
     var isPlainLanguageMode = true;
 
-    var LOINC_GROUPS = {
+    // Vital sign LOINC codes handled in the dedicated Vital Signs table (excluded from Recent Labs to avoid duplicates)
+    var VITAL_LOINC_GROUPS = {
       bpPanel: ["85354-9", "55284-4"],
       systolic: ["8480-6"],
       diastolic: ["8462-4"],
@@ -687,10 +732,20 @@
       spo2: ["59408-5", "2708-6", "20564-1"],
       height: ["8302-2", "8306-3"],
       weight: ["29463-7", "3141-9"],
-      bmi: ["39156-5"],
-      hdl: ["2085-9"],
-      ldl: ["13457-7", "18262-6", "2089-1"]
+      bmi: ["39156-5"]
     };
+
+    var ALL_VITAL_CODES = []
+      .concat(VITAL_LOINC_GROUPS.bpPanel)
+      .concat(VITAL_LOINC_GROUPS.systolic)
+      .concat(VITAL_LOINC_GROUPS.diastolic)
+      .concat(VITAL_LOINC_GROUPS.heartRate)
+      .concat(VITAL_LOINC_GROUPS.respRate)
+      .concat(VITAL_LOINC_GROUPS.temperature)
+      .concat(VITAL_LOINC_GROUPS.spo2)
+      .concat(VITAL_LOINC_GROUPS.height)
+      .concat(VITAL_LOINC_GROUPS.weight)
+      .concat(VITAL_LOINC_GROUPS.bmi);
 
     var HIGH_ALERT_KEYWORDS = [
       "warfarin", "apixaban", "rivaroxaban", "dabigatran", "heparin", "enoxaparin", "clopidogrel",
@@ -699,16 +754,14 @@
       "digoxin", "amiodarone", "epinephrine", "nitroglycerin"
     ];
 
-    // Standard SNOMED CT / HL7 negation codes indicating confirmed No Known Allergies (pertinent negative)
     var NKA_CODES = [
-      "716186003", // No known allergy
-      "409137002", // No known drug allergy
-      "429625007", // No known food allergy
-      "428607008", // No known environmental allergy
-      "160244002"  // No known allergies (legacy/context)
+      "716186003",
+      "409137002",
+      "429625007",
+      "428607008",
+      "160244002"
     ];
 
-    // Plain-language dictionary for common Synthea / outpatient medications
     var MED_PLAIN_MAP = [
       { match: "lisinopril", note: "Lowers blood pressure and protects kidneys (ACE inhibitor)" },
       { match: "amlodipine", note: "Relaxes blood vessels to lower blood pressure (calcium channel blocker)" },
@@ -735,7 +788,6 @@
       { match: "amoxicillin", note: "Penicillin-type antibiotic used to treat bacterial infections" }
     ];
 
-    // Plain-language dictionary for common Synthea / outpatient conditions
     var CONDITION_PLAIN_MAP = [
       { match: "hypertension", note: "High blood pressure — extra force against artery walls over time" },
       { match: "hyperlipidemia", note: "High cholesterol or fats in the blood" },
@@ -759,6 +811,22 @@
       { match: "obesity", note: "Body weight in a range linked to higher metabolic and heart strain" },
       { match: "anxiety", note: "Ongoing worry or stress symptoms affecting daily life" },
       { match: "depressive", note: "Persistent low mood or loss of interest (depression)" }
+    ];
+
+    var LAB_PLAIN_MAP = [
+      { match: "hdl", note: "\"Good\" cholesterol that helps clear fats from blood vessels" },
+      { match: "ldl", note: "\"Bad\" cholesterol that can build up in artery walls" },
+      { match: "total cholesterol", note: "Combined measure of HDL, LDL, and other blood fats" },
+      { match: "triglycerides", note: "Type of fat (lipid) in the blood" },
+      { match: "hemoglobin a1c", note: "3-month average blood sugar level" },
+      { match: "glucose", note: "Blood sugar level at the time of the test" },
+      { match: "creatinine", note: "Waste product filtered by the kidneys (measures kidney function)" },
+      { match: "glomerular filtration", note: "eGFR — estimate of how well the kidneys are filtering blood" },
+      { match: "potassium", note: "Electrolyte important for heart rhythm and muscle function" },
+      { match: "sodium", note: "Electrolyte that helps balance fluids and blood pressure" },
+      { match: "hemoglobin", note: "Protein in red blood cells that carries oxygen" },
+      { match: "leukocytes", note: "White blood cells (WBC) that help fight infection" },
+      { match: "platelets", note: "Blood cells that help blood clot to stop bleeding" }
     ];
 
     var currentRecordState = {
@@ -814,9 +882,6 @@
       return fallback || "Not specified";
     }
 
-    /**
-     * Extracts the first coding.code from a FHIR CodeableConcept (used for clinicalStatus / verificationStatus).
-     */
     function getStatusCode(concept) {
       if (!concept || !Array.isArray(concept.coding) || !concept.coding[0]) {
         return "";
@@ -824,10 +889,6 @@
       return concept.coding[0].code || "";
     }
 
-    /**
-     * Extracts readable dosage and sig instructions from MedicationRequest.dosageInstruction[].
-     * Checks dosageInstruction[0].text first, then falls back to structured doseAndRate, route, and timing.
-     */
     function formatDosageInstruction(med) {
       if (!med || !Array.isArray(med.dosageInstruction) || med.dosageInstruction.length === 0) {
         return "Sig / dosing instructions not specified in record";
@@ -846,15 +907,11 @@
       }
       if (first.route) {
         var routeStr = getConceptDisplay(first.route, "");
-        if (routeStr) {
-          parts.push(routeStr);
-        }
+        if (routeStr) parts.push(routeStr);
       }
       if (first.timing && first.timing.code) {
         var timingStr = getConceptDisplay(first.timing.code, "");
-        if (timingStr) {
-          parts.push(timingStr);
-        }
+        if (timingStr) parts.push(timingStr);
       } else if (first.timing && first.timing.repeat) {
         var rep = first.timing.repeat;
         if (rep.frequency && rep.period && rep.periodUnit) {
@@ -867,7 +924,10 @@
       return parts.length > 0 ? parts.join(" • ") : "Sig / dosing instructions not specified in record";
     }
 
-    function calculateAge(birthDateStr) {
+    /**
+     * Calculates age in whole years from birthDate up to either today or deceasedDateTime.
+     */
+    function calculateAge(birthDateStr, referenceDateStr) {
       if (!birthDateStr || typeof birthDateStr !== "string") {
         return "Not recorded";
       }
@@ -875,20 +935,28 @@
       if (parts.length < 3) {
         return "Not recorded";
       }
-      var year = parseInt(parts[0], 10);
-      var month = parseInt(parts[1], 10) - 1;
-      var day = parseInt(parts[2], 10);
-      var dob = new Date(year, month, day);
+      var dob = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
       if (isNaN(dob.getTime())) {
         return "Not recorded";
       }
-      var today = new Date();
-      var age = today.getFullYear() - dob.getFullYear();
-      var monthDiff = today.getMonth() - dob.getMonth();
-      if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < dob.getDate())) {
+      var endDate = referenceDateStr ? new Date(referenceDateStr) : new Date();
+      if (isNaN(endDate.getTime())) {
+        endDate = new Date();
+      }
+      var age = endDate.getFullYear() - dob.getFullYear();
+      var monthDiff = endDate.getMonth() - dob.getMonth();
+      if (monthDiff < 0 || (monthDiff === 0 && endDate.getDate() < dob.getDate())) {
         age--;
       }
       return age >= 0 ? age + " years" : "Not recorded";
+    }
+
+    function isBirthMonth(birthDateStr) {
+      if (!birthDateStr || typeof birthDateStr !== "string") return false;
+      var parts = birthDateStr.split("-");
+      if (parts.length < 2) return false;
+      var birthMonthIndex = parseInt(parts[1], 10) - 1;
+      return !isNaN(birthMonthIndex) && birthMonthIndex === new Date().getMonth();
     }
 
     function formatDate(dateStr) {
@@ -925,7 +993,7 @@
       if (!quantity || typeof quantity.value !== "number") {
         return null;
       }
-      var rounded = Math.round(quantity.value * 10) / 10;
+      var rounded = Math.round(quantity.value * 100) / 100;
       var unit = quantity.unit || quantity.code || "";
       return (rounded + " " + unit).trim();
     }
@@ -1011,24 +1079,75 @@
       return { label: "Normal", level: "normal" };
     }
 
-    function setCellWithBadge(cellElementId, text, statusObj) {
-      var cell = document.getElementById(cellElementId);
-      cell.innerHTML = "";
-      cell.appendChild(document.createTextNode(text));
+    /**
+     * Evaluates a lab Observation against built-in LOINC rules OR FHIR Observation.referenceRange[].
+     */
+    function classifyLabObservation(obs) {
+      if (!obs || !obs.valueQuantity || typeof obs.valueQuantity.value !== "number") {
+        return null;
+      }
+      var val = obs.valueQuantity.value;
+      var unit = obs.valueQuantity.unit || obs.valueQuantity.code || "";
 
+      if (hasAnyLoincCode(obs.code, ["2085-9"])) {
+        return classifyMeasure("hdl", val, unit);
+      }
+      if (hasAnyLoincCode(obs.code, ["13457-7", "18262-6", "2089-1"])) {
+        return classifyMeasure("ldl", val, unit);
+      }
+
+      if (Array.isArray(obs.referenceRange) && obs.referenceRange[0]) {
+        var rr = obs.referenceRange[0];
+        var low = rr.low && typeof rr.low.value === "number" ? rr.low.value : null;
+        var high = rr.high && typeof rr.high.value === "number" ? rr.high.value : null;
+        if (low !== null && val < low) {
+          return { label: "Low", level: "warn" };
+        }
+        if (high !== null && val > high) {
+          return { label: "High", level: "high" };
+        }
+        if (low !== null || high !== null) {
+          return { label: "Normal", level: "normal" };
+        }
+      }
+
+      // Check FHIR interpretation codes if present (H, HH, L, LL, N)
+      if (Array.isArray(obs.interpretation) && obs.interpretation[0]) {
+        var interpCode = getStatusCode(obs.interpretation[0]).toUpperCase();
+        if (interpCode === "H" || interpCode === "HH" || interpCode === "A" || interpCode === "AA") {
+          return { label: "High / Abnormal", level: "high" };
+        }
+        if (interpCode === "L" || interpCode === "LL") {
+          return { label: "Low", level: "warn" };
+        }
+        if (interpCode === "N") {
+          return { label: "Normal", level: "normal" };
+        }
+      }
+
+      return null;
+    }
+
+    function appendBadgeToElement(el, text, badgeClass) {
+      var badge = document.createElement("span");
+      badge.className = "badge " + badgeClass;
+      badge.textContent = text;
+      el.appendChild(badge);
+    }
+
+    function setCellWithBadge(cellElement, text, statusObj) {
+      cellElement.innerHTML = "";
+      cellElement.appendChild(document.createTextNode(text));
       if (statusObj && statusObj.label) {
-        var badge = document.createElement("span");
-        badge.className = "badge badge-" + statusObj.level;
-        badge.textContent = statusObj.label;
-        cell.appendChild(badge);
+        appendBadgeToElement(cellElement, statusObj.label, "badge-" + statusObj.level);
       }
     }
 
     function extractBloodPressure(observations) {
-      var panel = getMostRecentByCodes(observations, LOINC_GROUPS.bpPanel);
+      var panel = getMostRecentByCodes(observations, VITAL_LOINC_GROUPS.bpPanel);
       if (panel && Array.isArray(panel.component)) {
-        var sysComp = panel.component.find(function (c) { return hasAnyLoincCode(c.code, LOINC_GROUPS.systolic); });
-        var diaComp = panel.component.find(function (c) { return hasAnyLoincCode(c.code, LOINC_GROUPS.diastolic); });
+        var sysComp = panel.component.find(function (c) { return hasAnyLoincCode(c.code, VITAL_LOINC_GROUPS.systolic); });
+        var diaComp = panel.component.find(function (c) { return hasAnyLoincCode(c.code, VITAL_LOINC_GROUPS.diastolic); });
         var sysQty = sysComp && sysComp.valueQuantity;
         var diaQty = diaComp && diaComp.valueQuantity;
 
@@ -1044,8 +1163,8 @@
         }
       }
 
-      var sysObs = getMostRecentByCodes(observations, LOINC_GROUPS.systolic);
-      var diaObs = getMostRecentByCodes(observations, LOINC_GROUPS.diastolic);
+      var sysObs = getMostRecentByCodes(observations, VITAL_LOINC_GROUPS.systolic);
+      var diaObs = getMostRecentByCodes(observations, VITAL_LOINC_GROUPS.diastolic);
       var sysSolo = sysObs && sysObs.valueQuantity;
       var diaSolo = diaObs && diaObs.valueQuantity;
 
@@ -1064,18 +1183,68 @@
       return { found: false, text: "Not recorded", date: "—", status: null };
     }
 
+    /**
+     * Renders Patient Identity, including Deceased flags/date and Birth Month highlights.
+     */
     function renderPatientIdentity(patient) {
       var fullName = formatPatientName(patient);
-      document.title = fullName + " — Emergency & Urgent Care Summary";
+      var isDeceased = Boolean(patient && (patient.deceasedBoolean === true || patient.deceasedDateTime));
+      var deceasedDateStr = (patient && typeof patient.deceasedDateTime === "string") ? patient.deceasedDateTime : "";
+
+      document.title = fullName + (isDeceased ? " (Deceased)" : "") + " — Health Summary";
       document.getElementById("page-title").textContent = fullName + " — Health Record";
-      document.getElementById("patient-name").textContent = fullName;
+
+      var nameEl = document.getElementById("patient-name");
+      nameEl.textContent = fullName;
+      if (isDeceased) {
+        appendBadgeToElement(nameEl, "Deceased", "badge-deceased");
+      }
 
       var gender = patient && patient.gender
         ? patient.gender.charAt(0).toUpperCase() + patient.gender.slice(1)
         : "Not recorded";
       document.getElementById("patient-gender").textContent = gender;
-      document.getElementById("patient-dob").textContent = (patient && patient.birthDate) || "Not recorded";
-      document.getElementById("patient-age").textContent = calculateAge(patient && patient.birthDate);
+
+      var dobEl = document.getElementById("patient-dob");
+      dobEl.textContent = (patient && patient.birthDate) || "Not recorded";
+
+      var identityCard = document.getElementById("identity-card");
+      var deceasedBanner = document.getElementById("deceased-banner");
+      var deceasedDateBlock = document.getElementById("deceased-date-block");
+      var bdayBanner = document.getElementById("bday-banner");
+
+      if (isDeceased) {
+        identityCard.classList.add("card-deceased");
+        deceasedBanner.hidden = false;
+        document.getElementById("deceased-banner-text").textContent = deceasedDateStr
+          ? ("DECEASED PATIENT — Recorded date of death: " + formatDate(deceasedDateStr))
+          : "DECEASED PATIENT RECORD";
+        document.getElementById("age-label").textContent = "Age at death";
+        document.getElementById("patient-age").textContent = calculateAge(patient && patient.birthDate, deceasedDateStr);
+
+        if (deceasedDateStr) {
+          deceasedDateBlock.hidden = false;
+          document.getElementById("patient-deceased-date").textContent = formatDate(deceasedDateStr);
+        } else {
+          deceasedDateBlock.hidden = true;
+        }
+        bdayBanner.hidden = true;
+      } else {
+        identityCard.classList.remove("card-deceased");
+        deceasedBanner.hidden = true;
+        deceasedDateBlock.hidden = true;
+        document.getElementById("age-label").textContent = "Age";
+        document.getElementById("patient-age").textContent = calculateAge(patient && patient.birthDate);
+
+        if (patient && isBirthMonth(patient.birthDate)) {
+          appendBadgeToElement(dobEl, "Birth Month", "badge-bday");
+          var monthName = new Date().toLocaleDateString(undefined, { month: "long" });
+          bdayBanner.textContent = "Happy Birth Month! (" + monthName + " birthday on file — confirm date of birth at check-in.)";
+          bdayBanner.hidden = false;
+        } else {
+          bdayBanner.hidden = true;
+        }
+      }
     }
 
     function renderSingleRow(observations, targetCodes, valElementId, dateElementId, measureKey) {
@@ -1085,35 +1254,115 @@
       var rawDate = obs ? (obs.effectiveDateTime || obs.issued) : "";
       var statusObj = (qty && measureKey) ? classifyMeasure(measureKey, qty.value, qty.unit || qty.code) : null;
 
-      setCellWithBadge(valElementId, formattedVal || "Not recorded", statusObj);
+      setCellWithBadge(document.getElementById(valElementId), formattedVal || "Not recorded", statusObj);
       document.getElementById(dateElementId).textContent = formattedVal && rawDate ? formatDate(rawDate) : "—";
       return Boolean(formattedVal);
     }
 
+    /**
+     * Renders all non-vital-sign observations dynamically into the Recent Labs & Diagnostic Results table,
+     * deduplicating by test code/name so the patient sees the most recent result for every recorded lab.
+     */
+    function renderAllRecentLabs(observations) {
+      var emptyEl = document.getElementById("labs-empty");
+      var tableEl = document.getElementById("labs-table");
+      var tbodyEl = document.getElementById("labs-tbody");
+      tbodyEl.innerHTML = "";
+
+      // Filter out vital signs already shown in the Vital Signs table
+      var nonVitalObs = (observations || []).filter(function (obs) {
+        if (!obs || obs.resourceType !== "Observation") return false;
+        if (hasAnyLoincCode(obs.code, ALL_VITAL_CODES)) return false;
+        // Must have a displayable value (Quantity, CodeableConcept, or String)
+        return Boolean(obs.valueQuantity || obs.valueCodeableConcept || obs.valueString);
+      });
+
+      // Sort newest first
+      nonVitalObs.sort(function (a, b) {
+        return getObservationTimestamp(b) - getObservationTimestamp(a);
+      });
+
+      // Deduplicate to keep the single most recent result per test name
+      var seenTests = {};
+      var latestLabs = [];
+      nonVitalObs.forEach(function (obs) {
+        var testName = getConceptDisplay(obs.code, "Diagnostic Result");
+        var key = testName.toLowerCase();
+        if (!seenTests[key]) {
+          seenTests[key] = true;
+          latestLabs.push(obs);
+        }
+      });
+
+      if (latestLabs.length === 0) {
+        emptyEl.hidden = false;
+        tableEl.hidden = true;
+        return;
+      }
+
+      emptyEl.hidden = true;
+      tableEl.hidden = false;
+
+      latestLabs.slice(0, 25).forEach(function (obs) {
+        var tr = document.createElement("tr");
+
+        var testName = getConceptDisplay(obs.code, "Diagnostic Result");
+        var plainNote = lookupPlainNote(testName, LAB_PLAIN_MAP);
+
+        var tdLabel = document.createElement("td");
+        tdLabel.className = "result-label";
+        tdLabel.appendChild(document.createTextNode(testName));
+        if (isPlainLanguageMode && plainNote) {
+          var sub = document.createElement("span");
+          sub.className = "result-subnote";
+          sub.textContent = plainNote;
+          tdLabel.appendChild(sub);
+        }
+
+        var tdVal = document.createElement("td");
+        tdVal.className = "result-value";
+        var displayVal = "Recorded";
+        if (obs.valueQuantity) {
+          displayVal = formatQuantity(obs.valueQuantity) || "Recorded";
+        } else if (obs.valueCodeableConcept) {
+          displayVal = getConceptDisplay(obs.valueCodeableConcept, "Recorded");
+        } else if (typeof obs.valueString === "string") {
+          displayVal = obs.valueString;
+        }
+        var statusObj = classifyLabObservation(obs);
+        setCellWithBadge(tdVal, displayVal, statusObj);
+
+        var tdDate = document.createElement("td");
+        tdDate.className = "result-date";
+        var rawDate = obs.effectiveDateTime || obs.issued || "";
+        tdDate.textContent = rawDate ? formatDate(rawDate) : "—";
+
+        tr.appendChild(tdLabel);
+        tr.appendChild(tdVal);
+        tr.appendChild(tdDate);
+        tbodyEl.appendChild(tr);
+      });
+    }
+
     function renderObservations(observations) {
       var bp = extractBloodPressure(observations);
-      setCellWithBadge("val-bp", bp.text, bp.status);
+      setCellWithBadge(document.getElementById("val-bp"), bp.text, bp.status);
       document.getElementById("date-bp").textContent = bp.date;
 
-      var hasHr = renderSingleRow(observations, LOINC_GROUPS.heartRate, "val-hr", "date-hr", "heartRate");
-      var hasRr = renderSingleRow(observations, LOINC_GROUPS.respRate, "val-rr", "date-rr", "respRate");
-      var hasTemp = renderSingleRow(observations, LOINC_GROUPS.temperature, "val-temp", "date-temp", "temperature");
-      var hasSpo2 = renderSingleRow(observations, LOINC_GROUPS.spo2, "val-spo2", "date-spo2", "spo2");
-      var hasHeight = renderSingleRow(observations, LOINC_GROUPS.height, "val-height", "date-height", null);
-      var hasWeight = renderSingleRow(observations, LOINC_GROUPS.weight, "val-weight", "date-weight", null);
-      var hasBmi = renderSingleRow(observations, LOINC_GROUPS.bmi, "val-bmi", "date-bmi", "bmi");
+      var hasHr = renderSingleRow(observations, VITAL_LOINC_GROUPS.heartRate, "val-hr", "date-hr", "heartRate");
+      var hasRr = renderSingleRow(observations, VITAL_LOINC_GROUPS.respRate, "val-rr", "date-rr", "respRate");
+      var hasTemp = renderSingleRow(observations, VITAL_LOINC_GROUPS.temperature, "val-temp", "date-temp", "temperature");
+      var hasSpo2 = renderSingleRow(observations, VITAL_LOINC_GROUPS.spo2, "val-spo2", "date-spo2", "spo2");
+      var hasHeight = renderSingleRow(observations, VITAL_LOINC_GROUPS.height, "val-height", "date-height", null);
+      var hasWeight = renderSingleRow(observations, VITAL_LOINC_GROUPS.weight, "val-weight", "date-weight", null);
+      var hasBmi = renderSingleRow(observations, VITAL_LOINC_GROUPS.bmi, "val-bmi", "date-bmi", "bmi");
 
       var anyVitalFound = bp.found || hasHr || hasRr || hasTemp || hasSpo2 || hasHeight || hasWeight || hasBmi;
       document.getElementById("vitals-empty").hidden = anyVitalFound;
 
-      var hasHdl = renderSingleRow(observations, LOINC_GROUPS.hdl, "val-hdl", "date-hdl", "hdl");
-      var hasLdl = renderSingleRow(observations, LOINC_GROUPS.ldl, "val-ldl", "date-ldl", "ldl");
-      document.getElementById("labs-empty").hidden = (hasHdl || hasLdl);
+      renderAllRecentLabs(observations);
     }
 
-    /**
-     * Checks whether an AllergyIntolerance resource represents a documented pertinent negative (NKA).
-     */
     function isNegatedAllergy(allergy) {
       if (!allergy || !allergy.code) return false;
       if (Array.isArray(allergy.code.coding)) {
@@ -1126,14 +1375,6 @@
       return label.indexOf("no known allerg") !== -1 || label.indexOf("no known drug allerg") !== -1;
     }
 
-    /**
-     * Renders AllergyIntolerance resources with audience-aware text (Plain-Language vs. Clinician)
-     * and accurate FHIR status filtering:
-     * 1. Ignores entries marked verificationStatus = "entered-in-error" or "refuted"
-     * 2. Confirmed Pertinent Negative (active NKA code) -> green confirmation banner
-     * 3. Active Allergies -> amber priority border + allergen list
-     * 4. Zero valid records -> neutral missing-data notice tailored to patient vs. clinician
-     */
     function renderAllergies(allergies) {
       var cardEl = document.getElementById("allergies-card");
       var statusBox = document.getElementById("allergies-status-box");
@@ -1212,9 +1453,6 @@
       });
     }
 
-    /**
-     * Renders active MedicationRequest resources with dosage/sig instructions and plain-language notes.
-     */
     function renderMedications(medications) {
       var cardEl = document.getElementById("meds-card");
       var listEl = document.getElementById("meds-list");
@@ -1283,9 +1521,6 @@
       });
     }
 
-    /**
-     * Renders active/unresolved Condition resources with plain-language explanations when enabled.
-     */
     function renderConditions(conditions) {
       var cardEl = document.getElementById("conditions-card");
       var listEl = document.getElementById("conditions-list");
@@ -1293,9 +1528,7 @@
       listEl.innerHTML = "";
 
       var activeConditions = (conditions || []).filter(function (c) {
-        var statusCode = c.clinicalStatus && Array.isArray(c.clinicalStatus.coding) && c.clinicalStatus.coding[0]
-          ? c.clinicalStatus.coding[0].code
-          : "active";
+        var statusCode = getStatusCode(c.clinicalStatus) || "active";
         return statusCode !== "resolved" && statusCode !== "inactive" && statusCode !== "remission";
       });
 
@@ -1375,9 +1608,6 @@
       });
     }
 
-    /**
-     * Switches between Plain-Language Mode and Clinician Mode and re-renders dynamic notes.
-     */
     function setLanguageMode(plainEnabled) {
       isPlainLanguageMode = plainEnabled;
       document.getElementById("btn-plain-mode").setAttribute("aria-pressed", String(plainEnabled));
@@ -1391,6 +1621,7 @@
       renderAllergies(currentRecordState.allergies);
       renderMedications(currentRecordState.medications);
       renderConditions(currentRecordState.conditions);
+      renderAllRecentLabs(currentRecordState.observations);
     }
 
     document.getElementById("btn-plain-mode").addEventListener("click", function () {
@@ -1534,7 +1765,7 @@
         .concat(currentRecordState.allergies)
         .concat(currentRecordState.medications)
         .concat(currentRecordState.conditions)
-        .concat(currentRecordState.observations.slice(0, 25))
+        .concat(currentRecordState.observations.slice(0, 35))
         .concat(currentRecordState.immunizations);
 
       return {
