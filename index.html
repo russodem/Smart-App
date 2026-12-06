@@ -507,7 +507,7 @@
 
     <!-- Signed-in main content -->
     <main id="record-view" hidden>
-      <!-- Deceased Alert Banner (shown ONLY when Patient.deceasedBoolean === true or Patient.deceasedDateTime is present) -->
+      <!-- Deceased Alert Banner -->
       <div id="deceased-banner" class="deceased-banner" role="alert" hidden>
         <span id="deceased-banner-text">DECEASED PATIENT RECORD</span>
         <span class="badge badge-deceased">Inactive / Deceased</span>
@@ -540,14 +540,15 @@
         </dl>
       </section>
 
-      <!-- 2. Allergies (Distinguishes Confirmed NKA vs. Unverified/Missing Data vs. Active Allergies) -->
+      <!-- 2. Allergies -->
       <section id="allergies-card" class="card" aria-labelledby="allergies-heading">
         <h2 id="allergies-heading">Allergies &amp; Reactions</h2>
+        <div id="allergies-error" class="banner banner-error" role="alert" hidden></div>
         <div id="allergies-status-box"></div>
         <ul id="allergies-list" class="clinical-list" hidden></ul>
       </section>
 
-      <!-- 3. Active Medications (Surfaces Dosages & Instructions + Patient-Facing Notes) -->
+      <!-- 3. Active Medications -->
       <section id="meds-card" class="card" aria-labelledby="meds-heading">
         <h2 id="meds-heading">Active Medications</h2>
         <p id="meds-empty" class="item-meta">No active medications documented in this record — verify if patient takes any over-the-counter or home meds.</p>
@@ -561,7 +562,7 @@
         <ul id="conditions-list" class="clinical-list" hidden></ul>
       </section>
 
-      <!-- 5. Vital Signs (with color + text range indicators + patient-facing descriptions) -->
+      <!-- 5. Vital Signs -->
       <section class="card" aria-labelledby="vitals-heading">
         <h2 id="vitals-heading">Vital Signs</h2>
 
@@ -641,7 +642,7 @@
         </table>
       </section>
 
-      <!-- 6. Recent Labs (Dynamically lists ALL recent lab/diagnostic observations returned for the patient) -->
+      <!-- 6. Recent Labs -->
       <section class="card" aria-labelledby="labs-heading">
         <h2 id="labs-heading">Recent Labs &amp; Diagnostic Results</h2>
 
@@ -706,7 +707,6 @@
 
     var isPatientFacingMode = true;
 
-    // Vital sign LOINC codes handled in the dedicated Vital Signs table (excluded from Recent Labs to avoid duplicates)
     var VITAL_LOINC_GROUPS = {
       bpPanel: ["85354-9", "55284-4"],
       systolic: ["8480-6"],
@@ -868,10 +868,14 @@
     }
 
     function getStatusCode(concept) {
-      if (!concept || !Array.isArray(concept.coding) || !concept.coding[0]) {
-        return "";
+      if (!concept) return "";
+      if (Array.isArray(concept.coding) && concept.coding[0] && concept.coding[0].code) {
+        return concept.coding[0].code;
       }
-      return concept.coding[0].code || "";
+      if (typeof concept.text === "string") {
+        return concept.text.toLowerCase();
+      }
+      return "";
     }
 
     function formatDosageInstruction(med) {
@@ -1161,9 +1165,6 @@
       return { found: false, text: "Not recorded", date: "—", status: null };
     }
 
-    /**
-     * Renders Patient Identity, including Deceased flags/date and a mini birthday cake emoji during birth month in both views.
-     */
     function renderPatientIdentity(patient) {
       if (!patient) return;
       var fullName = formatPatientName(patient);
@@ -1333,15 +1334,28 @@
       renderAllRecentLabs(observations);
     }
 
+    function getAllergySubstanceName(allergy) {
+      if (!allergy) return "Unspecified allergy";
+      if (allergy.code) {
+        var codeLabel = getConceptDisplay(allergy.code, "");
+        if (codeLabel) return codeLabel;
+      }
+      if (Array.isArray(allergy.reaction) && allergy.reaction[0] && allergy.reaction[0].substance) {
+        var subLabel = getConceptDisplay(allergy.reaction[0].substance, "");
+        if (subLabel) return subLabel;
+      }
+      return "Unspecified allergy";
+    }
+
     function isNegatedAllergy(allergy) {
-      if (!allergy || !allergy.code) return false;
-      if (Array.isArray(allergy.code.coding)) {
+      if (!allergy) return false;
+      if (allergy.code && Array.isArray(allergy.code.coding)) {
         var hasNkaCode = allergy.code.coding.some(function (c) {
           return c && NKA_CODES.indexOf(c.code) !== -1;
         });
         if (hasNkaCode) return true;
       }
-      var label = getConceptDisplay(allergy.code, "").toLowerCase();
+      var label = getAllergySubstanceName(allergy).toLowerCase();
       return label.indexOf("no known allerg") !== -1 || label.indexOf("no known drug allerg") !== -1;
     }
 
@@ -1353,13 +1367,10 @@
       listEl.innerHTML = "";
       cardEl.classList.remove("card-priority", "card-confirmed-safe");
 
+      // Only exclude entries explicitly marked entered-in-error or refuted
       var validEntries = (allergies || []).filter(function (a) {
-        var verStatus = getStatusCode(a.verificationStatus);
-        var clinStatus = getStatusCode(a.clinicalStatus);
-        return verStatus !== "entered-in-error" &&
-               verStatus !== "refuted" &&
-               clinStatus !== "inactive" &&
-               clinStatus !== "resolved";
+        var verStatus = getStatusCode(a.verificationStatus).toLowerCase();
+        return verStatus !== "entered-in-error" && verStatus !== "refuted";
       });
 
       if (validEntries.length === 0) {
@@ -1381,7 +1392,7 @@
         cardEl.classList.add("card-confirmed-safe");
         var nkaBox = document.createElement("div");
         nkaBox.className = "pertinent-negative-box";
-        var nkaLabel = getConceptDisplay(negatedEntries[0].code, "No Known Allergies (NKA)");
+        var nkaLabel = getAllergySubstanceName(negatedEntries[0]);
         nkaBox.textContent = isPatientFacingMode
           ? ("Confirmed: " + nkaLabel + " (recorded in your chart)")
           : ("Confirmed Pertinent Negative: " + nkaLabel);
@@ -1399,7 +1410,7 @@
 
         var nameSpan = document.createElement("span");
         nameSpan.className = "item-main";
-        nameSpan.textContent = getConceptDisplay(allergy.code, "Unspecified allergy");
+        nameSpan.textContent = getAllergySubstanceName(allergy);
 
         if (allergy.criticality === "high") {
           var badge = document.createElement("span");
@@ -1498,7 +1509,7 @@
       listEl.innerHTML = "";
 
       var activeConditions = (conditions || []).filter(function (c) {
-        var statusCode = getStatusCode(c.clinicalStatus) || "active";
+        var statusCode = getStatusCode(c.clinicalStatus).toLowerCase() || "active";
         return statusCode !== "resolved" && statusCode !== "inactive" && statusCode !== "remission";
       });
 
@@ -1601,15 +1612,50 @@
       setAudienceMode(false);
     });
 
+    function extractBundleResources(bundle, expectedType) {
+      var entries = (bundle && Array.isArray(bundle.entry)) ? bundle.entry : [];
+      return entries
+        .map(function (entry) { return entry && entry.resource; })
+        .filter(function (res) { return res && res.resourceType === expectedType; });
+    }
+
     function fetchResourceArray(client, query, expectedType) {
       return client.request(query)
         .then(function (bundle) {
-          var entries = (bundle && Array.isArray(bundle.entry)) ? bundle.entry : [];
-          return entries
-            .map(function (entry) { return entry && entry.resource; })
-            .filter(function (res) { return res && res.resourceType === expectedType; });
+          return extractBundleResources(bundle, expectedType);
         })
         .catch(function () {
+          return [];
+        });
+    }
+
+    /**
+     * Fetches AllergyIntolerance using client.patient.request first, with explicit fallback and error reporting.
+     */
+    function fetchAllergiesResilient(client, cleanId) {
+      var errBanner = document.getElementById("allergies-error");
+      errBanner.hidden = true;
+
+      return client.patient.request("AllergyIntolerance?_count=100")
+        .then(function (bundle) {
+          return extractBundleResources(bundle, "AllergyIntolerance");
+        })
+        .catch(function () {
+          return client.request("AllergyIntolerance?patient=" + encodeURIComponent(cleanId) + "&_count=100")
+            .then(function (bundle) {
+              return extractBundleResources(bundle, "AllergyIntolerance");
+            });
+        })
+        .catch(function (err) {
+          var statusCode = err && err.status;
+          if (statusCode === 401 || statusCode === 403) {
+            errBanner.textContent = "Allergy permissions were not granted in this session (" + statusCode +
+              "). Click Sign out and launch again from launch.html to authorize AllergyIntolerance.read.";
+          } else {
+            errBanner.textContent = "Could not retrieve AllergyIntolerance records (" +
+              (err && err.message ? err.message : "server error") + ").";
+          }
+          errBanner.hidden = false;
           return [];
         });
     }
@@ -1619,10 +1665,7 @@
 
       var obsPromise = client.request("Observation?patient=" + encodeURIComponent(cleanId) + "&_sort=-date&_count=200")
         .then(function (bundle) {
-          var entries = (bundle && Array.isArray(bundle.entry)) ? bundle.entry : [];
-          var observations = entries
-            .map(function (entry) { return entry && entry.resource; })
-            .filter(function (res) { return res && res.resourceType === "Observation"; });
+          var observations = extractBundleResources(bundle, "Observation");
           currentRecordState.observations = observations;
           renderObservations(observations);
         })
@@ -1633,14 +1676,11 @@
           obsError.hidden = false;
         });
 
-      var allergiesPromise = fetchResourceArray(
-        client,
-        "AllergyIntolerance?patient=" + encodeURIComponent(cleanId) + "&_count=100",
-        "AllergyIntolerance"
-      ).then(function (list) {
-        currentRecordState.allergies = list;
-        renderAllergies(list);
-      });
+      var allergiesPromise = fetchAllergiesResilient(client, cleanId)
+        .then(function (list) {
+          currentRecordState.allergies = list;
+          renderAllergies(list);
+        });
 
       var medsPromise = fetchResourceArray(
         client,
