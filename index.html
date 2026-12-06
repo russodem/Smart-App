@@ -167,6 +167,11 @@
       cursor: pointer;
     }
 
+    .btn-sm {
+      padding: 0.25rem 0.6rem;
+      font-size: 0.8rem;
+    }
+
     .btn:hover,
     .btn:focus {
       background: #f3f4f6;
@@ -221,6 +226,76 @@
       font-size: 0.95rem;
       line-height: 1;
       vertical-align: baseline;
+    }
+
+    /* Expandable Identity Verification Drawer */
+    details.identity-drawer {
+      margin-top: 1rem;
+      padding-top: 0.85rem;
+      border-top: 1px solid var(--border);
+    }
+
+    details.identity-drawer summary {
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--accent);
+      user-select: none;
+    }
+
+    details.identity-drawer summary:hover {
+      color: var(--accent-hover);
+    }
+
+    .drawer-content {
+      margin-top: 0.85rem;
+      padding: 0.85rem;
+      background: #f9fafb;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+
+    .drawer-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .drawer-hint {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    dl.extended-demo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 0.75rem 1rem;
+      margin: 0;
+    }
+
+    dl.extended-demo-grid dt {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--muted);
+    }
+
+    dl.extended-demo-grid dd {
+      margin: 0.15rem 0 0 0;
+      font-size: 0.94rem;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .mono-id {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.88rem;
     }
 
     ul.clinical-list {
@@ -519,7 +594,7 @@
         <span class="badge badge-deceased">Inactive / Deceased</span>
       </div>
 
-      <!-- 1. Patient Identity -->
+      <!-- 1. Patient Identity (with expandable Positive ID & Contact Drawer) -->
       <section id="identity-card" class="card" aria-labelledby="identity-heading">
         <h2 id="identity-heading">Patient Identity</h2>
         <dl class="identity-grid">
@@ -544,6 +619,18 @@
             <dd id="patient-deceased-date">—</dd>
           </div>
         </dl>
+
+        <!-- Expandable drawer for positive patient identification (Address, Phone, Email, MRN, DL, Passport) -->
+        <details id="identity-drawer" class="identity-drawer">
+          <summary id="identity-drawer-summary">Verify Identity &amp; Contact Details (Address, Phone, IDs)</summary>
+          <div class="drawer-content">
+            <div class="drawer-toolbar">
+              <span class="drawer-hint">Sensitive numbers (SSN, Driver's License, Passport) are masked until unmasked.</span>
+              <button type="button" id="toggle-mask-btn" class="btn btn-sm" hidden>Show Full IDs</button>
+            </div>
+            <dl id="extended-demo-grid" class="extended-demo-grid"></dl>
+          </div>
+        </details>
       </section>
 
       <!-- 2. Allergies -->
@@ -712,6 +799,7 @@
     var SHL_VIEWER_BASE = "https://viewer.tcpdev.org/#";
 
     var isPatientFacingMode = true;
+    var showUnmaskedIds = false;
 
     var VITAL_LOINC_GROUPS = {
       bpPanel: ["85354-9", "55284-4"],
@@ -883,6 +971,172 @@
       }
       return "";
     }
+
+    /**
+     * Masks sensitive government IDs (SSN, Driver's License, Passport) showing only the last 4 characters.
+     */
+    function maskIdentifierValue(val) {
+      if (!val) return "";
+      var str = String(val).trim();
+      if (str.length <= 4) return "••••";
+      return "•••• " + str.slice(-4);
+    }
+
+    /**
+     * Classifies a FHIR Patient.identifier entry into a friendly label + sensitivity flag.
+     */
+    function parsePatientIdentifier(ident) {
+      if (!ident || !ident.value) return null;
+      var code = getStatusCode(ident.type).toUpperCase();
+      var system = (ident.system || "").toLowerCase();
+      var typeText = getConceptDisplay(ident.type, "").toLowerCase();
+
+      if (code === "MR" || system.indexOf("mrn") !== -1 || typeText.indexOf("medical record") !== -1) {
+        return { label: "Medical Record Number (MRN)", value: ident.value, sensitive: false };
+      }
+      if (code === "SS" || system.indexOf("us-ssn") !== -1 || typeText.indexOf("social security") !== -1) {
+        return { label: "Social Security Number", value: ident.value, sensitive: true };
+      }
+      if (code === "DL" || system.indexOf("driver") !== -1 || typeText.indexOf("driver") !== -1) {
+        return { label: "Driver's License", value: ident.value, sensitive: true };
+      }
+      if (code === "PPN" || system.indexOf("passport") !== -1 || typeText.indexOf("passport") !== -1) {
+        return { label: "Passport Number", value: ident.value, sensitive: true };
+      }
+      var fallbackLabel = getConceptDisplay(ident.type, "Patient Identifier");
+      return { label: fallbackLabel, value: ident.value, sensitive: false };
+    }
+
+    /**
+     * Formats FHIR Address[] into readable street/city/state/postal lines.
+     */
+    function formatPatientAddresses(addresses) {
+      if (!Array.isArray(addresses) || addresses.length === 0) return [];
+      return addresses.map(function (addr) {
+        if (addr.text && addr.text.trim() !== "") {
+          return addr.text.trim();
+        }
+        var street = Array.isArray(addr.line) ? addr.line.join(", ") : "";
+        var cityStateZip = [addr.city, addr.state, addr.postalCode].filter(Boolean).join(", ");
+        var full = [street, cityStateZip, addr.country].filter(Boolean).join(" • ");
+        return full || null;
+      }).filter(Boolean);
+    }
+
+    /**
+     * Dynamically populates the expandable Verify Identity & Contact Details drawer
+     * using Patient.address[], Patient.telecom[], Patient.identifier[], and Patient.communication[].
+     */
+    function renderExtendedDemographics(patient) {
+      var gridEl = document.getElementById("extended-demo-grid");
+      var summaryEl = document.getElementById("identity-drawer-summary");
+      var maskBtn = document.getElementById("toggle-mask-btn");
+      gridEl.innerHTML = "";
+
+      if (!patient) return;
+
+      var items = [];
+      var hasSensitiveIds = false;
+
+      // 1. Address(es)
+      var formattedAddresses = formatPatientAddresses(patient.address);
+      if (formattedAddresses.length > 0) {
+        items.push({
+          label: formattedAddresses.length > 1 ? "Addresses" : "Home Address",
+          value: formattedAddresses.join(" | "),
+          mono: false
+        });
+      }
+
+      // 2. Telecom (Phone & Email)
+      if (Array.isArray(patient.telecom)) {
+        var phones = [];
+        var emails = [];
+        patient.telecom.forEach(function (t) {
+          if (!t || !t.value) return;
+          var useTag = t.use ? (" (" + t.use + ")") : "";
+          if (t.system === "phone") {
+            phones.push(t.value + useTag);
+          } else if (t.system === "email") {
+            emails.push(t.value + useTag);
+          }
+        });
+        if (phones.length > 0) {
+          items.push({ label: "Phone", value: phones.join(", "), mono: false });
+        }
+        if (emails.length > 0) {
+          items.push({ label: "Email", value: emails.join(", "), mono: false });
+        }
+      }
+
+      // 3. Identifiers (MRN, Driver's License, Passport, SSN)
+      if (Array.isArray(patient.identifier)) {
+        patient.identifier.forEach(function (ident) {
+          var parsed = parsePatientIdentifier(ident);
+          if (!parsed) return;
+          if (parsed.sensitive) {
+            hasSensitiveIds = true;
+          }
+          var displayVal = (parsed.sensitive && !showUnmaskedIds)
+            ? maskIdentifierValue(parsed.value)
+            : parsed.value;
+          items.push({
+            label: parsed.label,
+            value: displayVal,
+            mono: true
+          });
+        });
+      }
+
+      // 4. Preferred Language (Patient.communication)
+      if (Array.isArray(patient.communication) && patient.communication.length > 0) {
+        var langs = patient.communication.map(function (c) {
+          return c && c.language ? getConceptDisplay(c.language, "") : "";
+        }).filter(Boolean);
+        if (langs.length > 0) {
+          items.push({ label: "Preferred Language", value: langs.join(", "), mono: false });
+        }
+      }
+
+      // 5. FHIR Resource ID (useful for technical verification)
+      if (patient.id) {
+        items.push({ label: "FHIR Patient ID", value: patient.id, mono: true });
+      }
+
+      maskBtn.hidden = !hasSensitiveIds;
+      maskBtn.textContent = showUnmaskedIds ? "Mask Sensitive IDs" : "Show Full IDs";
+
+      if (items.length === 0) {
+        summaryEl.textContent = "Verify Identity & Contact Details (No additional identifiers on file)";
+        var emptyMsg = document.createElement("p");
+        emptyMsg.className = "item-meta";
+        emptyMsg.style.margin = "0";
+        emptyMsg.textContent = "No address, phone, email, or external IDs were returned for this sandbox patient.";
+        gridEl.appendChild(emptyMsg);
+        return;
+      }
+
+      summaryEl.textContent = "Verify Identity & Contact Details (" + items.length + " items available)";
+
+      items.forEach(function (item) {
+        var wrapper = document.createElement("div");
+        var dt = document.createElement("dt");
+        dt.textContent = item.label;
+        var dd = document.createElement("dd");
+        if (item.mono) {
+          dd.className = "mono-id";
+        }
+        dd.textContent = item.value;
+        wrapper.appendChild(dt);
+        wrapper.appendChild(dd);
+        gridEl.appendChild(wrapper);
+      });
+    }
+
+    document.getElementById("toggle-mask-btn").addEventListener("click", function () {
+      showUnmaskedIds = !showUnmaskedIds;
+      renderExtendedDemographics(currentRecordState.patient);
+    });
 
     function formatDosageInstruction(med) {
       if (!med || !Array.isArray(med.dosageInstruction) || med.dosageInstruction.length === 0) {
@@ -1230,6 +1484,8 @@
           dobEl.appendChild(cakeSpan);
         }
       }
+
+      renderExtendedDemographics(patient);
     }
 
     function renderSingleRow(observations, targetCodes, valElementId, dateElementId, measureKey) {
@@ -1365,9 +1621,6 @@
       return label.indexOf("no known allerg") !== -1 || label.indexOf("no known drug allerg") !== -1;
     }
 
-    /**
-     * Formats AllergyIntolerance.category[] (e.g., ["food"], ["medication"], ["environment"], ["biologic"]).
-     */
     function formatAllergyCategories(categoryArr) {
       if (!Array.isArray(categoryArr) || categoryArr.length === 0) {
         return "";
@@ -1382,9 +1635,6 @@
       }).join(", ");
     }
 
-    /**
-     * Formats AllergyIntolerance.criticality ("high", "low", "unable-to-assess") into { label, badgeClass }.
-     */
     function formatAllergyCriticality(criticality) {
       if (!criticality) return null;
       var crit = String(criticality).toLowerCase();
@@ -1402,7 +1652,7 @@
       }
       if (crit === "unable-to-assess") {
         return {
-          label: isPatientFacingMode ? "Criticality: Unable to assess" : "Criticality: Unable to assess",
+          label: "Criticality: Unable to assess",
           badgeClass: "badge-warn"
         };
       }
@@ -1412,10 +1662,6 @@
       };
     }
 
-    /**
-     * Renders AllergyIntolerance resources including category (food, medication, environment, biologic),
-     * criticality (high, low, unable-to-assess), and reaction manifestations/severity.
-     */
     function renderAllergies(allergies) {
       var cardEl = document.getElementById("allergies-card");
       var statusBox = document.getElementById("allergies-status-box");
@@ -2000,6 +2246,7 @@
         sessionStorage.clear();
         localStorage.removeItem("SMART_KEY");
       } catch (e) {}
+      showUnmaskedIds = false;
       document.getElementById("record-view").hidden = true;
       document.getElementById("loading-banner").hidden = true;
       document.getElementById("page-error").hidden = true;
