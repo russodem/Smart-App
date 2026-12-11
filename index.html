@@ -3051,11 +3051,14 @@
               throw new Error("SHLink server returned HTTP " + res.status);
             }
             return res.json();
-          }).then(function (manifestData) {
-            return fetch(manifestData.url, {
+         }).then(function (manifestData) {
+            var manifestUrl = manifestData.url || (SHL_DEMO_SERVER + "/" + manifestData.id);
+            var uploadUrl = manifestUrl.replace(/\/$/, "") + "/file";
+
+            return fetch(uploadUrl, {
               method: "POST",
               headers: {
-                "Content-Type": "application/jose",
+                "Content-Type": "application/fhir+json",
                 "Authorization": "Bearer " + manifestData.managementToken
               },
               body: compactJwe
@@ -3064,12 +3067,14 @@
                 throw new Error("Encrypted payload upload failed (HTTP " + uploadRes.status + ")");
               }
               var shlPayload = {
-                url: manifestData.url,
+                url: manifestUrl,
                 key: keyB64Url,
+                v: 1,
                 label: "Emergency & Urgent Care IPS — " + formatPatientName(currentRecordState.patient)
               };
               return SHL_VIEWER_BASE + "shlink:/" + toBase64Url(new TextEncoder().encode(JSON.stringify(shlPayload)));
             });
+          });
           });
         })
         .then(function (shlinkUri) {
