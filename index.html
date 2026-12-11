@@ -56,7 +56,17 @@
     .btn-primary:hover, .btn-primary:focus { background: var(--accent-hover); color: #ffffff; }
 
     .complaint-textarea { width: 100%; min-height: 68px; padding: 0.65rem 0.8rem; font-family: inherit; font-size: 0.94rem; color: var(--text); background: #f8fafc; border: 1px solid var(--border); border-radius: 6px; resize: vertical; }
-    .complaint-textarea:focus { outline: 2px solid var(--accent); background: #ffffff; }
+    .complaint-textarea:focus { outline: 2px solid var(--accent); background: #ffffff; } 
+    .checkin-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0.9rem 1.25rem; margin-top: 0.9rem; padding-top: 0.9rem; border-top: 1px dashed var(--border); }
+    .checkin-label { display: block; font-size: 0.82rem; font-weight: 700; color: var(--muted); margin-bottom: 0.4rem; }
+    .chip-group { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+    .chip-btn { border: 1px solid var(--border); background: #f8fafc; color: var(--text); border-radius: 999px; padding: 0.28rem 0.68rem; font-size: 0.82rem; font-weight: 600; cursor: pointer; }
+    .chip-btn:hover { background: #e2e8f0; }
+    .chip-btn.active { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+    .pain-btn { min-width: 2rem; text-align: center; padding: 0.25rem 0.45rem; }
+    .pain-btn.active-high { background: #dc2626; border-color: #dc2626; color: #ffffff; }
+    .pain-btn.active-mid { background: #d97706; border-color: #d97706; color: #ffffff; }
+    .pain-btn.active-low { background: #059669; border-color: #059669; color: #ffffff; }
     .quick-add-form { display: flex; gap: 0.5rem; margin-top: 0.85rem; padding-top: 0.75rem; border-top: 1px dashed var(--border); }
     .quick-add-input { flex: 1; min-width: 0; padding: 0.42rem 0.65rem; font-family: inherit; font-size: 0.88rem; color: var(--text); background: #f8fafc; border: 1px solid var(--border); border-radius: 6px; }
     .quick-add-input:focus { outline: 2px solid var(--accent); background: #ffffff; }
@@ -204,12 +214,55 @@
         </details>
       </section>
 
-      <section id="complaint-card" class="card span-full" aria-labelledby="complaint-heading">
+     <section id="complaint-card" class="card span-full" aria-labelledby="complaint-heading">
         <div class="section-header-row">
-          <h2 id="complaint-heading">Why I'm Here Today</h2>
-          <span class="section-window-tag">Optional — included in check-in summary &amp; QR</span>
+          <h2 id="complaint-heading">Waiting Room Check-In: Why I'm Here Today</h2>
+          <span class="section-window-tag">Optional — included in printout &amp; QR</span>
         </div>
-        <textarea id="chief-complaint-input" class="complaint-textarea" placeholder="Briefly note your main symptoms, when they started, or questions for the triage nurse (e.g., 'Sharp chest pain since 8 AM, worse with deep breath')..." aria-label="Why I'm here today"></textarea>
+        <textarea id="chief-complaint-input" class="complaint-textarea" placeholder="Briefly note your main symptoms or questions for the triage nurse (e.g., 'Sharp chest pain since 8 AM, worse with deep breath')..." aria-label="Why I'm here today"></textarea>
+
+        <div class="checkin-grid">
+          <div>
+            <span class="checkin-label">When did symptoms start?</span>
+            <div class="chip-group" role="group" aria-label="Symptom onset">
+              <button type="button" class="chip-btn onset-chip" data-value="Today">Today</button>
+              <button type="button" class="chip-btn onset-chip" data-value="1–3 days ago">1–3 days</button>
+              <button type="button" class="chip-btn onset-chip" data-value="4–7 days ago">4–7 days</button>
+              <button type="button" class="chip-btn onset-chip" data-value="> 1 week ago">&gt; 1 week</button>
+            </div>
+          </div>
+
+          <div>
+            <span class="checkin-label">Last ate or drank? (NPO status)</span>
+            <div class="chip-group" role="group" aria-label="Last ate or drank">
+              <button type="button" class="chip-btn npo-chip" data-value="< 2 hrs ago">&lt; 2 hrs ago</button>
+              <button type="button" class="chip-btn npo-chip" data-value="2–6 hrs ago">2–6 hrs ago</button>
+              <button type="button" class="chip-btn npo-chip" data-value="6+ hrs ago">6+ hrs ago</button>
+            </div>
+          </div>
+
+          <div>
+            <span class="checkin-label">Current Pain Level (0 = None, 10 = Worst)</span>
+            <div class="chip-group" role="group" aria-label="Pain level 0 to 10">
+              <button type="button" class="chip-btn pain-btn pain-chip" data-value="0">0</button>
+              <button type="button" class="chip-btn pain-btn pain-chip" data-value="1">1</button>
+              <button type="button" class="chip-btn pain-btn pain-chip" data-value="2">2</button>
+              <button type="button" class="chip-btn pain-btn pain-chip" data-value="3">3</button>
+              <button type="button" class="chip-btn pain-btn pain-chip" data-value="4">4</button>
+              <button type="button" class="chip-btn pain-btn pain-chip" data-value="5">5</button>
+              <button type="button" class="chip-btn pain-btn pain-chip" data-value="6">6</button>
+              <button type="button" class="chip-btn pain-btn pain-chip" data-value="7">7</button>
+              <button type="button" class="chip-btn pain-btn pain-chip" data-value="8">8</button>
+              <button type="button" class="chip-btn pain-btn pain-chip" data-value="9">9</button>
+              <button type="button" class="chip-btn pain-btn pain-chip" data-value="10">10</button>
+            </div>
+          </div>
+
+          <div>
+            <label for="pharmacy-input" class="checkin-label">Preferred Pharmacy</label>
+            <input type="text" id="pharmacy-input" class="quick-add-input" style="width: 100%;" placeholder="Name &amp; street/town (e.g., CVS on Main St)" />
+          </div>
+        </div>
       </section>
 
       <div class="dashboard-columns">
@@ -442,10 +495,35 @@
     var currentRecordState = {
       patient: null, allergies: [], medications: [], conditions: [], familyHistory: [], encounters: [], observations: [], immunizations: [],
       allergiesConfirmed: false, noMedsConfirmed: false, noConditionsConfirmed: false, medVerification: {},
-      chiefComplaint: "", patientReportedAllergies: [], patientReportedMeds: []
+     chiefComplaint: "", symptomOnset: "", painLevel: "", lastAte: "", preferredPharmacy: "", patientReportedAllergies: [], patientReportedMeds: []
     };
 
     document.getElementById("chief-complaint-input").addEventListener("input", function (e) { currentRecordState.chiefComplaint = e.target.value.trim(); });
+    document.getElementById("pharmacy-input").addEventListener("input", function (e) { currentRecordState.preferredPharmacy = e.target.value.trim(); });
+
+    function bindChipGroup(selector, stateKey) {
+      document.querySelectorAll(selector).forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var val = btn.getAttribute("data-value");
+          var isSame = currentRecordState[stateKey] === val;
+          currentRecordState[stateKey] = isSame ? "" : val;
+          document.querySelectorAll(selector).forEach(function (b) {
+            b.classList.remove("active", "active-low", "active-mid", "active-high");
+          });
+          if (!isSame) {
+            if (stateKey === "painLevel") {
+              var num = parseInt(val, 10);
+              btn.classList.add(num >= 7 ? "active-high" : num >= 4 ? "active-mid" : "active-low");
+            } else {
+              btn.classList.add("active");
+            }
+          }
+        });
+      });
+    }
+    bindChipGroup(".onset-chip", "symptomOnset");
+    bindChipGroup(".npo-chip", "lastAte");
+    bindChipGroup(".pain-chip", "painLevel");
     document.getElementById("print-summary-btn").addEventListener("click", function () { window.print(); });
     document.getElementById("add-allergy-form").addEventListener("submit", function (e) {
       e.preventDefault();
@@ -899,7 +977,7 @@ function getPatientExtensionText(patient, urlMatch) {
       setCellWithBadge(document.getElementById("val-bp"), bp.text, bp.status); document.getElementById("date-bp").textContent = bp.date;
       var any = bp.found | renderSingleRow(obsList, VITAL_LOINC_GROUPS.heartRate, "val-hr", "date-hr", "heartRate") | renderSingleRow(obsList, VITAL_LOINC_GROUPS.respRate, "val-rr", "date-rr", "respRate") | renderSingleRow(obsList, VITAL_LOINC_GROUPS.temperature, "val-temp", "date-temp", "temperature") | renderSingleRow(obsList, VITAL_LOINC_GROUPS.spo2, "val-spo2", "date-spo2", "spo2") | renderSingleRow(obsList, VITAL_LOINC_GROUPS.height, "val-height", "date-height", null) | renderSingleRow(obsList, VITAL_LOINC_GROUPS.weight, "val-weight", "date-weight", null) | renderSingleRow(obsList, VITAL_LOINC_GROUPS.bmi, "val-bmi", "date-bmi", "bmi");
       document.getElementById("vitals-empty").hidden = Boolean(any);
-      renderAllRecentLabs(obsList); renderTriageHighlights();
+     renderTriageHighlights();
     }
 
     document.getElementById("confirm-allergies-btn").addEventListener("click", function () { currentRecordState.allergiesConfirmed = !currentRecordState.allergiesConfirmed; renderAllergies(currentRecordState.allergies); });
@@ -1122,7 +1200,19 @@ function getPatientExtensionText(patient, urlMatch) {
     function fetchAllClinicalData(client, patientId) {
       var id = encodeURIComponent(String(patientId).replace(/^Patient\//, ""));
       return Promise.all([
-        client.request("Observation?patient=" + id + "&_sort=-date&_count=200").then(function (b) { currentRecordState.observations = extractBundleResources(b, "Observation"); renderObservations(currentRecordState.observations); }).catch(function (err) { var oe = document.getElementById("obs-error"); oe.textContent = "Unable to load vital signs and labs. (" + (err && err.message ? err.message : "request failed") + ")"; oe.hidden = false; }),
+client.request("Observation?patient=" + id + "&category=vital-signs&_sort=-date&_count=100").then(function (b) {
+          currentRecordState.observations = extractBundleResources(b, "Observation");
+          renderObservations(currentRecordState.observations);
+        }).catch(function (err) {
+          var oe = document.getElementById("obs-error");
+          oe.textContent = "Unable to load vital signs. (" + (err && err.message ? err.message : "request failed") + ")";
+          oe.hidden = false;
+        }),
+        client.request("Observation?patient=" + id + "&category=laboratory&_sort=-date&_count=100").then(function (b) {
+          var labs = extractBundleResources(b, "Observation");
+          currentRecordState.observations = (currentRecordState.observations || []).concat(labs);
+          renderAllRecentLabs(labs);
+        }).catch(function () {}),
         fetchWithFallback(client, "AllergyIntolerance?_count=100", "AllergyIntolerance?patient=" + id + "&_count=100", "AllergyIntolerance", "allergies-error", "AllergyIntolerance.read").then(function (l) { currentRecordState.allergies = l; renderAllergies(l); }),
         fetchResourceArray(client, "MedicationRequest?patient=" + id + "&_count=100", "MedicationRequest").then(function (l) { currentRecordState.medications = l; renderMedications(l); }),
         fetchResourceArray(client, "Condition?patient=" + id + "&_count=100", "Condition").then(function (l) { currentRecordState.conditions = l; renderConditions(l); }),
@@ -1153,7 +1243,19 @@ function getPatientExtensionText(patient, urlMatch) {
       if (currentRecordState.noConditionsConfirmed) cSec.text = { status: "generated", div: "<div xmlns=\"http://www.w3.org/1999/xhtml\">Patient confirmed no active conditions at check-in (" + nowIso + ").</div>" };
 
       var sections = [];
-      if (currentRecordState.chiefComplaint) sections.push({ title: "Reason for Visit (Patient-Reported)", code: { coding: [{ system: "http://loinc.org", code: "29299-5", display: "Reason for visit Narrative" }] }, text: { status: "additional", div: "<div xmlns=\"http://www.w3.org/1999/xhtml\">" + escapeXml(currentRecordState.chiefComplaint) + "</div>" } });
+var visitNotes = [];
+      if (currentRecordState.chiefComplaint) visitNotes.push("Chief Complaint: " + currentRecordState.chiefComplaint);
+      if (currentRecordState.symptomOnset) visitNotes.push("Symptom Onset: " + currentRecordState.symptomOnset);
+      if (currentRecordState.painLevel !== "") visitNotes.push("Pain Level: " + currentRecordState.painLevel + "/10");
+      if (currentRecordState.lastAte) visitNotes.push("Last Ate/Drank (NPO): " + currentRecordState.lastAte);
+      if (currentRecordState.preferredPharmacy) visitNotes.push("Preferred Pharmacy: " + currentRecordState.preferredPharmacy);
+      if (visitNotes.length > 0) {
+        sections.push({
+          title: "Reason for Visit (Patient-Reported)",
+          code: { coding: [{ system: "http://loinc.org", code: "29299-5", display: "Reason for visit Narrative" }] },
+          text: { status: "additional", div: "<div xmlns=\"http://www.w3.org/1999/xhtml\">" + escapeXml(visitNotes.join(" | ")) + "</div>" }
+        });
+      }
       sections.push(aSec, mSec, cSec,
         { title: "Family History", code: { coding: [{ system: "http://loinc.org", code: "10157-6", display: "History of family member diseases Narrative" }] }, entry: toRefs(currentRecordState.familyHistory, "FamilyMemberHistory") },
         { title: "Results", code: { coding: [{ system: "http://loinc.org", code: "30954-2", display: "Relevant diagnostic tests/laboratory data Narrative" }] }, entry: toRefs(currentRecordState.observations, "Observation") },
@@ -1224,8 +1326,9 @@ function getPatientExtensionText(patient, urlMatch) {
     function signOut() {
       try { sessionStorage.clear(); } catch (e) {}
       showUnmaskedIds = false;
-      currentRecordState = { patient: null, allergies: [], medications: [], conditions: [], familyHistory: [], encounters: [], observations: [], immunizations: [], allergiesConfirmed: false, noMedsConfirmed: false, noConditionsConfirmed: false, medVerification: {}, chiefComplaint: "", patientReportedAllergies: [], patientReportedMeds: [] };
-      document.getElementById("chief-complaint-input").value = "";
+      currentRecordState = { patient: null, allergies: [], medications: [], conditions: [], familyHistory: [], encounters: [], observations: [], immunizations: [], allergiesConfirmed: false, noMedsConfirmed: false, noConditionsConfirmed: false, medVerification: {}, chiefComplaint: "", symptomOnset: "", painLevel: "", lastAte: "", preferredPharmacy: "", patientReportedAllergies: [], patientReportedMeds: [] };
+      document.getElementById("chief-complaint-input").value = ""; document.getElementById("pharmacy-input").value = "";
+      document.querySelectorAll(".chip-btn").forEach(function (b) { b.classList.remove("active", "active-low", "active-mid", "active-high"); });
       document.getElementById("record-view").hidden = true; document.getElementById("loading-banner").hidden = true; document.getElementById("page-error").hidden = true;
       document.getElementById("sign-out-btn").hidden = true; document.getElementById("print-summary-btn").hidden = true;
       document.getElementById("page-title").textContent = "Patient Health Record"; document.title = "Emergency & Urgent Care Health Summary";
