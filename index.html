@@ -505,6 +505,25 @@
       var s = String(val).trim();
       return s.length <= 4 ? "••••" : "•••• " + s.slice(-4);
     }
+function getPatientExtensionText(patient, urlMatch) {
+      if (!patient || !Array.isArray(patient.extension)) return "";
+      var ext = patient.extension.find(function (e) { return e && e.url && e.url.indexOf(urlMatch) !== -1; });
+      if (!ext) return "";
+      if (typeof ext.valueString === "string") return ext.valueString;
+      if (typeof ext.valueCode === "string") return ext.valueCode;
+      if (ext.valueAddress) {
+        var a = ext.valueAddress;
+        return [a.city, a.state, a.country].filter(Boolean).join(", ");
+      }
+      if (Array.isArray(ext.extension)) {
+        var textSub = ext.extension.find(function (sub) { return sub && sub.url === "text" && sub.valueString; });
+        if (textSub) return textSub.valueString;
+        var codingSub = ext.extension.find(function (sub) { return sub && sub.valueCoding && (sub.valueCoding.display || sub.valueCoding.code); });
+        if (codingSub) return codingSub.valueCoding.display || codingSub.valueCoding.code;
+      }
+      return "";
+    }
+
     function parsePatientIdentifier(ident) {
       if (!ident || !ident.value) return null;
       var code = getStatusCode(ident.type).toUpperCase(), sys = (ident.system || "").toLowerCase(), txt = getConceptDisplay(ident.type, "").toLowerCase();
@@ -512,8 +531,11 @@
       if (code === "SS" || sys.indexOf("us-ssn") !== -1 || txt.indexOf("social security") !== -1) return { label: "Social Security Number", value: ident.value, sensitive: true };
       if (code === "DL" || sys.indexOf("driver") !== -1 || txt.indexOf("driver") !== -1) return { label: "Driver's License", value: ident.value, sensitive: true };
       if (code === "PPN" || sys.indexOf("passport") !== -1 || txt.indexOf("passport") !== -1) return { label: "Passport Number", value: ident.value, sensitive: true };
+      if (code === "MB" || txt.indexOf("member") !== -1) return { label: "Insurance Member ID", value: ident.value, sensitive: true };
+      if (code === "MC" || txt.indexOf("medicaid") !== -1) return { label: "Medicaid ID", value: ident.value, sensitive: true };
       return { label: getConceptDisplay(ident.type, "Patient Identifier"), value: ident.value, sensitive: false };
     }
+
     function formatPatientAddresses(addrs) {
       if (!Array.isArray(addrs) || addrs.length === 0) return [];
       return addrs.map(function (a) {
@@ -523,6 +545,7 @@
         return [street, csz, a.country].filter(Boolean).join(" • ") || null;
       }).filter(Boolean);
     }
+
     function extractEmergencyContacts(p) {
       if (!p || !Array.isArray(p.contact) || p.contact.length === 0) return [];
       return p.contact.map(function (c) {
@@ -537,6 +560,7 @@
       var gridEl = document.getElementById("extended-demo-grid"), summaryEl = document.getElementById("identity-drawer-summary"), maskBtn = document.getElementById("toggle-mask-btn"), ecBox = document.getElementById("emergency-contact-box"), ecList = document.getElementById("emergency-contact-list");
       gridEl.innerHTML = ""; ecList.innerHTML = "";
       if (!patient) return;
+
       var contacts = extractEmergencyContacts(patient);
       if (contacts.length > 0) {
         ecBox.hidden = false;
@@ -549,8 +573,22 @@
       } else { ecBox.hidden = true; }
 
       var items = [], hasSensitiveIds = false;
+
+      // Alternate / Maiden / Former Names
+      if (Array.isArray(patient.name) && patient.name.length > 1) {
+        var primaryName = formatPatientName(patient);
+        var otherNames = patient.name.map(function (n) {
+          var formatted = formatHumanNameObject(n);
+          if (!formatted || formatted === primaryName) return "";
+          return formatted + (n.use ? " (" + n.use + ")" : "");
+        }).filter(Boolean);
+        if (otherNames.length > 0) items.push({ label: "Other / Former Names", value: otherNames.join(", "), mono: false });
+      }
+
+      // Address, Phone, Email
       var addrs = formatPatientAddresses(patient.address);
       if (addrs.length > 0) items.push({ label: addrs.length > 1 ? "Addresses" : "Home Address", value: addrs.join(" | "), mono: false });
+
       if (Array.isArray(patient.telecom)) {
         var phones = [], emails = [];
         patient.telecom.forEach(function (t) {
@@ -562,6 +600,8 @@
         if (phones.length > 0) items.push({ label: "Phone", value: phones.join(", "), mono: false });
         if (emails.length > 0) items.push({ label: "Email", value: emails.join(", "), mono: false });
       }
+
+      // Official Identifiers (MRN, SSN, DL, Passport, Insurance)
       if (Array.isArray(patient.identifier)) {
         patient.identifier.forEach(function (ident) {
           var parsed = parsePatientIdentifier(ident);
@@ -570,10 +610,49 @@
           items.push({ label: parsed.label, value: (parsed.sensitive && !showUnmaskedIds) ? maskIdentifierValue(parsed.value) : parsed.value, mono: true });
         });
       }
+
+      // Extra Demographics & US Core Extensions
+      var birthSex = getPatientExtensionText(patient, "us-core-birthsex");
+      if (birthSex) items.push({ label: "Birth Sex", value: birthSex === "M" ? "Male" : birthSex === "F" ? "Female" : birthSex, mono: false });
+
+      var race = getPatientExtensionText(patient, "us-core-race");
+      if (race) items.push({ label: "Race", value: race, mono: false });
+
+      var ethnicity = getPatientExtensionText(patient, "us-core-ethnicity");
+      if (ethnicity) items.push({ label: "Ethnicity", value: ethnicity, mono: false });
+
+      if (patient.maritalStatus) {
+        var ms = getConceptDisplay(patient.maritalStatus, "");
+        if (ms) items.push({ label: "Marital Status", value: ms, mono: false });
+      }
+
+      var maidenName = getPatientExtensionText(patient, "mothersMaidenName");
+      if (maidenName) items.push({ label: "Mother's Maiden Name", value: maidenName, mono: false });
+
+      var birthPlace = getPatientExtensionText(patient, "birthPlace");
+      if (birthPlace) items.push({ label: "Birth Place", value: birthPlace, mono: false });
+
+      if (patient.multipleBirthBoolean === true || typeof patient.multipleBirthInteger === "number") {
+        var mbText = typeof patient.multipleBirthInteger === "number"
+          ? ("Yes (Birth order #" + patient.multipleBirthInteger + " — verify identity carefully)")
+          : "Yes (Twin / Multiple — verify identity carefully)";
+        items.push({ label: "Multiple Birth", value: mbText, mono: false });
+      }
+
       if (Array.isArray(patient.communication) && patient.communication.length > 0) {
         var langs = patient.communication.map(function (c) { return c && c.language ? getConceptDisplay(c.language, "") : ""; }).filter(Boolean);
         if (langs.length > 0) items.push({ label: "Preferred Language", value: langs.join(", "), mono: false });
       }
+
+      if (Array.isArray(patient.generalPractitioner) && patient.generalPractitioner.length > 0) {
+        var pcps = patient.generalPractitioner.map(function (gp) { return gp && (gp.display || gp.reference) ? (gp.display || gp.reference) : ""; }).filter(Boolean);
+        if (pcps.length > 0) items.push({ label: "Primary Care Provider", value: pcps.join(", "), mono: false });
+      }
+
+      if (patient.managingOrganization && (patient.managingOrganization.display || patient.managingOrganization.reference)) {
+        items.push({ label: "Managing Organization", value: patient.managingOrganization.display || patient.managingOrganization.reference, mono: false });
+      }
+
       if (patient.id) items.push({ label: "FHIR Patient ID", value: patient.id, mono: true });
 
       maskBtn.hidden = !hasSensitiveIds;
@@ -584,14 +663,15 @@
         emptyMsg.textContent = "No emergency contacts, address, phone, email, or external IDs were returned for this sandbox patient.";
         gridEl.appendChild(emptyMsg); return;
       }
-      summaryEl.textContent = contacts.length > 0 ? ("Verify Identity & Contact Details (" + contacts.length + " emergency contact, " + items.length + " identifiers)") : ("Verify Identity & Contact Details (" + items.length + " items available)");
+      summaryEl.textContent = contacts.length > 0
+        ? ("Verify Identity & Contact Details (" + contacts.length + " emergency contact, " + items.length + " items)")
+        : ("Verify Identity & Contact Details (" + items.length + " items available)");
       items.forEach(function (item) {
         var w = document.createElement("div"), dt = document.createElement("dt"), dd = document.createElement("dd");
         dt.textContent = item.label; if (item.mono) dd.className = "mono-id"; dd.textContent = item.value;
         w.appendChild(dt); w.appendChild(dd); gridEl.appendChild(w);
       });
     }
-    document.getElementById("toggle-mask-btn").addEventListener("click", function () { showUnmaskedIds = !showUnmaskedIds; renderExtendedDemographics(currentRecordState.patient); });
 
     function formatDosageInstruction(med) {
       if (!med || !Array.isArray(med.dosageInstruction) || med.dosageInstruction.length === 0) return "Sig / dosing instructions not specified in record";
