@@ -98,7 +98,7 @@
       margin: 0 0 0.75rem 0;
     }
 
-    /* Responsive Dashboard Card Grid */
+    /* Responsive Dashboard Layout */
     .dashboard-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -108,6 +108,22 @@
 
     .span-full {
       grid-column: 1 / -1;
+    }
+
+    /* Two independent stacked columns so short cards never leave blank gaps */
+    .dashboard-columns {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.15rem;
+      align-items: start;
+    }
+
+    .dashboard-col {
+      display: flex;
+      flex-direction: column;
+      gap: 1.15rem;
+      min-width: 0;
     }
 
     .card {
@@ -639,7 +655,8 @@
     }
 
     @media (max-width: 820px) {
-      .dashboard-grid {
+      .dashboard-grid,
+      .dashboard-columns {
         grid-template-columns: 1fr;
       }
     }
@@ -755,83 +772,92 @@
         </details>
       </section>
 
-      <!-- 2. Allergies & Reactions Card (Deduplicated + One-Tap Confirm) -->
-      <section id="allergies-card" class="card" aria-labelledby="allergies-heading">
-        <div class="section-header-row">
-          <h2 id="allergies-heading">Allergies &amp; Reactions</h2>
-          <button type="button" id="confirm-allergies-btn" class="verify-btn" hidden>Confirm Allergies Accurate</button>
+      <!-- Two Independent Stacked Columns for Clinical Cards (No Dead Vertical Space) -->
+      <div class="dashboard-columns">
+        <!-- LEFT COLUMN -->
+        <div class="dashboard-col">
+          <!-- 2. Allergies & Reactions Card (Deduplicated + One-Tap Confirm) -->
+          <section id="allergies-card" class="card" aria-labelledby="allergies-heading">
+            <div class="section-header-row">
+              <h2 id="allergies-heading">Allergies &amp; Reactions</h2>
+              <button type="button" id="confirm-allergies-btn" class="verify-btn" hidden>Confirm Allergies Accurate</button>
+            </div>
+            <div id="allergies-error" class="banner banner-error" role="alert" hidden></div>
+            <div id="allergies-status-box"></div>
+            <ul id="allergies-list" class="clinical-list" hidden></ul>
+          </section>
+
+          <!-- 4. Problems & Active Conditions Card (with Confirm No Active Conditions) -->
+          <section id="conditions-card" class="card" aria-labelledby="conditions-heading">
+            <div class="section-header-row">
+              <h2 id="conditions-heading">Problems &amp; Active Conditions</h2>
+              <button type="button" id="confirm-no-conditions-btn" class="verify-btn" hidden>Confirm No Active Conditions</button>
+            </div>
+            <div id="conditions-status-box"></div>
+            <ul id="conditions-list" class="clinical-list" hidden></ul>
+          </section>
+
+          <!-- 7. Immunizations Card (Last 2 Years + Expandable Older) -->
+          <section class="card" aria-labelledby="immunizations-heading">
+            <div class="section-header-row">
+              <h2 id="immunizations-heading">Immunizations</h2>
+              <span class="section-window-tag">Last 2 years</span>
+            </div>
+            <p id="immunizations-empty" class="item-meta">No immunizations recorded in the past 2 years.</p>
+            <ul id="immunizations-list" class="clinical-list" hidden></ul>
+
+            <details id="older-immunizations-drawer" class="section-drawer" hidden>
+              <summary id="older-immunizations-summary">View Older Immunizations (&gt; 2 years ago)</summary>
+              <div class="drawer-content">
+                <ul id="older-immunizations-list" class="clinical-list"></ul>
+              </div>
+            </details>
+          </section>
         </div>
-        <div id="allergies-error" class="banner banner-error" role="alert" hidden></div>
-        <div id="allergies-status-box"></div>
-        <ul id="allergies-list" class="clinical-list" hidden></ul>
-      </section>
 
-      <!-- 3. Active Medications Card (One-Tap Still Taking / Stopped + Confirm No Meds) -->
-      <section id="meds-card" class="card" aria-labelledby="meds-heading">
-        <div class="section-header-row">
-          <h2 id="meds-heading">Active Medications</h2>
-          <button type="button" id="confirm-no-meds-btn" class="verify-btn" hidden>Confirm No Active Meds</button>
-          <span id="meds-verify-hint" class="section-window-tag" hidden>Tap to verify current meds</span>
+        <!-- RIGHT COLUMN -->
+        <div class="dashboard-col">
+          <!-- 3. Active Medications Card (One-Tap Still Taking / Stopped + Confirm No Meds) -->
+          <section id="meds-card" class="card" aria-labelledby="meds-heading">
+            <div class="section-header-row">
+              <h2 id="meds-heading">Active Medications</h2>
+              <button type="button" id="confirm-no-meds-btn" class="verify-btn" hidden>Confirm No Active Meds</button>
+              <span id="meds-verify-hint" class="section-window-tag" hidden>Tap to verify current meds</span>
+            </div>
+            <div id="meds-status-box"></div>
+            <ul id="meds-list" class="clinical-list" hidden></ul>
+          </section>
+
+          <!-- 5. Pertinent Family Medical History Card -->
+          <section id="family-history-card" class="card" aria-labelledby="family-history-heading">
+            <div class="section-header-row">
+              <h2 id="family-history-heading">Pertinent Family History</h2>
+              <span class="section-window-tag">First-degree &amp; relatives</span>
+            </div>
+            <div id="family-history-error" class="banner banner-error" role="alert" hidden></div>
+            <p id="family-history-empty" class="item-meta">No family medical history documented in this record.</p>
+            <ul id="family-history-list" class="clinical-list" hidden></ul>
+          </section>
+
+          <!-- 6. Recent Visits & Encounters Card (Last 2 Years + Expandable Older) -->
+          <section id="encounters-card" class="card" aria-labelledby="encounters-heading">
+            <div class="section-header-row">
+              <h2 id="encounters-heading">Recent Visits &amp; Encounters</h2>
+              <span class="section-window-tag">Last 2 years</span>
+            </div>
+            <div id="encounters-error" class="banner banner-error" role="alert" hidden></div>
+            <p id="encounters-empty" class="item-meta">No healthcare visits recorded in the past 2 years.</p>
+            <ul id="encounters-list" class="clinical-list" hidden></ul>
+
+            <details id="older-encounters-drawer" class="section-drawer" hidden>
+              <summary id="older-encounters-summary">View Older Visits (&gt; 2 years ago)</summary>
+              <div class="drawer-content">
+                <ul id="older-encounters-list" class="clinical-list"></ul>
+              </div>
+            </details>
+          </section>
         </div>
-        <div id="meds-status-box"></div>
-        <ul id="meds-list" class="clinical-list" hidden></ul>
-      </section>
-
-      <!-- 4. Problems & Active Conditions Card (with Confirm No Active Conditions) -->
-      <section id="conditions-card" class="card" aria-labelledby="conditions-heading">
-        <div class="section-header-row">
-          <h2 id="conditions-heading">Problems &amp; Active Conditions</h2>
-          <button type="button" id="confirm-no-conditions-btn" class="verify-btn" hidden>Confirm No Active Conditions</button>
-        </div>
-        <div id="conditions-status-box"></div>
-        <ul id="conditions-list" class="clinical-list" hidden></ul>
-      </section>
-
-      <!-- 5. Pertinent Family Medical History Card -->
-      <section id="family-history-card" class="card" aria-labelledby="family-history-heading">
-        <div class="section-header-row">
-          <h2 id="family-history-heading">Pertinent Family History</h2>
-          <span class="section-window-tag">First-degree &amp; relatives</span>
-        </div>
-        <div id="family-history-error" class="banner banner-error" role="alert" hidden></div>
-        <p id="family-history-empty" class="item-meta">No family medical history documented in this record.</p>
-        <ul id="family-history-list" class="clinical-list" hidden></ul>
-      </section>
-
-      <!-- 6. Recent Visits & Encounters Card (Last 2 Years + Expandable Older) -->
-      <section id="encounters-card" class="card" aria-labelledby="encounters-heading">
-        <div class="section-header-row">
-          <h2 id="encounters-heading">Recent Visits &amp; Encounters</h2>
-          <span class="section-window-tag">Last 2 years</span>
-        </div>
-        <div id="encounters-error" class="banner banner-error" role="alert" hidden></div>
-        <p id="encounters-empty" class="item-meta">No healthcare visits recorded in the past 2 years.</p>
-        <ul id="encounters-list" class="clinical-list" hidden></ul>
-
-        <details id="older-encounters-drawer" class="section-drawer" hidden>
-          <summary id="older-encounters-summary">View Older Visits (&gt; 2 years ago)</summary>
-          <div class="drawer-content">
-            <ul id="older-encounters-list" class="clinical-list"></ul>
-          </div>
-        </details>
-      </section>
-
-      <!-- 7. Immunizations Card (Last 2 Years + Expandable Older) -->
-      <section class="card" aria-labelledby="immunizations-heading">
-        <div class="section-header-row">
-          <h2 id="immunizations-heading">Immunizations</h2>
-          <span class="section-window-tag">Last 2 years</span>
-        </div>
-        <p id="immunizations-empty" class="item-meta">No immunizations recorded in the past 2 years.</p>
-        <ul id="immunizations-list" class="clinical-list" hidden></ul>
-
-        <details id="older-immunizations-drawer" class="section-drawer" hidden>
-          <summary id="older-immunizations-summary">View Older Immunizations (&gt; 2 years ago)</summary>
-          <div class="drawer-content">
-            <ul id="older-immunizations-list" class="clinical-list"></ul>
-          </div>
-        </details>
-      </section>
+      </div>
 
       <!-- 8. Vital Signs Card (Full Width Table) -->
       <section class="card span-full" aria-labelledby="vitals-heading">
@@ -1684,10 +1710,6 @@
       return label.indexOf("no known allerg") !== -1 || label.indexOf("no known drug allerg") !== -1;
     }
 
-    /**
-     * Deduplicates AllergyIntolerance entries by normalized substance name,
-     * merging categories, reactions, and keeping the highest criticality level.
-     */
     function deduplicateAllergies(rawAllergies) {
       var rankMap = { "high": 3, "unable-to-assess": 2, "low": 1 };
       var grouped = {};
@@ -1714,7 +1736,6 @@
 
         var entry = grouped[key];
 
-        // Merge categories
         if (Array.isArray(a.category)) {
           a.category.forEach(function (c) {
             if (c && entry.categories.indexOf(c) === -1) {
@@ -1723,7 +1744,6 @@
           });
         }
 
-        // Keep highest criticality
         if (a.criticality) {
           var newRank = rankMap[String(a.criticality).toLowerCase()] || 0;
           var curRank = rankMap[String(entry.criticality).toLowerCase()] || 0;
@@ -1732,7 +1752,6 @@
           }
         }
 
-        // Merge reactions & severities
         if (Array.isArray(a.reaction)) {
           a.reaction.forEach(function (rx) {
             if (rx && Array.isArray(rx.manifestation)) {
@@ -1749,7 +1768,6 @@
           });
         }
 
-        // Keep most recent recorded date
         var d = a.recordedDate || a.onsetDateTime || "";
         if (d && (!entry.latestDate || Date.parse(d) > Date.parse(entry.latestDate))) {
           entry.latestDate = d;
@@ -1766,7 +1784,6 @@
 
       var flags = [];
 
-      // 1. Severe / High-Criticality Allergies (deduplicated)
       var validAllergies = (currentRecordState.allergies || []).filter(function (a) {
         var ver = getStatusCode(a.verificationStatus).toLowerCase();
         return ver !== "entered-in-error" && ver !== "refuted" && !isNegatedAllergy(a);
@@ -1780,7 +1797,6 @@
         flags.push("High-criticality allergy: " + names);
       }
 
-      // 2. Active High-Alert Medications (accounting for patient-flagged "stopped" status)
       var activeMeds = (currentRecordState.medications || []).filter(function (m) {
         return !m.status || m.status === "active";
       });
@@ -1809,7 +1825,6 @@
         flags.push("Patient reported STOPPING high-alert med: " + stoppedHighAlert.join(", "));
       }
 
-      // 3. Recent Emergency Dept Visit (within last 14 days)
       var fourteenDaysAgo = Date.now() - (14 * 24 * 60 * 60 * 1000);
       var recentEdVisits = (currentRecordState.encounters || []).filter(function (enc) {
         var setting = classifyEncounterSetting(enc);
@@ -1821,7 +1836,6 @@
         flags.push("Recent Emergency Dept visit within past 14 days (" + latestEdDate + ")");
       }
 
-      // 4. Critical Vitals (Stage 2 BP, Hypoxia, Fever)
       var obsList = currentRecordState.observations || [];
       var bp = extractBloodPressure(obsList);
       if (bp.found && bp.status && bp.status.label === "High (Stage 2)") {
@@ -2152,7 +2166,6 @@
       cardEl.classList.add("card-priority");
       listEl.hidden = false;
 
-      // Deduplicate repeated allergies (e.g., Dust Mite listed across multiple encounters)
       var uniqueAllergies = deduplicateAllergies(activeAllergies);
 
       uniqueAllergies.forEach(function (item) {
@@ -2416,9 +2429,6 @@
       });
     }
 
-    /**
-     * Renders FamilyMemberHistory resources (relationship, condition, onset age, deceased status).
-     */
     function renderFamilyHistory(familyList) {
       var listEl = document.getElementById("family-history-list");
       var emptyEl = document.getElementById("family-history-empty");
