@@ -8,681 +8,138 @@
   <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
   <style>
     :root {
-      --bg: #f1f5f9;
-      --surface: #ffffff;
-      --text: #0f172a;
-      --muted: #475569;
-      --border: #cbd5e1;
-      --accent: #1d4ed8;
-      --accent-hover: #1e40af;
-      --alert-bg: #fffbeb;
-      --alert-border: #f59e0b;
-      --alert-text: #92400e;
-      --high-bg: #fef2f2;
-      --high-border: #f87171;
-      --high-text: #991b1b;
-      --ok-bg: #ecfdf5;
-      --ok-border: #6ee7b7;
-      --ok-text: #065f46;
-      --deceased-bg: #1e293b;
-      --deceased-border: #0f172a;
-      --deceased-text: #f8fafc;
-      --error-bg: #fef2f2;
-      --error-border: #fca5a5;
-      --error-text: #991b1b;
-      --info-bg: #eff6ff;
-      --info-border: #bfdbfe;
-    }
-
-    * {
-      box-sizing: border-box;
-    }
-
-    body {
-      margin: 0;
-      padding: 1.25rem;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      font-size: 0.98rem;
-      line-height: 1.5;
-      color: var(--text);
-      background-color: var(--bg);
-    }
-
-    .container {
-      max-width: 1160px;
-      margin: 0 auto;
-    }
-
-    header {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 0.75rem;
-      margin-bottom: 1.25rem;
-      padding: 1rem 1.25rem;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
-    }
-
-    .header-title-group {
-      display: flex;
-      flex-direction: column;
-      gap: 0.15rem;
-    }
-
-    .header-actions {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 0.5rem;
-    }
-
-    .eyebrow {
-      font-size: 0.78rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--accent);
-    }
-
-    h1 {
-      font-size: 1.45rem;
-      margin: 0;
-    }
-
-    h2 {
-      font-size: 1.1rem;
-      margin: 0 0 0.75rem 0;
-    }
-
-    /* Responsive Dashboard Layout */
-    .dashboard-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 1.15rem;
-      align-items: start;
-    }
-
-    .span-full {
-      grid-column: 1 / -1;
-    }
-
-    /* Two independent stacked columns so short cards never leave blank gaps */
-    .dashboard-columns {
-      grid-column: 1 / -1;
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 1.15rem;
-      align-items: start;
-    }
-
-    .dashboard-col {
-      display: flex;
-      flex-direction: column;
-      gap: 1.15rem;
-      min-width: 0;
-    }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 1.25rem;
-      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
-    }
-
-    .card-priority {
-      border-left: 5px solid var(--alert-border);
-    }
-
-    .card-confirmed-safe {
-      border-left: 5px solid var(--ok-border);
-    }
-
-    .card-deceased {
-      border: 2px solid var(--deceased-border);
-      border-left: 6px solid var(--deceased-border);
-    }
-
-    .section-header-row {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 0.5rem;
-      margin-bottom: 0.75rem;
-    }
-
-    .section-header-row h2 {
-      margin: 0;
-    }
-
-    .section-window-tag {
-      font-size: 0.8rem;
-      font-weight: 600;
-      color: var(--muted);
-    }
-
-    .deceased-banner {
-      background: var(--deceased-bg);
-      color: var(--deceased-text);
-      border: 1px solid var(--deceased-border);
-      border-radius: 10px;
-      padding: 0.9rem 1.15rem;
-      font-weight: 600;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 0.5rem;
-    }
-
-    /* Triage Highlights Red-Flag Strip */
-    .triage-banner {
-      background: var(--high-bg);
-      border: 1px solid var(--high-border);
-      border-left: 6px solid #dc2626;
-      border-radius: 10px;
-      padding: 0.95rem 1.15rem;
-      color: var(--high-text);
-    }
-
-    .triage-banner-title {
-      font-size: 0.84rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      margin: 0 0 0.4rem 0;
-      color: #7f1d1d;
-    }
-
-    .triage-flags-list {
-      margin: 0;
-      padding-left: 1.2rem;
-      font-size: 0.93rem;
-      font-weight: 600;
-    }
-
-    .triage-flags-list li {
-      margin-bottom: 0.2rem;
-    }
-
-    .triage-flags-list li:last-child {
-      margin-bottom: 0;
-    }
-
-    .btn {
-      display: inline-block;
-      padding: 0.5rem 0.9rem;
-      font-size: 0.9rem;
-      font-weight: 600;
-      text-decoration: none;
-      border-radius: 6px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      cursor: pointer;
-    }
-
-    .btn-sm {
-      padding: 0.25rem 0.6rem;
-      font-size: 0.8rem;
-    }
-
-    .btn:hover,
-    .btn:focus {
-      background: #f1f5f9;
-    }
-
-    .btn:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-    }
-
-    .btn-primary {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #ffffff;
-    }
-
-    .btn-primary:hover,
-    .btn-primary:focus {
-      background: var(--accent-hover);
-      color: #ffffff;
-    }
-
-    /* One-tap verification pill controls */
-    .verify-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 0.45rem;
-      margin-top: 0.35rem;
-    }
-
-    .verify-btn {
-      border: 1px solid var(--border);
-      background: #f8fafc;
-      color: var(--muted);
-      border-radius: 999px;
-      padding: 0.22rem 0.68rem;
-      font-size: 0.78rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .verify-btn:hover {
-      background: #e2e8f0;
-      color: var(--text);
-    }
-
-    .verify-btn.active-confirm {
-      background: var(--ok-bg);
-      border-color: var(--ok-border);
-      color: var(--ok-text);
-    }
-
-    .verify-btn.active-stopped {
-      background: var(--high-bg);
-      border-color: var(--high-border);
-      color: var(--high-text);
-    }
-
-    .med-stopped-text {
-      text-decoration: line-through;
-      color: var(--muted);
-    }
-
-    .signed-out-links {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.75rem;
-      margin-top: 1rem;
-    }
-
-    dl.identity-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-      gap: 0.75rem 1.25rem;
-      margin: 0;
-    }
-
-    dl.identity-grid dt {
-      font-size: 0.82rem;
-      font-weight: 600;
-      color: var(--muted);
-    }
-
-    dl.identity-grid dd {
-      margin: 0.15rem 0 0 0;
-      font-size: 1rem;
-      font-weight: 600;
-    }
-
-    .bday-cake {
-      display: inline-block;
-      margin-left: 0.35rem;
-      font-size: 0.95rem;
-      line-height: 1;
-      vertical-align: baseline;
-    }
-
-    details.section-drawer {
-      margin-top: 1rem;
-      padding-top: 0.85rem;
-      border-top: 1px solid var(--border);
-    }
-
-    details.section-drawer summary {
-      cursor: pointer;
-      font-size: 0.88rem;
-      font-weight: 600;
-      color: var(--accent);
-      user-select: none;
-    }
-
-    details.section-drawer summary:hover {
-      color: var(--accent-hover);
-    }
-
-    .drawer-content {
-      margin-top: 0.85rem;
-      padding: 0.85rem;
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-    }
-
-    .drawer-toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 0.5rem;
-      margin-bottom: 0.75rem;
-      padding-bottom: 0.5rem;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .drawer-hint {
-      font-size: 0.82rem;
-      color: var(--muted);
-    }
-
-    .emergency-contact-box {
-      background: #fffbeb;
-      border: 1px solid #fcd34d;
-      border-radius: 6px;
-      padding: 0.65rem 0.85rem;
-      margin-bottom: 0.85rem;
-    }
-
-    .emergency-contact-title {
-      font-size: 0.78rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
-      color: #92400e;
-      margin-bottom: 0.3rem;
-    }
-
-    .emergency-contact-item {
-      font-size: 0.94rem;
-      font-weight: 600;
-      color: var(--text);
-    }
-
-    dl.extended-demo-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 0.75rem 1rem;
-      margin: 0;
-    }
-
-    dl.extended-demo-grid dt {
-      font-size: 0.78rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
-      color: var(--muted);
-    }
-
-    dl.extended-demo-grid dd {
-      margin: 0.15rem 0 0 0;
-      font-size: 0.92rem;
-      color: var(--text);
-      word-break: break-word;
-    }
-
-    .mono-id {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.86rem;
-    }
-
-    ul.clinical-list {
-      list-style: none;
-      margin: 0;
-      padding: 0;
-    }
-
-    ul.clinical-list li {
-      padding: 0.75rem 0;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      gap: 0.25rem;
-    }
-
-    ul.clinical-list li:last-child {
-      border-bottom: none;
-      padding-bottom: 0;
-    }
-
-    .item-top-row {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 0.5rem;
-    }
-
-    .item-main {
-      font-weight: 600;
-    }
-
-    .item-meta {
-      font-size: 0.86rem;
-      color: var(--muted);
-    }
-
-    .item-dosage {
-      font-size: 0.9rem;
-      color: var(--text);
-    }
-
-    .patient-note {
-      font-size: 0.86rem;
-      color: #1e3a8a;
-      background: #eff6ff;
-      border-left: 3px solid #93c5fd;
-      padding: 0.28rem 0.6rem;
-      border-radius: 0 4px 4px 0;
-      margin-top: 0.15rem;
-    }
-
-    .pertinent-negative-box {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 0.5rem;
-      padding: 0.65rem 0.85rem;
-      border-radius: 6px;
-      background: var(--ok-bg);
-      border: 1px solid var(--ok-border);
-      color: var(--ok-text);
-      font-weight: 600;
-      font-size: 0.92rem;
-    }
-
-    .unverified-box {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 0.5rem;
-      padding: 0.65rem 0.85rem;
-      border-radius: 6px;
-      background: #f8fafc;
-      border: 1px dashed var(--border);
-      color: var(--muted);
-      font-size: 0.9rem;
-    }
-
-    .badge {
-      display: inline-block;
-      font-size: 0.76rem;
-      font-weight: 700;
-      padding: 0.14rem 0.48rem;
-      border-radius: 4px;
-      border: 1px solid var(--border);
-      background: #f1f5f9;
-      color: var(--text);
-      margin-left: 0.4rem;
-      vertical-align: middle;
-    }
-
-    .badge-category {
-      background: #eff6ff;
-      border-color: #bfdbfe;
-      color: #1e40af;
-    }
-
-    .badge-warn {
-      background: var(--alert-bg);
-      border-color: var(--alert-border);
-      color: var(--alert-text);
-    }
-
-    .badge-high {
-      background: var(--high-bg);
-      border-color: var(--high-border);
-      color: var(--high-text);
-    }
-
-    .badge-normal {
-      background: var(--ok-bg);
-      border-color: var(--ok-border);
-      color: var(--ok-text);
-    }
-
-    .badge-deceased {
-      background: var(--deceased-bg);
-      border-color: var(--deceased-border);
-      color: var(--deceased-text);
-    }
-
-    table.results-table {
-      width: 100%;
-      border-collapse: collapse;
-    }
-
-    table.results-table th,
-    table.results-table td {
-      text-align: left;
-      padding: 0.65rem 0.5rem;
-      border-bottom: 1px solid var(--border);
-      vertical-align: middle;
-    }
-
-    table.results-table th {
-      font-size: 0.83rem;
-      color: var(--muted);
-      font-weight: 600;
-    }
-
-    table.results-table tr:last-child td {
-      border-bottom: none;
-    }
-
-    .result-label {
-      font-weight: 600;
-    }
-
-    .result-subnote {
-      display: block;
-      font-size: 0.8rem;
-      font-weight: 400;
-      color: var(--muted);
-    }
-
-    .result-value {
-      font-weight: 500;
-    }
-
-    .result-date {
-      color: var(--muted);
-      font-size: 0.88rem;
-    }
-
-    .banner {
-      padding: 0.9rem 1rem;
-      border-radius: 8px;
-      margin-bottom: 1rem;
-      border: 1px solid var(--info-border);
-      background: var(--info-bg);
-    }
-
-    .banner-error {
-      border-color: var(--error-border);
-      background: var(--error-bg);
-      color: var(--error-text);
-    }
-
-    .shl-box {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 1.25rem;
-      align-items: flex-start;
-      margin-top: 1rem;
-      padding-top: 1rem;
-      border-top: 1px solid var(--border);
-    }
-
-    #qr-container {
-      background: #ffffff;
-      padding: 0.75rem;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      display: inline-block;
-    }
-
-    .shl-details {
-      flex: 1 1 280px;
-      min-width: 0;
-    }
-
-    .shl-uri-box {
-      width: 100%;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.82rem;
-      padding: 0.5rem;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      background: #f8fafc;
-      color: var(--text);
-      margin: 0.5rem 0;
-      word-break: break-all;
-    }
-
-    details.bundle-preview {
-      margin-top: 0.75rem;
-    }
-
-    details.bundle-preview pre {
-      max-height: 220px;
-      overflow: auto;
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 0.75rem;
-      font-size: 0.8rem;
-    }
-
-    [hidden] {
-      display: none !important;
-    }
-
-    @media (max-width: 820px) {
-      .dashboard-grid,
-      .dashboard-columns {
-        grid-template-columns: 1fr;
-      }
-    }
-
+      --bg: #f1f5f9; --surface: #ffffff; --text: #0f172a; --muted: #475569; --border: #cbd5e1;
+      --accent: #1d4ed8; --accent-hover: #1e40af;
+      --alert-bg: #fffbeb; --alert-border: #f59e0b; --alert-text: #92400e;
+      --high-bg: #fef2f2; --high-border: #f87171; --high-text: #991b1b;
+      --ok-bg: #ecfdf5; --ok-border: #6ee7b7; --ok-text: #065f46;
+      --deceased-bg: #1e293b; --deceased-border: #0f172a; --deceased-text: #f8fafc;
+      --error-bg: #fef2f2; --error-border: #fca5a5; --error-text: #991b1b;
+      --info-bg: #eff6ff; --info-border: #bfdbfe;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 1.25rem; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 0.98rem; line-height: 1.5; color: var(--text); background-color: var(--bg); }
+    .container { max-width: 1160px; margin: 0 auto; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem; margin-bottom: 1.25rem; padding: 1rem 1.25rem; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04); }
+    .header-title-group { display: flex; flex-direction: column; gap: 0.15rem; }
+    .header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+    .eyebrow { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent); }
+    h1 { font-size: 1.45rem; margin: 0; }
+    h2 { font-size: 1.1rem; margin: 0 0 0.75rem 0; }
+
+    .dashboard-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.15rem; align-items: start; }
+    .span-full { grid-column: 1 / -1; }
+    .dashboard-columns { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.15rem; align-items: start; }
+    .dashboard-col { display: flex; flex-direction: column; gap: 1.15rem; min-width: 0; }
+
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 1.25rem; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04); }
+    .card-priority { border-left: 5px solid var(--alert-border); }
+    .card-confirmed-safe { border-left: 5px solid var(--ok-border); }
+    .card-deceased { border: 2px solid var(--deceased-border); border-left: 6px solid var(--deceased-border); }
+
+    .section-header-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem; }
+    .section-header-row h2 { margin: 0; }
+    .section-window-tag { font-size: 0.8rem; font-weight: 600; color: var(--muted); }
+
+    .deceased-banner { background: var(--deceased-bg); color: var(--deceased-text); border: 1px solid var(--deceased-border); border-radius: 10px; padding: 0.9rem 1.15rem; font-weight: 600; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem; }
+    .triage-banner { background: var(--high-bg); border: 1px solid var(--high-border); border-left: 6px solid #dc2626; border-radius: 10px; padding: 0.95rem 1.15rem; color: var(--high-text); }
+    .triage-banner-title { font-size: 0.84rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; margin: 0 0 0.4rem 0; color: #7f1d1d; }
+    .triage-flags-list { margin: 0; padding-left: 1.2rem; font-size: 0.93rem; font-weight: 600; }
+    .triage-flags-list li { margin-bottom: 0.2rem; }
+    .triage-flags-list li:last-child { margin-bottom: 0; }
+
+    .btn { display: inline-block; padding: 0.5rem 0.9rem; font-size: 0.9rem; font-weight: 600; text-decoration: none; border-radius: 6px; border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; }
+    .btn-sm { padding: 0.25rem 0.6rem; font-size: 0.8rem; }
+    .btn:hover, .btn:focus { background: #f1f5f9; }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+    .btn-primary:hover, .btn-primary:focus { background: var(--accent-hover); color: #ffffff; }
+
+    .complaint-textarea { width: 100%; min-height: 68px; padding: 0.65rem 0.8rem; font-family: inherit; font-size: 0.94rem; color: var(--text); background: #f8fafc; border: 1px solid var(--border); border-radius: 6px; resize: vertical; }
+    .complaint-textarea:focus { outline: 2px solid var(--accent); background: #ffffff; }
+    .quick-add-form { display: flex; gap: 0.5rem; margin-top: 0.85rem; padding-top: 0.75rem; border-top: 1px dashed var(--border); }
+    .quick-add-input { flex: 1; min-width: 0; padding: 0.42rem 0.65rem; font-family: inherit; font-size: 0.88rem; color: var(--text); background: #f8fafc; border: 1px solid var(--border); border-radius: 6px; }
+    .quick-add-input:focus { outline: 2px solid var(--accent); background: #ffffff; }
+
+    .verify-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem; margin-top: 0.35rem; }
+    .verify-btn { border: 1px solid var(--border); background: #f8fafc; color: var(--muted); border-radius: 999px; padding: 0.22rem 0.68rem; font-size: 0.78rem; font-weight: 600; cursor: pointer; }
+    .verify-btn:hover { background: #e2e8f0; color: var(--text); }
+    .verify-btn.active-confirm { background: var(--ok-bg); border-color: var(--ok-border); color: var(--ok-text); }
+    .verify-btn.active-stopped { background: var(--high-bg); border-color: var(--high-border); color: var(--high-text); }
+    .med-stopped-text { text-decoration: line-through; color: var(--muted); }
+    .signed-out-links { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1rem; }
+
+    dl.identity-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0.75rem 1.25rem; margin: 0; }
+    dl.identity-grid dt { font-size: 0.82rem; font-weight: 600; color: var(--muted); }
+    dl.identity-grid dd { margin: 0.15rem 0 0 0; font-size: 1rem; font-weight: 600; }
+    .bday-cake { display: inline-block; margin-left: 0.35rem; font-size: 0.95rem; line-height: 1; vertical-align: baseline; }
+
+    details.section-drawer { margin-top: 1rem; padding-top: 0.85rem; border-top: 1px solid var(--border); }
+    details.section-drawer summary { cursor: pointer; font-size: 0.88rem; font-weight: 600; color: var(--accent); user-select: none; }
+    details.section-drawer summary:hover { color: var(--accent-hover); }
+    .drawer-content { margin-top: 0.85rem; padding: 0.85rem; background: #f8fafc; border: 1px solid var(--border); border-radius: 6px; }
+    .drawer-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem; padding-bottom: 0.5rem; border-bottom: 1px solid var(--border); }
+    .drawer-hint { font-size: 0.82rem; color: var(--muted); }
+    .emergency-contact-box { background: #fffbeb; border: 1px solid #fcd34d; border-radius: 6px; padding: 0.65rem 0.85rem; margin-bottom: 0.85rem; }
+    .emergency-contact-title { font-size: 0.78rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.03em; color: #92400e; margin-bottom: 0.3rem; }
+    .emergency-contact-item { font-size: 0.94rem; font-weight: 600; color: var(--text); }
+
+    dl.extended-demo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0.75rem 1rem; margin: 0; }
+    dl.extended-demo-grid dt { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; color: var(--muted); }
+    dl.extended-demo-grid dd { margin: 0.15rem 0 0 0; font-size: 0.92rem; color: var(--text); word-break: break-word; }
+    .mono-id { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 0.86rem; }
+
+    ul.clinical-list { list-style: none; margin: 0; padding: 0; }
+    ul.clinical-list li { padding: 0.75rem 0; border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: 0.25rem; }
+    ul.clinical-list li:last-child { border-bottom: none; padding-bottom: 0; }
+    .item-top-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.5rem; }
+    .item-main { font-weight: 600; }
+    .item-meta { font-size: 0.86rem; color: var(--muted); }
+    .item-dosage { font-size: 0.9rem; color: var(--text); }
+    .patient-note { font-size: 0.86rem; color: #1e3a8a; background: #eff6ff; border-left: 3px solid #93c5fd; padding: 0.28rem 0.6rem; border-radius: 0 4px 4px 0; margin-top: 0.15rem; }
+    .pertinent-negative-box { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; padding: 0.65rem 0.85rem; border-radius: 6px; background: var(--ok-bg); border: 1px solid var(--ok-border); color: var(--ok-text); font-weight: 600; font-size: 0.92rem; }
+    .unverified-box { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; padding: 0.65rem 0.85rem; border-radius: 6px; background: #f8fafc; border: 1px dashed var(--border); color: var(--muted); font-size: 0.9rem; }
+
+    .badge { display: inline-block; font-size: 0.76rem; font-weight: 700; padding: 0.14rem 0.48rem; border-radius: 4px; border: 1px solid var(--border); background: #f1f5f9; color: var(--text); margin-left: 0.4rem; vertical-align: middle; }
+    .badge-category { background: #eff6ff; border-color: #bfdbfe; color: #1e40af; }
+    .badge-patient { background: #f3e8ff; border-color: #d8b4fe; color: #6b21a8; }
+    .badge-warn { background: var(--alert-bg); border-color: var(--alert-border); color: var(--alert-text); }
+    .badge-high { background: var(--high-bg); border-color: var(--high-border); color: var(--high-text); }
+    .badge-normal { background: var(--ok-bg); border-color: var(--ok-border); color: var(--ok-text); }
+    .badge-deceased { background: var(--deceased-bg); border-color: var(--deceased-border); color: var(--deceased-text); }
+
+    table.results-table { width: 100%; border-collapse: collapse; }
+    table.results-table th, table.results-table td { text-align: left; padding: 0.65rem 0.5rem; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    table.results-table th { font-size: 0.83rem; color: var(--muted); font-weight: 600; }
+    table.results-table tr:last-child td { border-bottom: none; }
+    .result-label { font-weight: 600; }
+    .result-subnote { display: block; font-size: 0.8rem; font-weight: 400; color: var(--muted); }
+    .result-value { font-weight: 500; }
+    .result-date { color: var(--muted); font-size: 0.88rem; }
+
+    .banner { padding: 0.9rem 1rem; border-radius: 8px; margin-bottom: 1rem; border: 1px solid var(--info-border); background: var(--info-bg); }
+    .banner-error { border-color: var(--error-border); background: var(--error-bg); color: var(--error-text); }
+    .shl-box { display: flex; flex-wrap: wrap; gap: 1.25rem; align-items: flex-start; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border); }
+    #qr-container { background: #ffffff; padding: 0.75rem; border: 1px solid var(--border); border-radius: 8px; display: inline-block; }
+    .shl-details { flex: 1 1 280px; min-width: 0; }
+    .shl-uri-box { width: 100%; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 0.82rem; padding: 0.5rem; border: 1px solid var(--border); border-radius: 6px; background: #f8fafc; color: var(--text); margin: 0.5rem 0; word-break: break-all; }
+    details.bundle-preview { margin-top: 0.75rem; }
+    details.bundle-preview pre { max-height: 220px; overflow: auto; background: #f8fafc; border: 1px solid var(--border); border-radius: 6px; padding: 0.75rem; font-size: 0.8rem; }
+    [hidden] { display: none !important; }
+
+    @media (max-width: 820px) { .dashboard-grid, .dashboard-columns { grid-template-columns: 1fr; } }
     @media (max-width: 560px) {
-      body {
-        padding: 0.75rem;
-      }
-      table.results-table thead {
-        display: none;
-      }
-      table.results-table,
-      table.results-table tbody,
-      table.results-table tr,
-      table.results-table td {
-        display: block;
-        width: 100%;
-      }
-      table.results-table tr {
-        padding: 0.65rem 0;
-        border-bottom: 1px solid var(--border);
-      }
-      table.results-table td {
-        border-bottom: none;
-        padding: 0.15rem 0;
-      }
+      body { padding: 0.75rem; }
+      table.results-table thead { display: none; }
+      table.results-table, table.results-table tbody, table.results-table tr, table.results-table td { display: block; width: 100%; }
+      table.results-table tr { padding: 0.65rem 0; border-bottom: 1px solid var(--border); }
+      table.results-table td { border-bottom: none; padding: 0.15rem 0; }
+    }
+    @media print {
+      body { background: #ffffff; padding: 0; font-size: 0.9rem; }
+      header, .card, .triage-banner { box-shadow: none; break-inside: avoid; }
+      .header-actions, .verify-bar, .quick-add-form, .no-print, #confirm-allergies-btn, #confirm-no-meds-btn, #confirm-no-conditions-btn, #meds-verify-hint, #create-shl-btn, #copy-shl-btn, details.bundle-preview { display: none !important; }
+      .complaint-textarea { border: none; background: #ffffff; padding: 0; min-height: auto; resize: none; }
     }
   </style>
 </head>
@@ -694,19 +151,14 @@
         <h1 id="page-title">Patient Health Record</h1>
       </div>
       <div class="header-actions">
+        <button type="button" id="print-summary-btn" class="btn" hidden>Print / Save PDF</button>
         <button type="button" id="sign-out-btn" class="btn" hidden>Sign out</button>
       </div>
     </header>
 
-    <!-- Loading banner shown while Patient and clinical requests are in flight -->
-    <div id="loading-banner" class="banner" role="status" aria-live="polite">
-      Loading your clinical summary...
-    </div>
-
-    <!-- Error banner for sign-in or patient load failures -->
+    <div id="loading-banner" class="banner" role="status" aria-live="polite">Loading your clinical summary...</div>
     <div id="page-error" class="banner banner-error" role="alert" hidden></div>
 
-    <!-- Signed-out view preserving sign-in and health-check links -->
     <section id="signed-out-view" class="card" hidden>
       <h2>Signed Out</h2>
       <p>You are not currently signed in to a patient record.</p>
@@ -716,46 +168,26 @@
       </div>
     </section>
 
-    <!-- Signed-in Dashboard Card Grid -->
     <main id="record-view" class="dashboard-grid" hidden>
-      <!-- Deceased Alert Banner -->
       <div id="deceased-banner" class="deceased-banner span-full" role="alert" hidden>
         <span id="deceased-banner-text">DECEASED PATIENT RECORD</span>
         <span class="badge badge-deceased">Inactive / Deceased</span>
       </div>
 
-      <!-- Triage Highlights Red-Flag Banner -->
       <section id="triage-banner" class="triage-banner span-full" aria-labelledby="triage-heading" hidden>
         <h2 id="triage-heading" class="triage-banner-title">Triage Highlights &amp; Clinical Alerts</h2>
         <ul id="triage-flags-list" class="triage-flags-list"></ul>
       </section>
 
-      <!-- 1. Patient Identity Card (Full Width Top Card) -->
       <section id="identity-card" class="card span-full" aria-labelledby="identity-heading">
         <h2 id="identity-heading">Patient Identity</h2>
         <dl class="identity-grid">
-          <div>
-            <dt>Name</dt>
-            <dd id="patient-name">—</dd>
-          </div>
-          <div>
-            <dt>Gender</dt>
-            <dd id="patient-gender">—</dd>
-          </div>
-          <div>
-            <dt>Birth date</dt>
-            <dd id="patient-dob">—</dd>
-          </div>
-          <div>
-            <dt id="age-label">Age</dt>
-            <dd id="patient-age">—</dd>
-          </div>
-          <div id="deceased-date-block" hidden>
-            <dt>Date of death</dt>
-            <dd id="patient-deceased-date">—</dd>
-          </div>
+          <div><dt>Name</dt><dd id="patient-name">—</dd></div>
+          <div><dt>Gender</dt><dd id="patient-gender">—</dd></div>
+          <div><dt>Birth date</dt><dd id="patient-dob">—</dd></div>
+          <div><dt id="age-label">Age</dt><dd id="patient-age">—</dd></div>
+          <div id="deceased-date-block" hidden><dt>Date of death</dt><dd id="patient-deceased-date">—</dd></div>
         </dl>
-
         <details id="identity-drawer" class="section-drawer">
           <summary id="identity-drawer-summary">Verify Identity, Emergency Contact &amp; Contact Details</summary>
           <div class="drawer-content">
@@ -772,11 +204,16 @@
         </details>
       </section>
 
-      <!-- Two Independent Stacked Columns for Clinical Cards (No Dead Vertical Space) -->
+      <section id="complaint-card" class="card span-full" aria-labelledby="complaint-heading">
+        <div class="section-header-row">
+          <h2 id="complaint-heading">Why I'm Here Today</h2>
+          <span class="section-window-tag">Optional — included in check-in summary &amp; QR</span>
+        </div>
+        <textarea id="chief-complaint-input" class="complaint-textarea" placeholder="Briefly note your main symptoms, when they started, or questions for the triage nurse (e.g., 'Sharp chest pain since 8 AM, worse with deep breath')..." aria-label="Why I'm here today"></textarea>
+      </section>
+
       <div class="dashboard-columns">
-        <!-- LEFT COLUMN -->
         <div class="dashboard-col">
-          <!-- 2. Allergies & Reactions Card (Deduplicated + One-Tap Confirm) -->
           <section id="allergies-card" class="card" aria-labelledby="allergies-heading">
             <div class="section-header-row">
               <h2 id="allergies-heading">Allergies &amp; Reactions</h2>
@@ -785,9 +222,12 @@
             <div id="allergies-error" class="banner banner-error" role="alert" hidden></div>
             <div id="allergies-status-box"></div>
             <ul id="allergies-list" class="clinical-list" hidden></ul>
+            <form id="add-allergy-form" class="quick-add-form">
+              <input type="text" id="add-allergy-input" class="quick-add-input" placeholder="+ Add allergy not listed (e.g., Penicillin - hives)" aria-label="Add an allergy not listed" />
+              <button type="submit" class="btn btn-sm">Add</button>
+            </form>
           </section>
 
-          <!-- 4. Problems & Active Conditions Card (with Confirm No Active Conditions) -->
           <section id="conditions-card" class="card" aria-labelledby="conditions-heading">
             <div class="section-header-row">
               <h2 id="conditions-heading">Problems &amp; Active Conditions</h2>
@@ -797,7 +237,6 @@
             <ul id="conditions-list" class="clinical-list" hidden></ul>
           </section>
 
-          <!-- 7. Immunizations Card (Last 2 Years + Expandable Older) -->
           <section class="card" aria-labelledby="immunizations-heading">
             <div class="section-header-row">
               <h2 id="immunizations-heading">Immunizations</h2>
@@ -805,19 +244,14 @@
             </div>
             <p id="immunizations-empty" class="item-meta">No immunizations recorded in the past 2 years.</p>
             <ul id="immunizations-list" class="clinical-list" hidden></ul>
-
             <details id="older-immunizations-drawer" class="section-drawer" hidden>
               <summary id="older-immunizations-summary">View Older Immunizations (&gt; 2 years ago)</summary>
-              <div class="drawer-content">
-                <ul id="older-immunizations-list" class="clinical-list"></ul>
-              </div>
+              <div class="drawer-content"><ul id="older-immunizations-list" class="clinical-list"></ul></div>
             </details>
           </section>
         </div>
 
-        <!-- RIGHT COLUMN -->
         <div class="dashboard-col">
-          <!-- 3. Active Medications Card (One-Tap Still Taking / Stopped + Confirm No Meds) -->
           <section id="meds-card" class="card" aria-labelledby="meds-heading">
             <div class="section-header-row">
               <h2 id="meds-heading">Active Medications</h2>
@@ -826,9 +260,12 @@
             </div>
             <div id="meds-status-box"></div>
             <ul id="meds-list" class="clinical-list" hidden></ul>
+            <form id="add-med-form" class="quick-add-form">
+              <input type="text" id="add-med-input" class="quick-add-input" placeholder="+ Add med, OTC, or supplement (e.g., Ibuprofen 400mg)" aria-label="Add a medication or OTC not listed" />
+              <button type="submit" class="btn btn-sm">Add</button>
+            </form>
           </section>
 
-          <!-- 5. Pertinent Family Medical History Card -->
           <section id="family-history-card" class="card" aria-labelledby="family-history-heading">
             <div class="section-header-row">
               <h2 id="family-history-heading">Pertinent Family History</h2>
@@ -839,7 +276,6 @@
             <ul id="family-history-list" class="clinical-list" hidden></ul>
           </section>
 
-          <!-- 6. Recent Visits & Encounters Card (Last 2 Years + Expandable Older) -->
           <section id="encounters-card" class="card" aria-labelledby="encounters-heading">
             <div class="section-header-row">
               <h2 id="encounters-heading">Recent Visits &amp; Encounters</h2>
@@ -848,156 +284,67 @@
             <div id="encounters-error" class="banner banner-error" role="alert" hidden></div>
             <p id="encounters-empty" class="item-meta">No healthcare visits recorded in the past 2 years.</p>
             <ul id="encounters-list" class="clinical-list" hidden></ul>
-
             <details id="older-encounters-drawer" class="section-drawer" hidden>
               <summary id="older-encounters-summary">View Older Visits (&gt; 2 years ago)</summary>
-              <div class="drawer-content">
-                <ul id="older-encounters-list" class="clinical-list"></ul>
-              </div>
+              <div class="drawer-content"><ul id="older-encounters-list" class="clinical-list"></ul></div>
             </details>
           </section>
         </div>
       </div>
 
-      <!-- 8. Vital Signs Card (Full Width Table) -->
       <section class="card span-full" aria-labelledby="vitals-heading">
         <h2 id="vitals-heading">Vital Signs</h2>
-
         <div id="obs-error" class="banner banner-error" role="alert" hidden></div>
-        <p id="vitals-empty" class="banner" hidden>
-          No vital signs recorded in this sandbox record.
-        </p>
-
+        <p id="vitals-empty" class="banner" hidden>No vital signs recorded in this sandbox record.</p>
         <table class="results-table" aria-label="Most recent vital signs">
-          <thead>
-            <tr>
-              <th scope="col">Vital Sign</th>
-              <th scope="col">Result</th>
-              <th scope="col">Date</th>
-            </tr>
-          </thead>
+          <thead><tr><th scope="col">Vital Sign</th><th scope="col">Result</th><th scope="col">Date</th></tr></thead>
           <tbody>
-            <tr>
-              <td class="result-label">
-                Blood pressure
-                <span class="result-subnote">Pressure in arteries when the heart beats and rests</span>
-              </td>
-              <td class="result-value" id="val-bp">Not recorded</td>
-              <td class="result-date" id="date-bp">—</td>
-            </tr>
-            <tr>
-              <td class="result-label">
-                Heart rate
-                <span class="result-subnote">Number of heartbeats per minute (pulse)</span>
-              </td>
-              <td class="result-value" id="val-hr">Not recorded</td>
-              <td class="result-date" id="date-hr">—</td>
-            </tr>
-            <tr>
-              <td class="result-label">
-                Respiratory rate
-                <span class="result-subnote">Number of breaths per minute</span>
-              </td>
-              <td class="result-value" id="val-rr">Not recorded</td>
-              <td class="result-date" id="date-rr">—</td>
-            </tr>
-            <tr>
-              <td class="result-label">
-                Body temperature
-                <span class="result-subnote">Checks for fever or low body temperature</span>
-              </td>
-              <td class="result-value" id="val-temp">Not recorded</td>
-              <td class="result-date" id="date-temp">—</td>
-            </tr>
-            <tr>
-              <td class="result-label">
-                Oxygen saturation (SpO₂)
-                <span class="result-subnote">Percentage of oxygen carried in the blood</span>
-              </td>
-              <td class="result-value" id="val-spo2">Not recorded</td>
-              <td class="result-date" id="date-spo2">—</td>
-            </tr>
-            <tr>
-              <td class="result-label">Height</td>
-              <td class="result-value" id="val-height">Not recorded</td>
-              <td class="result-date" id="date-height">—</td>
-            </tr>
-            <tr>
-              <td class="result-label">Weight</td>
-              <td class="result-value" id="val-weight">Not recorded</td>
-              <td class="result-date" id="date-weight">—</td>
-            </tr>
-            <tr>
-              <td class="result-label">
-                BMI
-                <span class="result-subnote">Body Mass Index (weight relative to height)</span>
-              </td>
-              <td class="result-value" id="val-bmi">Not recorded</td>
-              <td class="result-date" id="date-bmi">—</td>
-            </tr>
+            <tr><td class="result-label">Blood pressure<span class="result-subnote">Pressure in arteries when the heart beats and rests</span></td><td class="result-value" id="val-bp">Not recorded</td><td class="result-date" id="date-bp">—</td></tr>
+            <tr><td class="result-label">Heart rate<span class="result-subnote">Number of heartbeats per minute (pulse)</span></td><td class="result-value" id="val-hr">Not recorded</td><td class="result-date" id="date-hr">—</td></tr>
+            <tr><td class="result-label">Respiratory rate<span class="result-subnote">Number of breaths per minute</span></td><td class="result-value" id="val-rr">Not recorded</td><td class="result-date" id="date-rr">—</td></tr>
+            <tr><td class="result-label">Body temperature<span class="result-subnote">Checks for fever or low body temperature</span></td><td class="result-value" id="val-temp">Not recorded</td><td class="result-date" id="date-temp">—</td></tr>
+            <tr><td class="result-label">Oxygen saturation (SpO₂)<span class="result-subnote">Percentage of oxygen carried in the blood</span></td><td class="result-value" id="val-spo2">Not recorded</td><td class="result-date" id="date-spo2">—</td></tr>
+            <tr><td class="result-label">Height</td><td class="result-value" id="val-height">Not recorded</td><td class="result-date" id="date-height">—</td></tr>
+            <tr><td class="result-label">Weight</td><td class="result-value" id="val-weight">Not recorded</td><td class="result-date" id="date-weight">—</td></tr>
+            <tr><td class="result-label">BMI<span class="result-subnote">Body Mass Index (weight relative to height)</span></td><td class="result-value" id="val-bmi">Not recorded</td><td class="result-date" id="date-bmi">—</td></tr>
           </tbody>
         </table>
       </section>
 
-      <!-- 9. Recent Labs Card (Full Width Table, Last 2 Years + Expandable Older) -->
       <section class="card span-full" aria-labelledby="labs-heading">
         <div class="section-header-row">
           <h2 id="labs-heading">Recent Labs &amp; Diagnostic Results</h2>
           <span class="section-window-tag">Last 2 years</span>
         </div>
-
-        <p id="labs-empty" class="item-meta">
-          No laboratory or diagnostic results recorded in the past 2 years.
-        </p>
-
+        <p id="labs-empty" class="item-meta">No laboratory or diagnostic results recorded in the past 2 years.</p>
         <table id="labs-table" class="results-table" aria-label="Recent laboratory results" hidden>
-          <thead>
-            <tr>
-              <th scope="col">Lab / Test</th>
-              <th scope="col">Result</th>
-              <th scope="col">Date</th>
-            </tr>
-          </thead>
+          <thead><tr><th scope="col">Lab / Test</th><th scope="col">Result</th><th scope="col">Date</th></tr></thead>
           <tbody id="labs-tbody"></tbody>
         </table>
-
         <details id="older-labs-drawer" class="section-drawer" hidden>
           <summary id="older-labs-summary">View Older Labs &amp; Diagnostic Results (&gt; 2 years ago)</summary>
           <div class="drawer-content">
             <table class="results-table" aria-label="Older laboratory results">
-              <thead>
-                <tr>
-                  <th scope="col">Lab / Test</th>
-                  <th scope="col">Result</th>
-                  <th scope="col">Date</th>
-                </tr>
-              </thead>
+              <thead><tr><th scope="col">Lab / Test</th><th scope="col">Result</th><th scope="col">Date</th></tr></thead>
               <tbody id="older-labs-tbody"></tbody>
             </table>
           </div>
         </details>
       </section>
 
-      <!-- 10. SMART Health Link (IPS QR Code) Generator Card -->
       <section class="card span-full" aria-labelledby="shl-heading">
         <h2 id="shl-heading">Share Emergency &amp; Urgent Care Summary (SMART Health Link)</h2>
-        <p class="item-meta">
-          Creates an encrypted International Patient Summary (IPS) QR code for a no-clipboard check-in, including any medication, allergy, or condition verifications tapped above.
-        </p>
+        <p class="item-meta">Creates an encrypted International Patient Summary (IPS) QR code for a no-clipboard check-in, including your chief complaint, patient-reported items, and medication/allergy verifications.</p>
         <div class="signed-out-links">
           <button type="button" id="create-shl-btn" class="btn btn-primary">Create SMART Health Link QR</button>
         </div>
-
         <div id="shl-error" class="banner banner-error" role="alert" style="margin-top: 1rem;" hidden></div>
         <div id="shl-status" class="banner" role="status" aria-live="polite" style="margin-top: 1rem;" hidden></div>
-
         <div id="shl-result" class="shl-box" hidden>
           <div id="qr-container" aria-label="SMART Health Link QR code"></div>
           <div class="shl-details">
             <strong>Scan at Check-In</strong>
-            <p class="item-meta" style="margin: 0.25rem 0;">
-              Encrypted with a 256-bit key. The decryption key stays inside this link and QR code.
-            </p>
+            <p class="item-meta" style="margin: 0.25rem 0;">Encrypted with a 256-bit key. The decryption key stays inside this link and QR code.</p>
             <div id="shl-uri-display" class="shl-uri-box"></div>
             <button type="button" id="copy-shl-btn" class="btn">Copy Link</button>
             <details class="bundle-preview">
@@ -1013,48 +360,17 @@
   <script>
     var SHL_DEMO_SERVER = "https://api.vaxx.link/api/shl";
     var SHL_VIEWER_BASE = "https://viewer.tcpdev.org/#";
-
     var showUnmaskedIds = false;
 
     var VITAL_LOINC_GROUPS = {
-      bpPanel: ["85354-9", "55284-4"],
-      systolic: ["8480-6"],
-      diastolic: ["8462-4"],
-      heartRate: ["8867-4"],
-      respRate: ["9279-1"],
-      temperature: ["8310-5", "8331-1"],
-      spo2: ["59408-5", "2708-6", "20564-1"],
-      height: ["8302-2", "8306-3"],
-      weight: ["29463-7", "3141-9"],
-      bmi: ["39156-5"]
+      bpPanel: ["85354-9", "55284-4"], systolic: ["8480-6"], diastolic: ["8462-4"],
+      heartRate: ["8867-4"], respRate: ["9279-1"], temperature: ["8310-5", "8331-1"],
+      spo2: ["59408-5", "2708-6", "20564-1"], height: ["8302-2", "8306-3"],
+      weight: ["29463-7", "3141-9"], bmi: ["39156-5"]
     };
-
-    var ALL_VITAL_CODES = []
-      .concat(VITAL_LOINC_GROUPS.bpPanel)
-      .concat(VITAL_LOINC_GROUPS.systolic)
-      .concat(VITAL_LOINC_GROUPS.diastolic)
-      .concat(VITAL_LOINC_GROUPS.heartRate)
-      .concat(VITAL_LOINC_GROUPS.respRate)
-      .concat(VITAL_LOINC_GROUPS.temperature)
-      .concat(VITAL_LOINC_GROUPS.spo2)
-      .concat(VITAL_LOINC_GROUPS.height)
-      .concat(VITAL_LOINC_GROUPS.weight)
-      .concat(VITAL_LOINC_GROUPS.bmi);
-
-    var HIGH_ALERT_KEYWORDS = [
-      "warfarin", "apixaban", "rivaroxaban", "dabigatran", "heparin", "enoxaparin", "clopidogrel",
-      "insulin", "glargine", "lispro", "aspart", "metformin",
-      "oxycodone", "hydrocodone", "morphine", "fentanyl", "hydromorphone",
-      "digoxin", "amiodarone", "epinephrine", "nitroglycerin"
-    ];
-
-    var NKA_CODES = [
-      "716186003",
-      "409137002",
-      "429625007",
-      "428607008",
-      "160244002"
-    ];
+    var ALL_VITAL_CODES = [].concat(VITAL_LOINC_GROUPS.bpPanel, VITAL_LOINC_GROUPS.systolic, VITAL_LOINC_GROUPS.diastolic, VITAL_LOINC_GROUPS.heartRate, VITAL_LOINC_GROUPS.respRate, VITAL_LOINC_GROUPS.temperature, VITAL_LOINC_GROUPS.spo2, VITAL_LOINC_GROUPS.height, VITAL_LOINC_GROUPS.weight, VITAL_LOINC_GROUPS.bmi);
+    var HIGH_ALERT_KEYWORDS = ["warfarin", "apixaban", "rivaroxaban", "dabigatran", "heparin", "enoxaparin", "clopidogrel", "insulin", "glargine", "lispro", "aspart", "metformin", "oxycodone", "hydrocodone", "morphine", "fentanyl", "hydromorphone", "digoxin", "amiodarone", "epinephrine", "nitroglycerin"];
+    var NKA_CODES = ["716186003", "409137002", "429625007", "428607008", "160244002"];
 
     var MED_NOTE_MAP = [
       { match: "lisinopril", note: "Lowers blood pressure and protects kidneys (ACE inhibitor)" },
@@ -1123,2094 +439,750 @@
       { match: "platelets", note: "Blood cells that help blood clot to stop bleeding" }
     ];
 
-    // Strict in-memory state (never persisted to localStorage)
     var currentRecordState = {
-      patient: null,
-      allergies: [],
-      medications: [],
-      conditions: [],
-      familyHistory: [],
-      encounters: [],
-      observations: [],
-      immunizations: [],
-      allergiesConfirmed: false,
-      noMedsConfirmed: false,
-      noConditionsConfirmed: false,
-      medVerification: {}
+      patient: null, allergies: [], medications: [], conditions: [], familyHistory: [], encounters: [], observations: [], immunizations: [],
+      allergiesConfirmed: false, noMedsConfirmed: false, noConditionsConfirmed: false, medVerification: {},
+      chiefComplaint: "", patientReportedAllergies: [], patientReportedMeds: []
     };
 
-    function getTwoYearsAgoCutoff() {
-      var cutoff = new Date();
-      cutoff.setFullYear(cutoff.getFullYear() - 2);
-      return cutoff.getTime();
-    }
+    document.getElementById("chief-complaint-input").addEventListener("input", function (e) { currentRecordState.chiefComplaint = e.target.value.trim(); });
+    document.getElementById("print-summary-btn").addEventListener("click", function () { window.print(); });
+    document.getElementById("add-allergy-form").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var input = document.getElementById("add-allergy-input");
+      var text = input.value.trim();
+      if (!text) return;
+      currentRecordState.patientReportedAllergies.push({ id: "pt-allergy-" + Date.now(), text: text });
+      currentRecordState.allergiesConfirmed = false;
+      input.value = "";
+      renderAllergies(currentRecordState.allergies);
+    });
+    document.getElementById("add-med-form").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var input = document.getElementById("add-med-input");
+      var text = input.value.trim();
+      if (!text) return;
+      currentRecordState.patientReportedMeds.push({ id: "pt-med-" + Date.now(), text: text });
+      currentRecordState.noMedsConfirmed = false;
+      input.value = "";
+      renderMedications(currentRecordState.medications);
+    });
 
+    function getTwoYearsAgoCutoff() { var d = new Date(); d.setFullYear(d.getFullYear() - 2); return d.getTime(); }
     function lookupContextNote(label, mapList) {
       if (!label) return null;
       var lower = label.toLowerCase();
-      for (var i = 0; i < mapList.length; i++) {
-        if (lower.indexOf(mapList[i].match) !== -1) {
-          return mapList[i].note;
-        }
-      }
+      for (var i = 0; i < mapList.length; i++) { if (lower.indexOf(mapList[i].match) !== -1) return mapList[i].note; }
       return null;
     }
-
-    function formatHumanNameObject(nameObj) {
-      if (!nameObj) return "";
-      if (nameObj.text && typeof nameObj.text === "string" && nameObj.text.trim() !== "") {
-        return nameObj.text.trim();
-      }
-      var givenPart = Array.isArray(nameObj.given) ? nameObj.given.join(" ") : "";
-      var familyPart = typeof nameObj.family === "string" ? nameObj.family : "";
-      return (givenPart + " " + familyPart).trim();
+    function formatHumanNameObject(n) {
+      if (!n) return "";
+      if (n.text && typeof n.text === "string" && n.text.trim() !== "") return n.text.trim();
+      return ((Array.isArray(n.given) ? n.given.join(" ") : "") + " " + (typeof n.family === "string" ? n.family : "")).trim();
     }
-
-    function formatPatientName(patient) {
-      if (!patient || !Array.isArray(patient.name) || patient.name.length === 0) {
-        return "Unknown patient";
-      }
-      var primary = patient.name.find(function (n) { return n.use === "official"; }) || patient.name[0];
+    function formatPatientName(p) {
+      if (!p || !Array.isArray(p.name) || p.name.length === 0) return "Unknown patient";
+      var primary = p.name.find(function (n) { return n.use === "official"; }) || p.name[0];
       return formatHumanNameObject(primary) || "Unknown patient";
     }
-
-    function getConceptDisplay(concept, fallback) {
-      if (!concept) {
-        return fallback || "Not specified";
-      }
-      if (typeof concept.text === "string" && concept.text.trim() !== "") {
-        return concept.text.trim();
-      }
-      if (Array.isArray(concept.coding) && concept.coding.length > 0) {
-        var first = concept.coding[0];
-        if (first && first.display) {
-          return first.display;
-        }
-        if (first && first.code) {
-          return first.code;
-        }
+    function getConceptDisplay(c, fallback) {
+      if (!c) return fallback || "Not specified";
+      if (typeof c.text === "string" && c.text.trim() !== "") return c.text.trim();
+      if (Array.isArray(c.coding) && c.coding.length > 0) {
+        if (c.coding[0] && c.coding[0].display) return c.coding[0].display;
+        if (c.coding[0] && c.coding[0].code) return c.coding[0].code;
       }
       return fallback || "Not specified";
     }
-
-    function getStatusCode(concept) {
-      if (!concept) return "";
-      if (Array.isArray(concept.coding) && concept.coding[0] && concept.coding[0].code) {
-        return concept.coding[0].code;
-      }
-      if (typeof concept.text === "string") {
-        return concept.text.toLowerCase();
-      }
+    function getStatusCode(c) {
+      if (!c) return "";
+      if (Array.isArray(c.coding) && c.coding[0] && c.coding[0].code) return c.coding[0].code;
+      if (typeof c.text === "string") return c.text.toLowerCase();
       return "";
     }
-
     function maskIdentifierValue(val) {
       if (!val) return "";
-      var str = String(val).trim();
-      if (str.length <= 4) return "••••";
-      return "•••• " + str.slice(-4);
+      var s = String(val).trim();
+      return s.length <= 4 ? "••••" : "•••• " + s.slice(-4);
     }
-
     function parsePatientIdentifier(ident) {
       if (!ident || !ident.value) return null;
-      var code = getStatusCode(ident.type).toUpperCase();
-      var system = (ident.system || "").toLowerCase();
-      var typeText = getConceptDisplay(ident.type, "").toLowerCase();
-
-      if (code === "MR" || system.indexOf("mrn") !== -1 || typeText.indexOf("medical record") !== -1) {
-        return { label: "Medical Record Number (MRN)", value: ident.value, sensitive: false };
-      }
-      if (code === "SS" || system.indexOf("us-ssn") !== -1 || typeText.indexOf("social security") !== -1) {
-        return { label: "Social Security Number", value: ident.value, sensitive: true };
-      }
-      if (code === "DL" || system.indexOf("driver") !== -1 || typeText.indexOf("driver") !== -1) {
-        return { label: "Driver's License", value: ident.value, sensitive: true };
-      }
-      if (code === "PPN" || system.indexOf("passport") !== -1 || typeText.indexOf("passport") !== -1) {
-        return { label: "Passport Number", value: ident.value, sensitive: true };
-      }
-      var fallbackLabel = getConceptDisplay(ident.type, "Patient Identifier");
-      return { label: fallbackLabel, value: ident.value, sensitive: false };
+      var code = getStatusCode(ident.type).toUpperCase(), sys = (ident.system || "").toLowerCase(), txt = getConceptDisplay(ident.type, "").toLowerCase();
+      if (code === "MR" || sys.indexOf("mrn") !== -1 || txt.indexOf("medical record") !== -1) return { label: "Medical Record Number (MRN)", value: ident.value, sensitive: false };
+      if (code === "SS" || sys.indexOf("us-ssn") !== -1 || txt.indexOf("social security") !== -1) return { label: "Social Security Number", value: ident.value, sensitive: true };
+      if (code === "DL" || sys.indexOf("driver") !== -1 || txt.indexOf("driver") !== -1) return { label: "Driver's License", value: ident.value, sensitive: true };
+      if (code === "PPN" || sys.indexOf("passport") !== -1 || txt.indexOf("passport") !== -1) return { label: "Passport Number", value: ident.value, sensitive: true };
+      return { label: getConceptDisplay(ident.type, "Patient Identifier"), value: ident.value, sensitive: false };
     }
-
-    function formatPatientAddresses(addresses) {
-      if (!Array.isArray(addresses) || addresses.length === 0) return [];
-      return addresses.map(function (addr) {
-        if (addr.text && addr.text.trim() !== "") {
-          return addr.text.trim();
-        }
-        var street = Array.isArray(addr.line) ? addr.line.join(", ") : "";
-        var cityStateZip = [addr.city, addr.state, addr.postalCode].filter(Boolean).join(", ");
-        var full = [street, cityStateZip, addr.country].filter(Boolean).join(" • ");
-        return full || null;
+    function formatPatientAddresses(addrs) {
+      if (!Array.isArray(addrs) || addrs.length === 0) return [];
+      return addrs.map(function (a) {
+        if (a.text && a.text.trim() !== "") return a.text.trim();
+        var street = Array.isArray(a.line) ? a.line.join(", ") : "";
+        var csz = [a.city, a.state, a.postalCode].filter(Boolean).join(", ");
+        return [street, csz, a.country].filter(Boolean).join(" • ") || null;
       }).filter(Boolean);
     }
-
-    function extractEmergencyContacts(patient) {
-      if (!patient || !Array.isArray(patient.contact) || patient.contact.length === 0) {
-        return [];
-      }
-      return patient.contact.map(function (c) {
+    function extractEmergencyContacts(p) {
+      if (!p || !Array.isArray(p.contact) || p.contact.length === 0) return [];
+      return p.contact.map(function (c) {
         if (!c) return null;
-        var contactName = formatHumanNameObject(c.name) || "Unnamed contact";
-        var rels = Array.isArray(c.relationship)
-          ? c.relationship.map(function (r) { return getConceptDisplay(r, ""); }).filter(Boolean)
-          : [];
-        var phones = Array.isArray(c.telecom)
-          ? c.telecom.filter(function (t) { return t && t.value; }).map(function (t) {
-              return t.value + (t.use ? " (" + t.use + ")" : "");
-            })
-          : [];
-        return {
-          name: contactName,
-          relationship: rels.join(", "),
-          phones: phones.join(", ")
-        };
+        var rels = Array.isArray(c.relationship) ? c.relationship.map(function (r) { return getConceptDisplay(r, ""); }).filter(Boolean) : [];
+        var phones = Array.isArray(c.telecom) ? c.telecom.filter(function (t) { return t && t.value; }).map(function (t) { return t.value + (t.use ? " (" + t.use + ")" : ""); }) : [];
+        return { name: formatHumanNameObject(c.name) || "Unnamed contact", relationship: rels.join(", "), phones: phones.join(", ") };
       }).filter(Boolean);
     }
 
     function renderExtendedDemographics(patient) {
-      var gridEl = document.getElementById("extended-demo-grid");
-      var summaryEl = document.getElementById("identity-drawer-summary");
-      var maskBtn = document.getElementById("toggle-mask-btn");
-      var ecBox = document.getElementById("emergency-contact-box");
-      var ecList = document.getElementById("emergency-contact-list");
-
-      gridEl.innerHTML = "";
-      ecList.innerHTML = "";
-
+      var gridEl = document.getElementById("extended-demo-grid"), summaryEl = document.getElementById("identity-drawer-summary"), maskBtn = document.getElementById("toggle-mask-btn"), ecBox = document.getElementById("emergency-contact-box"), ecList = document.getElementById("emergency-contact-list");
+      gridEl.innerHTML = ""; ecList.innerHTML = "";
       if (!patient) return;
-
       var contacts = extractEmergencyContacts(patient);
       if (contacts.length > 0) {
         ecBox.hidden = false;
         contacts.forEach(function (ec) {
           var line = document.createElement("div");
           line.className = "emergency-contact-item";
-          var parts = [ec.name];
-          if (ec.relationship) parts.push("(" + ec.relationship + ")");
-          if (ec.phones) parts.push("— " + ec.phones);
-          line.textContent = parts.join(" ");
+          line.textContent = [ec.name, ec.relationship ? "(" + ec.relationship + ")" : "", ec.phones ? "— " + ec.phones : ""].filter(Boolean).join(" ");
           ecList.appendChild(line);
         });
-      } else {
-        ecBox.hidden = true;
-      }
+      } else { ecBox.hidden = true; }
 
-      var items = [];
-      var hasSensitiveIds = false;
-
-      var formattedAddresses = formatPatientAddresses(patient.address);
-      if (formattedAddresses.length > 0) {
-        items.push({
-          label: formattedAddresses.length > 1 ? "Addresses" : "Home Address",
-          value: formattedAddresses.join(" | "),
-          mono: false
-        });
-      }
-
+      var items = [], hasSensitiveIds = false;
+      var addrs = formatPatientAddresses(patient.address);
+      if (addrs.length > 0) items.push({ label: addrs.length > 1 ? "Addresses" : "Home Address", value: addrs.join(" | "), mono: false });
       if (Array.isArray(patient.telecom)) {
-        var phones = [];
-        var emails = [];
+        var phones = [], emails = [];
         patient.telecom.forEach(function (t) {
           if (!t || !t.value) return;
-          var useTag = t.use ? (" (" + t.use + ")") : "";
-          if (t.system === "phone") {
-            phones.push(t.value + useTag);
-          } else if (t.system === "email") {
-            emails.push(t.value + useTag);
-          }
+          var tag = t.use ? " (" + t.use + ")" : "";
+          if (t.system === "phone") phones.push(t.value + tag);
+          else if (t.system === "email") emails.push(t.value + tag);
         });
-        if (phones.length > 0) {
-          items.push({ label: "Phone", value: phones.join(", "), mono: false });
-        }
-        if (emails.length > 0) {
-          items.push({ label: "Email", value: emails.join(", "), mono: false });
-        }
+        if (phones.length > 0) items.push({ label: "Phone", value: phones.join(", "), mono: false });
+        if (emails.length > 0) items.push({ label: "Email", value: emails.join(", "), mono: false });
       }
-
       if (Array.isArray(patient.identifier)) {
         patient.identifier.forEach(function (ident) {
           var parsed = parsePatientIdentifier(ident);
           if (!parsed) return;
-          if (parsed.sensitive) {
-            hasSensitiveIds = true;
-          }
-          var displayVal = (parsed.sensitive && !showUnmaskedIds)
-            ? maskIdentifierValue(parsed.value)
-            : parsed.value;
-          items.push({
-            label: parsed.label,
-            value: displayVal,
-            mono: true
-          });
+          if (parsed.sensitive) hasSensitiveIds = true;
+          items.push({ label: parsed.label, value: (parsed.sensitive && !showUnmaskedIds) ? maskIdentifierValue(parsed.value) : parsed.value, mono: true });
         });
       }
-
       if (Array.isArray(patient.communication) && patient.communication.length > 0) {
-        var langs = patient.communication.map(function (c) {
-          return c && c.language ? getConceptDisplay(c.language, "") : "";
-        }).filter(Boolean);
-        if (langs.length > 0) {
-          items.push({ label: "Preferred Language", value: langs.join(", "), mono: false });
-        }
+        var langs = patient.communication.map(function (c) { return c && c.language ? getConceptDisplay(c.language, "") : ""; }).filter(Boolean);
+        if (langs.length > 0) items.push({ label: "Preferred Language", value: langs.join(", "), mono: false });
       }
-
-      if (patient.id) {
-        items.push({ label: "FHIR Patient ID", value: patient.id, mono: true });
-      }
+      if (patient.id) items.push({ label: "FHIR Patient ID", value: patient.id, mono: true });
 
       maskBtn.hidden = !hasSensitiveIds;
       maskBtn.textContent = showUnmaskedIds ? "Mask Sensitive IDs" : "Show Full IDs";
-
-      var totalCount = items.length + contacts.length;
-      if (totalCount === 0) {
+      if (items.length + contacts.length === 0) {
         summaryEl.textContent = "Verify Identity, Emergency Contact & Contact Details (None on file)";
-        var emptyMsg = document.createElement("p");
-        emptyMsg.className = "item-meta";
-        emptyMsg.style.margin = "0";
+        var emptyMsg = document.createElement("p"); emptyMsg.className = "item-meta"; emptyMsg.style.margin = "0";
         emptyMsg.textContent = "No emergency contacts, address, phone, email, or external IDs were returned for this sandbox patient.";
-        gridEl.appendChild(emptyMsg);
-        return;
+        gridEl.appendChild(emptyMsg); return;
       }
-
-      summaryEl.textContent = contacts.length > 0
-        ? ("Verify Identity & Contact Details (" + contacts.length + " emergency contact, " + items.length + " identifiers)")
-        : ("Verify Identity & Contact Details (" + items.length + " items available)");
-
+      summaryEl.textContent = contacts.length > 0 ? ("Verify Identity & Contact Details (" + contacts.length + " emergency contact, " + items.length + " identifiers)") : ("Verify Identity & Contact Details (" + items.length + " items available)");
       items.forEach(function (item) {
-        var wrapper = document.createElement("div");
-        var dt = document.createElement("dt");
-        dt.textContent = item.label;
-        var dd = document.createElement("dd");
-        if (item.mono) {
-          dd.className = "mono-id";
-        }
-        dd.textContent = item.value;
-        wrapper.appendChild(dt);
-        wrapper.appendChild(dd);
-        gridEl.appendChild(wrapper);
+        var w = document.createElement("div"), dt = document.createElement("dt"), dd = document.createElement("dd");
+        dt.textContent = item.label; if (item.mono) dd.className = "mono-id"; dd.textContent = item.value;
+        w.appendChild(dt); w.appendChild(dd); gridEl.appendChild(w);
       });
     }
-
-    document.getElementById("toggle-mask-btn").addEventListener("click", function () {
-      showUnmaskedIds = !showUnmaskedIds;
-      renderExtendedDemographics(currentRecordState.patient);
-    });
+    document.getElementById("toggle-mask-btn").addEventListener("click", function () { showUnmaskedIds = !showUnmaskedIds; renderExtendedDemographics(currentRecordState.patient); });
 
     function formatDosageInstruction(med) {
-      if (!med || !Array.isArray(med.dosageInstruction) || med.dosageInstruction.length === 0) {
-        return "Sig / dosing instructions not specified in record";
-      }
+      if (!med || !Array.isArray(med.dosageInstruction) || med.dosageInstruction.length === 0) return "Sig / dosing instructions not specified in record";
       var first = med.dosageInstruction[0];
-      if (first.text && typeof first.text === "string" && first.text.trim() !== "") {
-        return first.text.trim();
-      }
-
+      if (first.text && typeof first.text === "string" && first.text.trim() !== "") return first.text.trim();
       var parts = [];
-      if (Array.isArray(first.doseAndRate) && first.doseAndRate[0] && first.doseAndRate[0].doseQuantity) {
-        var dq = first.doseAndRate[0].doseQuantity;
-        if (typeof dq.value === "number") {
-          parts.push("Dose: " + dq.value + (dq.unit ? " " + dq.unit : ""));
-        }
+      if (Array.isArray(first.doseAndRate) && first.doseAndRate[0] && first.doseAndRate[0].doseQuantity && typeof first.doseAndRate[0].doseQuantity.value === "number") {
+        var dq = first.doseAndRate[0].doseQuantity; parts.push("Dose: " + dq.value + (dq.unit ? " " + dq.unit : ""));
       }
-      if (first.route) {
-        var routeStr = getConceptDisplay(first.route, "");
-        if (routeStr) parts.push(routeStr);
+      if (first.route) { var r = getConceptDisplay(first.route, ""); if (r) parts.push(r); }
+      if (first.timing && first.timing.code) { var tc = getConceptDisplay(first.timing.code, ""); if (tc) parts.push(tc); }
+      else if (first.timing && first.timing.repeat && first.timing.repeat.frequency && first.timing.repeat.period && first.timing.repeat.periodUnit) {
+        parts.push(first.timing.repeat.frequency + " time(s) per " + first.timing.repeat.period + " " + first.timing.repeat.periodUnit);
       }
-      if (first.timing && first.timing.code) {
-        var timingStr = getConceptDisplay(first.timing.code, "");
-        if (timingStr) parts.push(timingStr);
-      } else if (first.timing && first.timing.repeat) {
-        var rep = first.timing.repeat;
-        if (rep.frequency && rep.period && rep.periodUnit) {
-          parts.push(rep.frequency + " time(s) per " + rep.period + " " + rep.periodUnit);
-        }
-      }
-      if (first.asNeededBoolean === true) {
-        parts.push("as needed (PRN)");
-      }
+      if (first.asNeededBoolean === true) parts.push("as needed (PRN)");
       return parts.length > 0 ? parts.join(" • ") : "Sig / dosing instructions not specified in record";
     }
-
-    function calculateAge(birthDateStr, referenceDateStr) {
-      if (!birthDateStr || typeof birthDateStr !== "string") {
-        return "Not recorded";
-      }
-      var parts = birthDateStr.split("-");
-      if (parts.length < 3) {
-        return "Not recorded";
-      }
-      var dob = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
-      if (isNaN(dob.getTime())) {
-        return "Not recorded";
-      }
-      var endDate = referenceDateStr ? new Date(referenceDateStr) : new Date();
-      if (isNaN(endDate.getTime())) {
-        endDate = new Date();
-      }
-      var age = endDate.getFullYear() - dob.getFullYear();
-      var monthDiff = endDate.getMonth() - dob.getMonth();
-      if (monthDiff < 0 || (monthDiff === 0 && endDate.getDate() < dob.getDate())) {
-        age--;
-      }
+    function calculateAge(birthDateStr, refStr) {
+      if (!birthDateStr || typeof birthDateStr !== "string") return "Not recorded";
+      var p = birthDateStr.split("-"); if (p.length < 3) return "Not recorded";
+      var dob = new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10));
+      if (isNaN(dob.getTime())) return "Not recorded";
+      var end = refStr ? new Date(refStr) : new Date(); if (isNaN(end.getTime())) end = new Date();
+      var age = end.getFullYear() - dob.getFullYear(), md = end.getMonth() - dob.getMonth();
+      if (md < 0 || (md === 0 && end.getDate() < dob.getDate())) age--;
       return age >= 0 ? age + " years" : "Not recorded";
     }
-
-    function isBirthMonth(birthDateStr) {
-      if (!birthDateStr || typeof birthDateStr !== "string") return false;
-      var parts = birthDateStr.split("-");
-      if (parts.length < 2) return false;
-      var birthMonthIndex = parseInt(parts[1], 10) - 1;
-      return !isNaN(birthMonthIndex) && birthMonthIndex === new Date().getMonth();
+    function isBirthMonth(b) { if (!b || typeof b !== "string") return false; var p = b.split("-"); return p.length >= 2 && (parseInt(p[1], 10) - 1) === new Date().getMonth(); }
+    function formatDate(d) {
+      if (!d || typeof d !== "string") return "—";
+      var parsed = new Date(d);
+      return isNaN(parsed.getTime()) ? d : parsed.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
     }
-
-    function formatDate(dateStr) {
-      if (!dateStr || typeof dateStr !== "string") {
-        return "—";
-      }
-      var parsed = new Date(dateStr);
-      if (isNaN(parsed.getTime())) {
-        return dateStr;
-      }
-      return parsed.toLocaleDateString(undefined, {
-        year: "numeric",
-        month: "short",
-        day: "numeric"
-      });
+    function getObservationTimestamp(o) { var t = Date.parse((o && (o.effectiveDateTime || o.issued)) || ""); return isNaN(t) ? 0 : t; }
+    function hasAnyLoincCode(cc, codes) { return Boolean(cc && Array.isArray(cc.coding) && cc.coding.some(function (c) { return c && codes.indexOf(c.code) !== -1; })); }
+    function formatQuantity(q) { if (!q || typeof q.value !== "number") return null; return (Math.round(q.value * 100) / 100 + " " + (q.unit || q.code || "")).trim(); }
+    function getMostRecentByCodes(obsList, codes) {
+      var m = obsList.filter(function (o) { return o && o.resourceType === "Observation" && hasAnyLoincCode(o.code, codes); });
+      if (m.length === 0) return null;
+      m.sort(function (a, b) { return getObservationTimestamp(b) - getObservationTimestamp(a); });
+      return m[0];
     }
-
-    function getObservationTimestamp(obs) {
-      var rawDate = (obs && (obs.effectiveDateTime || obs.issued)) || "";
-      var time = Date.parse(rawDate);
-      return isNaN(time) ? 0 : time;
-    }
-
-    function hasAnyLoincCode(codeableConcept, targetCodes) {
-      if (!codeableConcept || !Array.isArray(codeableConcept.coding)) {
-        return false;
-      }
-      return codeableConcept.coding.some(function (c) {
-        return c && targetCodes.indexOf(c.code) !== -1;
-      });
-    }
-
-    function formatQuantity(quantity) {
-      if (!quantity || typeof quantity.value !== "number") {
-        return null;
-      }
-      var rounded = Math.round(quantity.value * 100) / 100;
-      var unit = quantity.unit || quantity.code || "";
-      return (rounded + " " + unit).trim();
-    }
-
-    function getMostRecentByCodes(observations, targetCodes) {
-      var matching = observations.filter(function (obs) {
-        return obs && obs.resourceType === "Observation" && hasAnyLoincCode(obs.code, targetCodes);
-      });
-      if (matching.length === 0) {
-        return null;
-      }
-      matching.sort(function (a, b) {
-        return getObservationTimestamp(b) - getObservationTimestamp(a);
-      });
-      return matching[0];
-    }
-
-    function classifyMeasure(measureKey, value, unitStr) {
-      if (typeof value !== "number" || isNaN(value)) {
-        return null;
-      }
-      var u = (unitStr || "").toLowerCase();
-
-      switch (measureKey) {
-        case "heartRate":
-          if (value < 60) return { label: "Low", level: "warn" };
-          if (value > 100) return { label: "High", level: "high" };
-          return { label: "Normal", level: "normal" };
-
-        case "respRate":
-          if (value < 12) return { label: "Low", level: "warn" };
-          if (value > 20) return { label: "High", level: "high" };
-          return { label: "Normal", level: "normal" };
-
-        case "temperature":
-          if (u.indexOf("f") !== -1) {
-            if (value < 97.0) return { label: "Low", level: "warn" };
-            if (value >= 100.4) return { label: "Fever", level: "high" };
-            return { label: "Normal", level: "normal" };
-          } else {
-            if (value < 36.1) return { label: "Low", level: "warn" };
-            if (value >= 38.0) return { label: "Fever", level: "high" };
-            return { label: "Normal", level: "normal" };
-          }
-
-        case "spo2":
-          if (value < 95) return { label: "Low", level: "high" };
-          return { label: "Normal", level: "normal" };
-
-        case "bmi":
-          if (value < 18.5) return { label: "Underweight", level: "warn" };
-          if (value < 25.0) return { label: "Normal", level: "normal" };
-          if (value < 30.0) return { label: "Overweight", level: "warn" };
-          return { label: "Obesity", level: "high" };
-
-        case "hdl":
-          if (value < 40) return { label: "Low HDL", level: "warn" };
-          return { label: "Normal", level: "normal" };
-
-        case "ldl":
-          if (value >= 160) return { label: "High", level: "high" };
-          if (value >= 100) return { label: "Borderline", level: "warn" };
-          return { label: "Optimal", level: "normal" };
-
-        default:
-          return null;
-      }
-    }
-
-    function classifyBloodPressure(sys, dia) {
-      if (sys < 90 || dia < 60) {
-        return { label: "Low", level: "warn" };
-      }
-      if (sys >= 140 || dia >= 90) {
-        return { label: "High (Stage 2)", level: "high" };
-      }
-      if (sys >= 130 || dia >= 80) {
-        return { label: "High (Stage 1)", level: "high" };
-      }
-      if (sys >= 120 && dia < 80) {
-        return { label: "Elevated", level: "warn" };
-      }
-      return { label: "Normal", level: "normal" };
-    }
-
-    function classifyLabObservation(obs) {
-      if (!obs || !obs.valueQuantity || typeof obs.valueQuantity.value !== "number") {
-        return null;
-      }
-      var val = obs.valueQuantity.value;
-      var unit = obs.valueQuantity.unit || obs.valueQuantity.code || "";
-
-      if (hasAnyLoincCode(obs.code, ["2085-9"])) {
-        return classifyMeasure("hdl", val, unit);
-      }
-      if (hasAnyLoincCode(obs.code, ["13457-7", "18262-6", "2089-1"])) {
-        return classifyMeasure("ldl", val, unit);
-      }
-
-      if (Array.isArray(obs.referenceRange) && obs.referenceRange[0]) {
-        var rr = obs.referenceRange[0];
-        var low = rr.low && typeof rr.low.value === "number" ? rr.low.value : null;
-        var high = rr.high && typeof rr.high.value === "number" ? rr.high.value : null;
-        if (low !== null && val < low) {
-          return { label: "Low", level: "warn" };
-        }
-        if (high !== null && val > high) {
-          return { label: "High", level: "high" };
-        }
-        if (low !== null || high !== null) {
-          return { label: "Normal", level: "normal" };
-        }
-      }
-
-      if (Array.isArray(obs.interpretation) && obs.interpretation[0]) {
-        var interpCode = getStatusCode(obs.interpretation[0]).toUpperCase();
-        if (interpCode === "H" || interpCode === "HH" || interpCode === "A" || interpCode === "AA") {
-          return { label: "High / Abnormal", level: "high" };
-        }
-        if (interpCode === "L" || interpCode === "LL") {
-          return { label: "Low", level: "warn" };
-        }
-        if (interpCode === "N") {
-          return { label: "Normal", level: "normal" };
-        }
-      }
-
+    function classifyMeasure(k, v, uStr) {
+      if (typeof v !== "number" || isNaN(v)) return null;
+      var u = (uStr || "").toLowerCase();
+      if (k === "heartRate") return v < 60 ? { label: "Low", level: "warn" } : v > 100 ? { label: "High", level: "high" } : { label: "Normal", level: "normal" };
+      if (k === "respRate") return v < 12 ? { label: "Low", level: "warn" } : v > 20 ? { label: "High", level: "high" } : { label: "Normal", level: "normal" };
+      if (k === "temperature") return u.indexOf("f") !== -1 ? (v < 97 ? { label: "Low", level: "warn" } : v >= 100.4 ? { label: "Fever", level: "high" } : { label: "Normal", level: "normal" }) : (v < 36.1 ? { label: "Low", level: "warn" } : v >= 38 ? { label: "Fever", level: "high" } : { label: "Normal", level: "normal" });
+      if (k === "spo2") return v < 95 ? { label: "Low", level: "high" } : { label: "Normal", level: "normal" };
+      if (k === "bmi") return v < 18.5 ? { label: "Underweight", level: "warn" } : v < 25 ? { label: "Normal", level: "normal" } : v < 30 ? { label: "Overweight", level: "warn" } : { label: "Obesity", level: "high" };
+      if (k === "hdl") return v < 40 ? { label: "Low HDL", level: "warn" } : { label: "Normal", level: "normal" };
+      if (k === "ldl") return v >= 160 ? { label: "High", level: "high" } : v >= 100 ? { label: "Borderline", level: "warn" } : { label: "Optimal", level: "normal" };
       return null;
     }
-
-    function appendBadgeToElement(el, text, badgeClass) {
-      var badge = document.createElement("span");
-      badge.className = "badge " + badgeClass;
-      badge.textContent = text;
-      el.appendChild(badge);
+    function classifyBloodPressure(s, d) {
+      if (s < 90 || d < 60) return { label: "Low", level: "warn" };
+      if (s >= 140 || d >= 90) return { label: "High (Stage 2)", level: "high" };
+      if (s >= 130 || d >= 80) return { label: "High (Stage 1)", level: "high" };
+      if (s >= 120 && d < 80) return { label: "Elevated", level: "warn" };
+      return { label: "Normal", level: "normal" };
     }
-
-    function setCellWithBadge(cellElement, text, statusObj) {
-      cellElement.innerHTML = "";
-      cellElement.appendChild(document.createTextNode(text));
-      if (statusObj && statusObj.label) {
-        appendBadgeToElement(cellElement, statusObj.label, "badge-" + statusObj.level);
+    function classifyLabObservation(obs) {
+      if (!obs || !obs.valueQuantity || typeof obs.valueQuantity.value !== "number") return null;
+      var val = obs.valueQuantity.value, unit = obs.valueQuantity.unit || obs.valueQuantity.code || "";
+      if (hasAnyLoincCode(obs.code, ["2085-9"])) return classifyMeasure("hdl", val, unit);
+      if (hasAnyLoincCode(obs.code, ["13457-7", "18262-6", "2089-1"])) return classifyMeasure("ldl", val, unit);
+      if (Array.isArray(obs.referenceRange) && obs.referenceRange[0]) {
+        var rr = obs.referenceRange[0], low = rr.low && typeof rr.low.value === "number" ? rr.low.value : null, high = rr.high && typeof rr.high.value === "number" ? rr.high.value : null;
+        if (low !== null && val < low) return { label: "Low", level: "warn" };
+        if (high !== null && val > high) return { label: "High", level: "high" };
+        if (low !== null || high !== null) return { label: "Normal", level: "normal" };
       }
+      if (Array.isArray(obs.interpretation) && obs.interpretation[0]) {
+        var ic = getStatusCode(obs.interpretation[0]).toUpperCase();
+        if (ic === "H" || ic === "HH" || ic === "A" || ic === "AA") return { label: "High / Abnormal", level: "high" };
+        if (ic === "L" || ic === "LL") return { label: "Low", level: "warn" };
+        if (ic === "N") return { label: "Normal", level: "normal" };
+      }
+      return null;
     }
+    function appendBadgeToElement(el, text, cls) { var b = document.createElement("span"); b.className = "badge " + cls; b.textContent = text; el.appendChild(b); }
+    function setCellWithBadge(cell, text, st) { cell.innerHTML = ""; cell.appendChild(document.createTextNode(text)); if (st && st.label) appendBadgeToElement(cell, st.label, "badge-" + st.level); }
 
-    function extractBloodPressure(observations) {
-      var panel = getMostRecentByCodes(observations, VITAL_LOINC_GROUPS.bpPanel);
+    function extractBloodPressure(obsList) {
+      var panel = getMostRecentByCodes(obsList, VITAL_LOINC_GROUPS.bpPanel);
       if (panel && Array.isArray(panel.component)) {
-        var sysComp = panel.component.find(function (c) { return hasAnyLoincCode(c.code, VITAL_LOINC_GROUPS.systolic); });
-        var diaComp = panel.component.find(function (c) { return hasAnyLoincCode(c.code, VITAL_LOINC_GROUPS.diastolic); });
-        var sysQty = sysComp && sysComp.valueQuantity;
-        var diaQty = diaComp && diaComp.valueQuantity;
-
-        if (sysQty && typeof sysQty.value === "number" && diaQty && typeof diaQty.value === "number") {
-          var unit = sysQty.unit || diaQty.unit || sysQty.code || diaQty.code || "mmHg";
-          var rawDate = panel.effectiveDateTime || panel.issued || "";
-          return {
-            found: true,
-            text: (Math.round(sysQty.value) + "/" + Math.round(diaQty.value) + " " + unit).trim(),
-            date: rawDate ? formatDate(rawDate) : "—",
-            status: classifyBloodPressure(sysQty.value, diaQty.value)
-          };
+        var sc = panel.component.find(function (c) { return hasAnyLoincCode(c.code, VITAL_LOINC_GROUPS.systolic); });
+        var dc = panel.component.find(function (c) { return hasAnyLoincCode(c.code, VITAL_LOINC_GROUPS.diastolic); });
+        if (sc && sc.valueQuantity && typeof sc.valueQuantity.value === "number" && dc && dc.valueQuantity && typeof dc.valueQuantity.value === "number") {
+          var u = sc.valueQuantity.unit || dc.valueQuantity.unit || "mmHg", rd = panel.effectiveDateTime || panel.issued || "";
+          return { found: true, text: (Math.round(sc.valueQuantity.value) + "/" + Math.round(dc.valueQuantity.value) + " " + u).trim(), date: rd ? formatDate(rd) : "—", status: classifyBloodPressure(sc.valueQuantity.value, dc.valueQuantity.value) };
         }
       }
-
-      var sysObs = getMostRecentByCodes(observations, VITAL_LOINC_GROUPS.systolic);
-      var diaObs = getMostRecentByCodes(observations, VITAL_LOINC_GROUPS.diastolic);
-      var sysSolo = sysObs && sysObs.valueQuantity;
-      var diaSolo = diaObs && diaObs.valueQuantity;
-
-      if (sysSolo && typeof sysSolo.value === "number" && diaSolo && typeof diaSolo.value === "number") {
-        var soloUnit = sysSolo.unit || diaSolo.unit || sysSolo.code || diaSolo.code || "mmHg";
-        var soloDate = (sysObs && (sysObs.effectiveDateTime || sysObs.issued)) ||
-                       (diaObs && (diaObs.effectiveDateTime || diaObs.issued)) || "";
-        return {
-          found: true,
-          text: (Math.round(sysSolo.value) + "/" + Math.round(diaSolo.value) + " " + soloUnit).trim(),
-          date: soloDate ? formatDate(soloDate) : "—",
-          status: classifyBloodPressure(sysSolo.value, diaSolo.value)
-        };
+      var so = getMostRecentByCodes(obsList, VITAL_LOINC_GROUPS.systolic), dio = getMostRecentByCodes(obsList, VITAL_LOINC_GROUPS.diastolic);
+      if (so && so.valueQuantity && typeof so.valueQuantity.value === "number" && dio && dio.valueQuantity && typeof dio.valueQuantity.value === "number") {
+        var su = so.valueQuantity.unit || dio.valueQuantity.unit || "mmHg", sd = so.effectiveDateTime || so.issued || dio.effectiveDateTime || dio.issued || "";
+        return { found: true, text: (Math.round(so.valueQuantity.value) + "/" + Math.round(dio.valueQuantity.value) + " " + su).trim(), date: sd ? formatDate(sd) : "—", status: classifyBloodPressure(so.valueQuantity.value, dio.valueQuantity.value) };
       }
-
       return { found: false, text: "Not recorded", date: "—", status: null };
     }
 
-    function getAllergySubstanceName(allergy) {
-      if (!allergy) return "Unspecified allergy";
-      if (allergy.code) {
-        var codeLabel = getConceptDisplay(allergy.code, "");
-        if (codeLabel) return codeLabel;
-      }
-      if (Array.isArray(allergy.reaction) && allergy.reaction[0] && allergy.reaction[0].substance) {
-        var subLabel = getConceptDisplay(allergy.reaction[0].substance, "");
-        if (subLabel) return subLabel;
-      }
+    function getAllergySubstanceName(a) {
+      if (!a) return "Unspecified allergy";
+      if (a.code) { var cl = getConceptDisplay(a.code, ""); if (cl) return cl; }
+      if (Array.isArray(a.reaction) && a.reaction[0] && a.reaction[0].substance) { var sl = getConceptDisplay(a.reaction[0].substance, ""); if (sl) return sl; }
       return "Unspecified allergy";
     }
-
-    function isNegatedAllergy(allergy) {
-      if (!allergy) return false;
-      if (allergy.code && Array.isArray(allergy.code.coding)) {
-        var hasNkaCode = allergy.code.coding.some(function (c) {
-          return c && NKA_CODES.indexOf(c.code) !== -1;
-        });
-        if (hasNkaCode) return true;
-      }
-      var label = getAllergySubstanceName(allergy).toLowerCase();
-      return label.indexOf("no known allerg") !== -1 || label.indexOf("no known drug allerg") !== -1;
+    function isNegatedAllergy(a) {
+      if (!a) return false;
+      if (a.code && Array.isArray(a.code.coding) && a.code.coding.some(function (c) { return c && NKA_CODES.indexOf(c.code) !== -1; })) return true;
+      var l = getAllergySubstanceName(a).toLowerCase();
+      return l.indexOf("no known allerg") !== -1 || l.indexOf("no known drug allerg") !== -1;
     }
-
-    function deduplicateAllergies(rawAllergies) {
-      var rankMap = { "high": 3, "unable-to-assess": 2, "low": 1 };
-      var grouped = {};
-      var order = [];
-
-      rawAllergies.forEach(function (a) {
-        var name = getAllergySubstanceName(a);
-        var key = name.toLowerCase().trim();
-
-        if (!grouped[key]) {
-          grouped[key] = {
-            name: name,
-            count: 1,
-            categories: [],
-            criticality: a.criticality || "",
-            reactions: [],
-            severities: [],
-            latestDate: a.recordedDate || a.onsetDateTime || ""
-          };
-          order.push(key);
-        } else {
-          grouped[key].count += 1;
-        }
-
-        var entry = grouped[key];
-
-        if (Array.isArray(a.category)) {
-          a.category.forEach(function (c) {
-            if (c && entry.categories.indexOf(c) === -1) {
-              entry.categories.push(c);
-            }
-          });
-        }
-
-        if (a.criticality) {
-          var newRank = rankMap[String(a.criticality).toLowerCase()] || 0;
-          var curRank = rankMap[String(entry.criticality).toLowerCase()] || 0;
-          if (newRank > curRank) {
-            entry.criticality = a.criticality;
-          }
-        }
-
-        if (Array.isArray(a.reaction)) {
-          a.reaction.forEach(function (rx) {
-            if (rx && Array.isArray(rx.manifestation)) {
-              rx.manifestation.forEach(function (m) {
-                var mText = getConceptDisplay(m, "");
-                if (mText && entry.reactions.indexOf(mText) === -1) {
-                  entry.reactions.push(mText);
-                }
-              });
-            }
-            if (rx && rx.severity && entry.severities.indexOf(rx.severity) === -1) {
-              entry.severities.push(rx.severity);
-            }
-          });
-        }
-
+    function deduplicateAllergies(raw) {
+      var rank = { "high": 3, "unable-to-assess": 2, "low": 1 }, grouped = {}, order = [];
+      raw.forEach(function (a) {
+        var name = getAllergySubstanceName(a), key = name.toLowerCase().trim();
+        if (!grouped[key]) { grouped[key] = { name: name, count: 1, categories: [], criticality: a.criticality || "", reactions: [], severities: [], latestDate: a.recordedDate || a.onsetDateTime || "" }; order.push(key); }
+        else { grouped[key].count += 1; }
+        var e = grouped[key];
+        if (Array.isArray(a.category)) a.category.forEach(function (c) { if (c && e.categories.indexOf(c) === -1) e.categories.push(c); });
+        if (a.criticality && (rank[String(a.criticality).toLowerCase()] || 0) > (rank[String(e.criticality).toLowerCase()] || 0)) e.criticality = a.criticality;
+        if (Array.isArray(a.reaction)) a.reaction.forEach(function (rx) {
+          if (rx && Array.isArray(rx.manifestation)) rx.manifestation.forEach(function (m) { var mt = getConceptDisplay(m, ""); if (mt && e.reactions.indexOf(mt) === -1) e.reactions.push(mt); });
+          if (rx && rx.severity && e.severities.indexOf(rx.severity) === -1) e.severities.push(rx.severity);
+        });
         var d = a.recordedDate || a.onsetDateTime || "";
-        if (d && (!entry.latestDate || Date.parse(d) > Date.parse(entry.latestDate))) {
-          entry.latestDate = d;
-        }
+        if (d && (!e.latestDate || Date.parse(d) > Date.parse(e.latestDate))) e.latestDate = d;
       });
-
       return order.map(function (k) { return grouped[k]; });
     }
 
     function renderTriageHighlights() {
-      var bannerEl = document.getElementById("triage-banner");
-      var listEl = document.getElementById("triage-flags-list");
+      var bannerEl = document.getElementById("triage-banner"), listEl = document.getElementById("triage-flags-list");
       listEl.innerHTML = "";
-
       var flags = [];
+      var validAllergies = (currentRecordState.allergies || []).filter(function (a) { var v = getStatusCode(a.verificationStatus).toLowerCase(); return v !== "entered-in-error" && v !== "refuted" && !isNegatedAllergy(a); });
+      var severe = deduplicateAllergies(validAllergies).filter(function (a) { return a.criticality === "high" || a.severities.indexOf("severe") !== -1; });
+      if (severe.length > 0) flags.push("High-criticality allergy: " + severe.map(function (a) { return a.name; }).join(", "));
+      if (currentRecordState.patientReportedAllergies.length > 0) flags.push("Patient-reported allergy at check-in: " + currentRecordState.patientReportedAllergies.map(function (a) { return a.text; }).join(", "));
 
-      var validAllergies = (currentRecordState.allergies || []).filter(function (a) {
-        var ver = getStatusCode(a.verificationStatus).toLowerCase();
-        return ver !== "entered-in-error" && ver !== "refuted" && !isNegatedAllergy(a);
-      });
-      var dedupedAllergies = deduplicateAllergies(validAllergies);
-      var severeAllergies = dedupedAllergies.filter(function (a) {
-        return a.criticality === "high" || a.severities.indexOf("severe") !== -1;
-      });
-      if (severeAllergies.length > 0) {
-        var names = severeAllergies.map(function (a) { return a.name; }).join(", ");
-        flags.push("High-criticality allergy: " + names);
-      }
-
-      var activeMeds = (currentRecordState.medications || []).filter(function (m) {
-        return !m.status || m.status === "active";
-      });
-      var activeHighAlert = [];
-      var stoppedHighAlert = [];
-
-      activeMeds.forEach(function (med, idx) {
+      var activeHighAlert = [], stoppedHighAlert = [];
+      (currentRecordState.medications || []).filter(function (m) { return !m.status || m.status === "active"; }).forEach(function (med, idx) {
         var label = getConceptDisplay(med.medicationCodeableConcept, "Unnamed medication");
-        var lower = label.toLowerCase();
-        var isHighAlert = HIGH_ALERT_KEYWORDS.some(function (kw) { return lower.indexOf(kw) !== -1; });
-        if (!isHighAlert) return;
-
-        var medKey = med.id || ("med-" + idx);
-        var userStatus = currentRecordState.medVerification[medKey];
-        if (userStatus === "stopped") {
-          stoppedHighAlert.push(label);
-        } else {
-          activeHighAlert.push(label);
-        }
+        if (!HIGH_ALERT_KEYWORDS.some(function (kw) { return label.toLowerCase().indexOf(kw) !== -1; })) return;
+        if (currentRecordState.medVerification[med.id || ("med-" + idx)] === "stopped") stoppedHighAlert.push(label); else activeHighAlert.push(label);
       });
+      if (activeHighAlert.length > 0) flags.push("High-alert medication on file: " + activeHighAlert.join(", "));
+      if (stoppedHighAlert.length > 0) flags.push("Patient reported STOPPING high-alert med: " + stoppedHighAlert.join(", "));
 
-      if (activeHighAlert.length > 0) {
-        flags.push("High-alert medication on file: " + activeHighAlert.join(", "));
-      }
-      if (stoppedHighAlert.length > 0) {
-        flags.push("Patient reported STOPPING high-alert med: " + stoppedHighAlert.join(", "));
-      }
+      var recentEd = (currentRecordState.encounters || []).filter(function (enc) { var s = classifyEncounterSetting(enc); return s && s.isEd && getEncounterTimestamp(enc) >= (Date.now() - 14 * 86400000); });
+      if (recentEd.length > 0) flags.push("Recent Emergency Dept visit within past 14 days (" + formatDate((recentEd[0].period && (recentEd[0].period.start || recentEd[0].period.end)) || "") + ")");
 
-      var fourteenDaysAgo = Date.now() - (14 * 24 * 60 * 60 * 1000);
-      var recentEdVisits = (currentRecordState.encounters || []).filter(function (enc) {
-        var setting = classifyEncounterSetting(enc);
-        var ts = getEncounterTimestamp(enc);
-        return setting && setting.isEd && ts >= fourteenDaysAgo;
-      });
-      if (recentEdVisits.length > 0) {
-        var latestEdDate = formatDate((recentEdVisits[0].period && (recentEdVisits[0].period.start || recentEdVisits[0].period.end)) || "");
-        flags.push("Recent Emergency Dept visit within past 14 days (" + latestEdDate + ")");
-      }
+      var obs = currentRecordState.observations || [], bp = extractBloodPressure(obs);
+      if (bp.found && bp.status && bp.status.label === "High (Stage 2)") flags.push("Elevated Blood Pressure (Stage 2): " + bp.text + " on " + bp.date);
+      var spo2 = getMostRecentByCodes(obs, VITAL_LOINC_GROUPS.spo2);
+      if (spo2 && spo2.valueQuantity && typeof spo2.valueQuantity.value === "number" && spo2.valueQuantity.value < 95) flags.push("Low Oxygen Saturation (SpO₂): " + formatQuantity(spo2.valueQuantity));
+      var temp = getMostRecentByCodes(obs, VITAL_LOINC_GROUPS.temperature);
+      if (temp && temp.valueQuantity) { var ts = classifyMeasure("temperature", temp.valueQuantity.value, temp.valueQuantity.unit || temp.valueQuantity.code); if (ts && ts.label === "Fever") flags.push("Fever recorded: " + formatQuantity(temp.valueQuantity)); }
 
-      var obsList = currentRecordState.observations || [];
-      var bp = extractBloodPressure(obsList);
-      if (bp.found && bp.status && bp.status.label === "High (Stage 2)") {
-        flags.push("Elevated Blood Pressure (Stage 2): " + bp.text + " on " + bp.date);
-      }
-
-      var spo2Obs = getMostRecentByCodes(obsList, VITAL_LOINC_GROUPS.spo2);
-      if (spo2Obs && spo2Obs.valueQuantity && typeof spo2Obs.valueQuantity.value === "number" && spo2Obs.valueQuantity.value < 95) {
-        flags.push("Low Oxygen Saturation (SpO₂): " + formatQuantity(spo2Obs.valueQuantity));
-      }
-
-      var tempObs = getMostRecentByCodes(obsList, VITAL_LOINC_GROUPS.temperature);
-      if (tempObs && tempObs.valueQuantity) {
-        var tempStatus = classifyMeasure("temperature", tempObs.valueQuantity.value, tempObs.valueQuantity.unit || tempObs.valueQuantity.code);
-        if (tempStatus && tempStatus.label === "Fever") {
-          flags.push("Fever recorded: " + formatQuantity(tempObs.valueQuantity));
-        }
-      }
-
-      if (flags.length === 0) {
-        bannerEl.hidden = true;
-        return;
-      }
-
+      if (flags.length === 0) { bannerEl.hidden = true; return; }
       bannerEl.hidden = false;
-      flags.forEach(function (flagText) {
-        var li = document.createElement("li");
-        li.textContent = flagText;
-        listEl.appendChild(li);
-      });
+      flags.forEach(function (f) { var li = document.createElement("li"); li.textContent = f; listEl.appendChild(li); });
     }
 
     function renderPatientIdentity(patient) {
       if (!patient) return;
-      var fullName = formatPatientName(patient);
-      var isDeceased = Boolean(patient.deceasedBoolean === true || patient.deceasedDateTime);
-      var deceasedDateStr = (typeof patient.deceasedDateTime === "string") ? patient.deceasedDateTime : "";
-
+      var fullName = formatPatientName(patient), isDeceased = Boolean(patient.deceasedBoolean === true || patient.deceasedDateTime), dStr = typeof patient.deceasedDateTime === "string" ? patient.deceasedDateTime : "";
       document.title = fullName + (isDeceased ? " (Deceased)" : "") + " — Health Summary";
       document.getElementById("page-title").textContent = fullName + " — Health Record";
-
-      var nameEl = document.getElementById("patient-name");
-      nameEl.textContent = fullName;
+      var nameEl = document.getElementById("patient-name"); nameEl.textContent = fullName;
+      if (isDeceased) appendBadgeToElement(nameEl, "Deceased", "badge-deceased");
+      document.getElementById("patient-gender").textContent = patient.gender ? patient.gender.charAt(0).toUpperCase() + patient.gender.slice(1) : "Not recorded";
+      var dobEl = document.getElementById("patient-dob"); dobEl.textContent = patient.birthDate || "Not recorded";
+      var card = document.getElementById("identity-card"), banner = document.getElementById("deceased-banner"), dBlock = document.getElementById("deceased-date-block");
       if (isDeceased) {
-        appendBadgeToElement(nameEl, "Deceased", "badge-deceased");
-      }
-
-      var gender = patient.gender
-        ? patient.gender.charAt(0).toUpperCase() + patient.gender.slice(1)
-        : "Not recorded";
-      document.getElementById("patient-gender").textContent = gender;
-
-      var dobEl = document.getElementById("patient-dob");
-      dobEl.textContent = patient.birthDate || "Not recorded";
-
-      var identityCard = document.getElementById("identity-card");
-      var deceasedBanner = document.getElementById("deceased-banner");
-      var deceasedDateBlock = document.getElementById("deceased-date-block");
-
-      if (isDeceased) {
-        identityCard.classList.add("card-deceased");
-        deceasedBanner.hidden = false;
-        document.getElementById("deceased-banner-text").textContent = deceasedDateStr
-          ? ("DECEASED PATIENT — Recorded date of death: " + formatDate(deceasedDateStr))
-          : "DECEASED PATIENT RECORD";
+        card.classList.add("card-deceased"); banner.hidden = false;
+        document.getElementById("deceased-banner-text").textContent = dStr ? ("DECEASED PATIENT — Recorded date of death: " + formatDate(dStr)) : "DECEASED PATIENT RECORD";
         document.getElementById("age-label").textContent = "Age at death";
-        document.getElementById("patient-age").textContent = calculateAge(patient.birthDate, deceasedDateStr);
-
-        if (deceasedDateStr) {
-          deceasedDateBlock.hidden = false;
-          document.getElementById("patient-deceased-date").textContent = formatDate(deceasedDateStr);
-        } else {
-          deceasedDateBlock.hidden = true;
-        }
+        document.getElementById("patient-age").textContent = calculateAge(patient.birthDate, dStr);
+        dBlock.hidden = !dStr; if (dStr) document.getElementById("patient-deceased-date").textContent = formatDate(dStr);
       } else {
-        identityCard.classList.remove("card-deceased");
-        deceasedBanner.hidden = true;
-        deceasedDateBlock.hidden = true;
+        card.classList.remove("card-deceased"); banner.hidden = true; dBlock.hidden = true;
         document.getElementById("age-label").textContent = "Age";
         document.getElementById("patient-age").textContent = calculateAge(patient.birthDate);
-
         if (isBirthMonth(patient.birthDate)) {
-          var cakeSpan = document.createElement("span");
-          cakeSpan.className = "bday-cake";
-          cakeSpan.setAttribute("role", "img");
-          cakeSpan.setAttribute("aria-label", "Birth month");
-          cakeSpan.setAttribute("title", "Birth month");
-          cakeSpan.textContent = "\uD83C\uDF82";
-          dobEl.appendChild(cakeSpan);
+          var cake = document.createElement("span"); cake.className = "bday-cake"; cake.setAttribute("role", "img"); cake.setAttribute("aria-label", "Birth month"); cake.textContent = "\uD83C\uDF82"; dobEl.appendChild(cake);
         }
       }
-
       renderExtendedDemographics(patient);
     }
 
-    function renderSingleRow(observations, targetCodes, valElementId, dateElementId, measureKey) {
-      var obs = getMostRecentByCodes(observations, targetCodes);
-      var qty = obs ? obs.valueQuantity : null;
-      var formattedVal = formatQuantity(qty);
-      var rawDate = obs ? (obs.effectiveDateTime || obs.issued) : "";
-      var statusObj = (qty && measureKey) ? classifyMeasure(measureKey, qty.value, qty.unit || qty.code) : null;
-
-      setCellWithBadge(document.getElementById(valElementId), formattedVal || "Not recorded", statusObj);
-      document.getElementById(dateElementId).textContent = formattedVal && rawDate ? formatDate(rawDate) : "—";
-      return Boolean(formattedVal);
+    function renderSingleRow(obsList, codes, vId, dId, key) {
+      var o = getMostRecentByCodes(obsList, codes), q = o ? o.valueQuantity : null, fv = formatQuantity(q), rd = o ? (o.effectiveDateTime || o.issued) : "";
+      setCellWithBadge(document.getElementById(vId), fv || "Not recorded", (q && key) ? classifyMeasure(key, q.value, q.unit || q.code) : null);
+      document.getElementById(dId).textContent = fv && rd ? formatDate(rd) : "—";
+      return Boolean(fv);
     }
-
     function buildLabTableRow(obs) {
-      var tr = document.createElement("tr");
-
-      var testName = getConceptDisplay(obs.code, "Diagnostic Result");
-      var contextNote = lookupContextNote(testName, LAB_NOTE_MAP);
-
-      var tdLabel = document.createElement("td");
-      tdLabel.className = "result-label";
-      tdLabel.appendChild(document.createTextNode(testName));
-      if (contextNote) {
-        var sub = document.createElement("span");
-        sub.className = "result-subnote";
-        sub.textContent = contextNote;
-        tdLabel.appendChild(sub);
-      }
-
-      var tdVal = document.createElement("td");
-      tdVal.className = "result-value";
-      var displayVal = "Recorded";
-      if (obs.valueQuantity) {
-        displayVal = formatQuantity(obs.valueQuantity) || "Recorded";
-      } else if (obs.valueCodeableConcept) {
-        displayVal = getConceptDisplay(obs.valueCodeableConcept, "Recorded");
-      } else if (typeof obs.valueString === "string") {
-        displayVal = obs.valueString;
-      }
-      var statusObj = classifyLabObservation(obs);
-      setCellWithBadge(tdVal, displayVal, statusObj);
-
-      var tdDate = document.createElement("td");
-      tdDate.className = "result-date";
-      var rawDate = obs.effectiveDateTime || obs.issued || "";
-      tdDate.textContent = rawDate ? formatDate(rawDate) : "—";
-
-      tr.appendChild(tdLabel);
-      tr.appendChild(tdVal);
-      tr.appendChild(tdDate);
-      return tr;
+      var tr = document.createElement("tr"), name = getConceptDisplay(obs.code, "Diagnostic Result"), note = lookupContextNote(name, LAB_NOTE_MAP);
+      var tdL = document.createElement("td"); tdL.className = "result-label"; tdL.appendChild(document.createTextNode(name));
+      if (note) { var sub = document.createElement("span"); sub.className = "result-subnote"; sub.textContent = note; tdL.appendChild(sub); }
+      var tdV = document.createElement("td"); tdV.className = "result-value";
+      var dv = obs.valueQuantity ? (formatQuantity(obs.valueQuantity) || "Recorded") : obs.valueCodeableConcept ? getConceptDisplay(obs.valueCodeableConcept, "Recorded") : typeof obs.valueString === "string" ? obs.valueString : "Recorded";
+      setCellWithBadge(tdV, dv, classifyLabObservation(obs));
+      var tdD = document.createElement("td"); tdD.className = "result-date"; tdD.textContent = (obs.effectiveDateTime || obs.issued) ? formatDate(obs.effectiveDateTime || obs.issued) : "—";
+      tr.appendChild(tdL); tr.appendChild(tdV); tr.appendChild(tdD); return tr;
+    }
+    function renderAllRecentLabs(obsList) {
+      var emptyEl = document.getElementById("labs-empty"), tableEl = document.getElementById("labs-table"), tbodyEl = document.getElementById("labs-tbody"), oDrawer = document.getElementById("older-labs-drawer"), oSum = document.getElementById("older-labs-summary"), oTbody = document.getElementById("older-labs-tbody");
+      tbodyEl.innerHTML = ""; oTbody.innerHTML = "";
+      var nonVitals = (obsList || []).filter(function (o) { return o && o.resourceType === "Observation" && !hasAnyLoincCode(o.code, ALL_VITAL_CODES) && Boolean(o.valueQuantity || o.valueCodeableConcept || o.valueString); });
+      nonVitals.sort(function (a, b) { return getObservationTimestamp(b) - getObservationTimestamp(a); });
+      var seen = {}, latest = [];
+      nonVitals.forEach(function (o) { var k = getConceptDisplay(o.code, "Diagnostic Result").toLowerCase(); if (!seen[k]) { seen[k] = true; latest.push(o); } });
+      var cutoff = getTwoYearsAgoCutoff(), recent = [], older = [];
+      latest.forEach(function (o) { var ts = getObservationTimestamp(o); if (ts > 0 && ts < cutoff) older.push(o); else recent.push(o); });
+      emptyEl.hidden = recent.length > 0; tableEl.hidden = recent.length === 0;
+      recent.slice(0, 25).forEach(function (o) { tbodyEl.appendChild(buildLabTableRow(o)); });
+      oDrawer.hidden = older.length === 0;
+      if (older.length > 0) { oSum.textContent = "View Older Labs & Diagnostic Results (> 2 years ago • " + older.length + ")"; older.slice(0, 35).forEach(function (o) { oTbody.appendChild(buildLabTableRow(o)); }); }
+    }
+    function renderObservations(obsList) {
+      var bp = extractBloodPressure(obsList);
+      setCellWithBadge(document.getElementById("val-bp"), bp.text, bp.status); document.getElementById("date-bp").textContent = bp.date;
+      var any = bp.found | renderSingleRow(obsList, VITAL_LOINC_GROUPS.heartRate, "val-hr", "date-hr", "heartRate") | renderSingleRow(obsList, VITAL_LOINC_GROUPS.respRate, "val-rr", "date-rr", "respRate") | renderSingleRow(obsList, VITAL_LOINC_GROUPS.temperature, "val-temp", "date-temp", "temperature") | renderSingleRow(obsList, VITAL_LOINC_GROUPS.spo2, "val-spo2", "date-spo2", "spo2") | renderSingleRow(obsList, VITAL_LOINC_GROUPS.height, "val-height", "date-height", null) | renderSingleRow(obsList, VITAL_LOINC_GROUPS.weight, "val-weight", "date-weight", null) | renderSingleRow(obsList, VITAL_LOINC_GROUPS.bmi, "val-bmi", "date-bmi", "bmi");
+      document.getElementById("vitals-empty").hidden = Boolean(any);
+      renderAllRecentLabs(obsList); renderTriageHighlights();
     }
 
-    function renderAllRecentLabs(observations) {
-      var emptyEl = document.getElementById("labs-empty");
-      var tableEl = document.getElementById("labs-table");
-      var tbodyEl = document.getElementById("labs-tbody");
-      var olderDrawer = document.getElementById("older-labs-drawer");
-      var olderSummary = document.getElementById("older-labs-summary");
-      var olderTbody = document.getElementById("older-labs-tbody");
-
-      tbodyEl.innerHTML = "";
-      olderTbody.innerHTML = "";
-
-      var nonVitalObs = (observations || []).filter(function (obs) {
-        if (!obs || obs.resourceType !== "Observation") return false;
-        if (hasAnyLoincCode(obs.code, ALL_VITAL_CODES)) return false;
-        return Boolean(obs.valueQuantity || obs.valueCodeableConcept || obs.valueString);
-      });
-
-      nonVitalObs.sort(function (a, b) {
-        return getObservationTimestamp(b) - getObservationTimestamp(a);
-      });
-
-      var seenTests = {};
-      var latestLabs = [];
-      nonVitalObs.forEach(function (obs) {
-        var testName = getConceptDisplay(obs.code, "Diagnostic Result");
-        var key = testName.toLowerCase();
-        if (!seenTests[key]) {
-          seenTests[key] = true;
-          latestLabs.push(obs);
-        }
-      });
-
-      var cutoffMs = getTwoYearsAgoCutoff();
-      var recentLabs = [];
-      var olderLabs = [];
-
-      latestLabs.forEach(function (obs) {
-        var ts = getObservationTimestamp(obs);
-        if (ts > 0 && ts < cutoffMs) {
-          olderLabs.push(obs);
-        } else {
-          recentLabs.push(obs);
-        }
-      });
-
-      if (recentLabs.length === 0) {
-        emptyEl.hidden = false;
-        tableEl.hidden = true;
-      } else {
-        emptyEl.hidden = true;
-        tableEl.hidden = false;
-        recentLabs.slice(0, 25).forEach(function (obs) {
-          tbodyEl.appendChild(buildLabTableRow(obs));
-        });
-      }
-
-      if (olderLabs.length === 0) {
-        olderDrawer.hidden = true;
-      } else {
-        olderDrawer.hidden = false;
-        olderSummary.textContent = "View Older Labs & Diagnostic Results (> 2 years ago • " + olderLabs.length + ")";
-        olderLabs.slice(0, 35).forEach(function (obs) {
-          olderTbody.appendChild(buildLabTableRow(obs));
-        });
-      }
-    }
-
-    function renderObservations(observations) {
-      var bp = extractBloodPressure(observations);
-      setCellWithBadge(document.getElementById("val-bp"), bp.text, bp.status);
-      document.getElementById("date-bp").textContent = bp.date;
-
-      var hasHr = renderSingleRow(observations, VITAL_LOINC_GROUPS.heartRate, "val-hr", "date-hr", "heartRate");
-      var hasRr = renderSingleRow(observations, VITAL_LOINC_GROUPS.respRate, "val-rr", "date-rr", "respRate");
-      var hasTemp = renderSingleRow(observations, VITAL_LOINC_GROUPS.temperature, "val-temp", "date-temp", "temperature");
-      var hasSpo2 = renderSingleRow(observations, VITAL_LOINC_GROUPS.spo2, "val-spo2", "date-spo2", "spo2");
-      var hasHeight = renderSingleRow(observations, VITAL_LOINC_GROUPS.height, "val-height", "date-height", null);
-      var hasWeight = renderSingleRow(observations, VITAL_LOINC_GROUPS.weight, "val-weight", "date-weight", null);
-      var hasBmi = renderSingleRow(observations, VITAL_LOINC_GROUPS.bmi, "val-bmi", "date-bmi", "bmi");
-
-      var anyVitalFound = bp.found || hasHr || hasRr || hasTemp || hasSpo2 || hasHeight || hasWeight || hasBmi;
-      document.getElementById("vitals-empty").hidden = anyVitalFound;
-
-      renderAllRecentLabs(observations);
-      renderTriageHighlights();
-    }
-
-    function formatAllergyCategories(categoryArr) {
-      if (!Array.isArray(categoryArr) || categoryArr.length === 0) {
-        return "";
-      }
-      return categoryArr.map(function (cat) {
-        var c = String(cat).toLowerCase();
-        if (c === "food") return "Food";
-        if (c === "medication") return "Medication";
-        if (c === "environment") return "Environment";
-        if (c === "biologic") return "Biologic";
-        return cat.charAt(0).toUpperCase() + cat.slice(1);
-      }).join(", ");
-    }
-
-    function formatAllergyCriticality(criticality) {
-      if (!criticality) return null;
-      var crit = String(criticality).toLowerCase();
-      if (crit === "high") {
-        return { label: "High criticality", badgeClass: "badge-high" };
-      }
-      if (crit === "low") {
-        return { label: "Low criticality", badgeClass: "" };
-      }
-      if (crit === "unable-to-assess") {
-        return { label: "Criticality: Unable to assess", badgeClass: "badge-warn" };
-      }
-      return { label: "Criticality: " + criticality, badgeClass: "" };
-    }
-
-    document.getElementById("confirm-allergies-btn").addEventListener("click", function () {
-      currentRecordState.allergiesConfirmed = !currentRecordState.allergiesConfirmed;
-      renderAllergies(currentRecordState.allergies);
-    });
-
+    document.getElementById("confirm-allergies-btn").addEventListener("click", function () { currentRecordState.allergiesConfirmed = !currentRecordState.allergiesConfirmed; renderAllergies(currentRecordState.allergies); });
     function renderAllergies(allergies) {
-      var cardEl = document.getElementById("allergies-card");
-      var statusBox = document.getElementById("allergies-status-box");
-      var listEl = document.getElementById("allergies-list");
-      var confirmBtn = document.getElementById("confirm-allergies-btn");
+      var cardEl = document.getElementById("allergies-card"), statusBox = document.getElementById("allergies-status-box"), listEl = document.getElementById("allergies-list"), btn = document.getElementById("confirm-allergies-btn");
+      statusBox.innerHTML = ""; listEl.innerHTML = ""; cardEl.classList.remove("card-priority", "card-confirmed-safe");
+      var valid = (allergies || []).filter(function (a) { var v = getStatusCode(a.verificationStatus).toLowerCase(); return v !== "entered-in-error" && v !== "refuted"; });
+      var active = valid.filter(function (a) { return !isNegatedAllergy(a); }), negated = valid.filter(function (a) { return isNegatedAllergy(a); }), pt = currentRecordState.patientReportedAllergies || [], hasAny = active.length > 0 || pt.length > 0;
+      btn.hidden = false;
+      btn.classList.toggle("active-confirm", currentRecordState.allergiesConfirmed);
+      btn.textContent = currentRecordState.allergiesConfirmed ? "\u2713 Confirmed at Check-In" : (!hasAny ? "Confirm No Allergies" : "Confirm Allergies Accurate");
 
-      statusBox.innerHTML = "";
-      listEl.innerHTML = "";
-      cardEl.classList.remove("card-priority", "card-confirmed-safe");
-
-      var validEntries = (allergies || []).filter(function (a) {
-        var verStatus = getStatusCode(a.verificationStatus).toLowerCase();
-        return verStatus !== "entered-in-error" && verStatus !== "refuted";
-      });
-
-      var activeAllergies = validEntries.filter(function (a) { return !isNegatedAllergy(a); });
-      var negatedEntries = validEntries.filter(function (a) { return isNegatedAllergy(a); });
-
-      confirmBtn.hidden = false;
-      if (currentRecordState.allergiesConfirmed) {
-        confirmBtn.classList.add("active-confirm");
-        confirmBtn.textContent = "\u2713 Confirmed at Check-In";
-      } else {
-        confirmBtn.classList.remove("active-confirm");
-        confirmBtn.textContent = activeAllergies.length === 0
-          ? "Confirm No Allergies"
-          : "Confirm Allergies Accurate";
-      }
-
-      if (validEntries.length === 0) {
+      if (!hasAny && negated.length === 0) {
         listEl.hidden = true;
-        if (currentRecordState.allergiesConfirmed) {
-          cardEl.classList.add("card-confirmed-safe");
-          var verifiedNka = document.createElement("div");
-          verifiedNka.className = "pertinent-negative-box";
-          verifiedNka.textContent = "Patient-Verified at Check-In: No Known Allergies (NKA)";
-          statusBox.appendChild(verifiedNka);
-        } else {
-          var unverified = document.createElement("div");
-          unverified.className = "unverified-box";
-          unverified.textContent = "No allergies listed in this record — tap 'Confirm No Allergies' if accurate, or notify your care team.";
-          statusBox.appendChild(unverified);
-        }
-        renderTriageHighlights();
-        return;
+        var box = document.createElement("div");
+        if (currentRecordState.allergiesConfirmed) { cardEl.classList.add("card-confirmed-safe"); box.className = "pertinent-negative-box"; box.textContent = "Patient-Verified at Check-In: No Known Allergies (NKA)"; }
+        else { box.className = "unverified-box"; box.textContent = "No allergies listed in this record — tap 'Confirm No Allergies' if accurate, or add one below."; }
+        statusBox.appendChild(box); renderTriageHighlights(); return;
       }
-
-      if (activeAllergies.length === 0 && negatedEntries.length > 0) {
-        listEl.hidden = true;
-        cardEl.classList.add("card-confirmed-safe");
-        var nkaBox = document.createElement("div");
-        nkaBox.className = "pertinent-negative-box";
-        var nkaLabel = getAllergySubstanceName(negatedEntries[0]);
-        nkaBox.textContent = "Confirmed in Chart: " + nkaLabel;
-        statusBox.appendChild(nkaBox);
-        renderTriageHighlights();
-        return;
+      if (!hasAny && negated.length > 0) {
+        listEl.hidden = true; cardEl.classList.add("card-confirmed-safe");
+        var nka = document.createElement("div"); nka.className = "pertinent-negative-box"; nka.textContent = "Confirmed in Chart: " + getAllergySubstanceName(negated[0]);
+        statusBox.appendChild(nka); renderTriageHighlights(); return;
       }
-
-      cardEl.classList.add("card-priority");
-      listEl.hidden = false;
-
-      var uniqueAllergies = deduplicateAllergies(activeAllergies);
-
-      uniqueAllergies.forEach(function (item) {
-        var li = document.createElement("li");
-        var topRow = document.createElement("div");
-        topRow.className = "item-top-row";
-
-        var nameSpan = document.createElement("span");
-        nameSpan.className = "item-main";
-        nameSpan.textContent = item.name;
-
-        var categoryText = formatAllergyCategories(item.categories);
-        if (categoryText) {
-          appendBadgeToElement(nameSpan, categoryText, "badge-category");
-        }
-
-        var critObj = formatAllergyCriticality(item.criticality);
-        if (critObj) {
-          appendBadgeToElement(nameSpan, critObj.label, critObj.badgeClass);
-        }
-
-        if (item.count > 1) {
-          appendBadgeToElement(nameSpan, "\u00D7" + item.count + " entries", "");
-        }
-
-        var metaSpan = document.createElement("span");
-        metaSpan.className = "item-meta";
-        var metaParts = [];
-
-        if (item.reactions.length > 0) {
-          var sevStr = item.severities.length > 0 ? (" (" + item.severities.join("/") + ")") : "";
-          metaParts.push("Reaction: " + item.reactions.join(", ") + sevStr);
-        } else if (item.severities.length > 0) {
-          metaParts.push("Severity: " + item.severities.join("/"));
-        }
-
-        if (item.latestDate) {
-          metaParts.push("Recorded " + formatDate(item.latestDate));
-        }
-
-        metaSpan.textContent = metaParts.length > 0 ? metaParts.join(" • ") : "Active allergy";
-
-        topRow.appendChild(nameSpan);
-        topRow.appendChild(metaSpan);
-        li.appendChild(topRow);
-        listEl.appendChild(li);
+      cardEl.classList.add("card-priority"); listEl.hidden = false;
+      deduplicateAllergies(active).forEach(function (item) {
+        var li = document.createElement("li"), top = document.createElement("div"); top.className = "item-top-row";
+        var ns = document.createElement("span"); ns.className = "item-main"; ns.textContent = item.name;
+        if (item.categories.length > 0) appendBadgeToElement(ns, item.categories.map(function (c) { return c.charAt(0).toUpperCase() + c.slice(1); }).join(", "), "badge-category");
+        if (item.criticality === "high") appendBadgeToElement(ns, "High criticality", "badge-high");
+        else if (item.criticality === "unable-to-assess") appendBadgeToElement(ns, "Criticality: Unable to assess", "badge-warn");
+        else if (item.criticality === "low") appendBadgeToElement(ns, "Low criticality", "");
+        if (item.count > 1) appendBadgeToElement(ns, "\u00D7" + item.count + " entries", "");
+        var ms = document.createElement("span"); ms.className = "item-meta";
+        var mp = [];
+        if (item.reactions.length > 0) mp.push("Reaction: " + item.reactions.join(", ") + (item.severities.length ? " (" + item.severities.join("/") + ")" : ""));
+        else if (item.severities.length > 0) mp.push("Severity: " + item.severities.join("/"));
+        if (item.latestDate) mp.push("Recorded " + formatDate(item.latestDate));
+        ms.textContent = mp.length > 0 ? mp.join(" • ") : "Active allergy";
+        top.appendChild(ns); top.appendChild(ms); li.appendChild(top); listEl.appendChild(li);
       });
-
+      pt.forEach(function (ptItem) {
+        var li = document.createElement("li"), top = document.createElement("div"); top.className = "item-top-row";
+        var ns = document.createElement("span"); ns.className = "item-main"; ns.textContent = ptItem.text;
+        appendBadgeToElement(ns, "Patient-Reported", "badge-patient");
+        var rm = document.createElement("button"); rm.type = "button"; rm.className = "verify-btn no-print"; rm.textContent = "Remove";
+        rm.addEventListener("click", function () { currentRecordState.patientReportedAllergies = currentRecordState.patientReportedAllergies.filter(function (x) { return x.id !== ptItem.id; }); renderAllergies(currentRecordState.allergies); });
+        top.appendChild(ns); top.appendChild(rm); li.appendChild(top); listEl.appendChild(li);
+      });
       renderTriageHighlights();
     }
 
-    document.getElementById("confirm-no-meds-btn").addEventListener("click", function () {
-      currentRecordState.noMedsConfirmed = !currentRecordState.noMedsConfirmed;
-      renderMedications(currentRecordState.medications);
-    });
-
-    function renderMedications(medications) {
-      var cardEl = document.getElementById("meds-card");
-      var statusBox = document.getElementById("meds-status-box");
-      var listEl = document.getElementById("meds-list");
-      var confirmNoMedsBtn = document.getElementById("confirm-no-meds-btn");
-      var hintEl = document.getElementById("meds-verify-hint");
-
-      statusBox.innerHTML = "";
-      listEl.innerHTML = "";
-      cardEl.classList.remove("card-priority", "card-confirmed-safe");
-
-      var activeMeds = (medications || []).filter(function (m) {
-        return !m.status || m.status === "active";
-      });
-
-      if (activeMeds.length === 0) {
-        listEl.hidden = true;
-        hintEl.hidden = true;
-        confirmNoMedsBtn.hidden = false;
-
-        if (currentRecordState.noMedsConfirmed) {
-          confirmNoMedsBtn.classList.add("active-confirm");
-          confirmNoMedsBtn.textContent = "\u2713 Confirmed at Check-In";
-          cardEl.classList.add("card-confirmed-safe");
-
-          var verifiedBox = document.createElement("div");
-          verifiedBox.className = "pertinent-negative-box";
-          verifiedBox.textContent = "Patient-Verified at Check-In: No Active Medications";
-          statusBox.appendChild(verifiedBox);
-        } else {
-          confirmNoMedsBtn.classList.remove("active-confirm");
-          confirmNoMedsBtn.textContent = "Confirm No Active Meds";
-
-          var unverifiedBox = document.createElement("div");
-          unverifiedBox.className = "unverified-box";
-          unverifiedBox.textContent = "No active medications documented — tap 'Confirm No Active Meds' if accurate, or report home/OTC meds.";
-          statusBox.appendChild(unverifiedBox);
-        }
-
-        renderTriageHighlights();
-        return;
+    document.getElementById("confirm-no-meds-btn").addEventListener("click", function () { currentRecordState.noMedsConfirmed = !currentRecordState.noMedsConfirmed; renderMedications(currentRecordState.medications); });
+    function renderMedications(meds) {
+      var cardEl = document.getElementById("meds-card"), statusBox = document.getElementById("meds-status-box"), listEl = document.getElementById("meds-list"), btn = document.getElementById("confirm-no-meds-btn"), hint = document.getElementById("meds-verify-hint");
+      statusBox.innerHTML = ""; listEl.innerHTML = ""; cardEl.classList.remove("card-priority", "card-confirmed-safe");
+      var active = (meds || []).filter(function (m) { return !m.status || m.status === "active"; }), pt = currentRecordState.patientReportedMeds || [];
+      if (active.length === 0 && pt.length === 0) {
+        listEl.hidden = true; hint.hidden = true; btn.hidden = false;
+        var box = document.createElement("div");
+        if (currentRecordState.noMedsConfirmed) { btn.classList.add("active-confirm"); btn.textContent = "\u2713 Confirmed at Check-In"; cardEl.classList.add("card-confirmed-safe"); box.className = "pertinent-negative-box"; box.textContent = "Patient-Verified at Check-In: No Active Medications"; }
+        else { btn.classList.remove("active-confirm"); btn.textContent = "Confirm No Active Meds"; box.className = "unverified-box"; box.textContent = "No active medications documented — tap 'Confirm No Active Meds' if accurate, or add OTC/home meds below."; }
+        statusBox.appendChild(box); renderTriageHighlights(); return;
       }
-
-      confirmNoMedsBtn.hidden = true;
-      cardEl.classList.add("card-priority");
-      listEl.hidden = false;
-      hintEl.hidden = false;
-
-      activeMeds.forEach(function (med, idx) {
-        var medKey = med.id || ("med-" + idx);
-        var verifyState = currentRecordState.medVerification[medKey] || "";
-
-        var label = getConceptDisplay(med.medicationCodeableConcept, "Unnamed medication");
-        var lower = label.toLowerCase();
-        var isHighAlert = HIGH_ALERT_KEYWORDS.some(function (kw) { return lower.indexOf(kw) !== -1; });
-        var dosageText = formatDosageInstruction(med);
-        var contextNote = lookupContextNote(label, MED_NOTE_MAP);
-
-        var li = document.createElement("li");
-
-        var topRow = document.createElement("div");
-        topRow.className = "item-top-row";
-
-        var nameSpan = document.createElement("span");
-        nameSpan.className = "item-main" + (verifyState === "stopped" ? " med-stopped-text" : "");
-        nameSpan.textContent = label;
-
-        if (isHighAlert) {
-          appendBadgeToElement(nameSpan, "High-alert med", "badge-warn");
-        }
-        if (verifyState === "taking") {
-          appendBadgeToElement(nameSpan, "\u2713 Verified active", "badge-normal");
-        } else if (verifyState === "stopped") {
-          appendBadgeToElement(nameSpan, "Reported stopped", "badge-high");
-        }
-
-        var metaSpan = document.createElement("span");
-        metaSpan.className = "item-meta";
-        metaSpan.textContent = med.authoredOn ? ("Started " + formatDate(med.authoredOn)) : "Active";
-
-        topRow.appendChild(nameSpan);
-        topRow.appendChild(metaSpan);
-        li.appendChild(topRow);
-
-        var dosageDiv = document.createElement("div");
-        dosageDiv.className = "item-dosage";
-        dosageDiv.textContent = dosageText;
-        li.appendChild(dosageDiv);
-
-        if (contextNote) {
-          var noteDiv = document.createElement("div");
-          noteDiv.className = "patient-note";
-          noteDiv.textContent = "Note: " + contextNote;
-          li.appendChild(noteDiv);
-        }
-
-        var verifyBar = document.createElement("div");
-        verifyBar.className = "verify-bar";
-
-        var btnTaking = document.createElement("button");
-        btnTaking.type = "button";
-        btnTaking.className = "verify-btn" + (verifyState === "taking" ? " active-confirm" : "");
-        btnTaking.textContent = "Still taking";
-        btnTaking.addEventListener("click", function () {
-          currentRecordState.medVerification[medKey] = (verifyState === "taking") ? "" : "taking";
-          renderMedications(currentRecordState.medications);
-        });
-
-        var btnStopped = document.createElement("button");
-        btnStopped.type = "button";
-        btnStopped.className = "verify-btn" + (verifyState === "stopped" ? " active-stopped" : "");
-        btnStopped.textContent = "Stopped";
-        btnStopped.addEventListener("click", function () {
-          currentRecordState.medVerification[medKey] = (verifyState === "stopped") ? "" : "stopped";
-          renderMedications(currentRecordState.medications);
-        });
-
-        verifyBar.appendChild(btnTaking);
-        verifyBar.appendChild(btnStopped);
-        li.appendChild(verifyBar);
-
-        listEl.appendChild(li);
+      btn.hidden = true; cardEl.classList.add("card-priority"); listEl.hidden = false; hint.hidden = active.length === 0;
+      active.forEach(function (med, idx) {
+        var medKey = med.id || ("med-" + idx), vs = currentRecordState.medVerification[medKey] || "", label = getConceptDisplay(med.medicationCodeableConcept, "Unnamed medication"), isHigh = HIGH_ALERT_KEYWORDS.some(function (kw) { return label.toLowerCase().indexOf(kw) !== -1; }), note = lookupContextNote(label, MED_NOTE_MAP);
+        var li = document.createElement("li"), top = document.createElement("div"); top.className = "item-top-row";
+        var ns = document.createElement("span"); ns.className = "item-main" + (vs === "stopped" ? " med-stopped-text" : ""); ns.textContent = label;
+        if (isHigh) appendBadgeToElement(ns, "High-alert med", "badge-warn");
+        if (vs === "taking") appendBadgeToElement(ns, "\u2713 Verified active", "badge-normal");
+        else if (vs === "stopped") appendBadgeToElement(ns, "Reported stopped", "badge-high");
+        var ms = document.createElement("span"); ms.className = "item-meta"; ms.textContent = med.authoredOn ? ("Started " + formatDate(med.authoredOn)) : "Active";
+        top.appendChild(ns); top.appendChild(ms); li.appendChild(top);
+        var dd = document.createElement("div"); dd.className = "item-dosage"; dd.textContent = formatDosageInstruction(med); li.appendChild(dd);
+        if (note) { var nd = document.createElement("div"); nd.className = "patient-note"; nd.textContent = "Note: " + note; li.appendChild(nd); }
+        var vb = document.createElement("div"); vb.className = "verify-bar";
+        var bt = document.createElement("button"); bt.type = "button"; bt.className = "verify-btn" + (vs === "taking" ? " active-confirm" : ""); bt.textContent = "Still taking";
+        bt.addEventListener("click", function () { currentRecordState.medVerification[medKey] = vs === "taking" ? "" : "taking"; renderMedications(currentRecordState.medications); });
+        var bs = document.createElement("button"); bs.type = "button"; bs.className = "verify-btn" + (vs === "stopped" ? " active-stopped" : ""); bs.textContent = "Stopped";
+        bs.addEventListener("click", function () { currentRecordState.medVerification[medKey] = vs === "stopped" ? "" : "stopped"; renderMedications(currentRecordState.medications); });
+        vb.appendChild(bt); vb.appendChild(bs); li.appendChild(vb); listEl.appendChild(li);
       });
-
+      pt.forEach(function (ptItem) {
+        var li = document.createElement("li"), top = document.createElement("div"); top.className = "item-top-row";
+        var ns = document.createElement("span"); ns.className = "item-main"; ns.textContent = ptItem.text;
+        appendBadgeToElement(ns, "Patient-Reported", "badge-patient");
+        var rm = document.createElement("button"); rm.type = "button"; rm.className = "verify-btn no-print"; rm.textContent = "Remove";
+        rm.addEventListener("click", function () { currentRecordState.patientReportedMeds = currentRecordState.patientReportedMeds.filter(function (x) { return x.id !== ptItem.id; }); renderMedications(currentRecordState.medications); });
+        top.appendChild(ns); top.appendChild(rm); li.appendChild(top); listEl.appendChild(li);
+      });
       renderTriageHighlights();
     }
 
-    document.getElementById("confirm-no-conditions-btn").addEventListener("click", function () {
-      currentRecordState.noConditionsConfirmed = !currentRecordState.noConditionsConfirmed;
-      renderConditions(currentRecordState.conditions);
-    });
-
-    function renderConditions(conditions) {
-      var cardEl = document.getElementById("conditions-card");
-      var statusBox = document.getElementById("conditions-status-box");
-      var listEl = document.getElementById("conditions-list");
-      var confirmNoCondBtn = document.getElementById("confirm-no-conditions-btn");
-
-      statusBox.innerHTML = "";
-      listEl.innerHTML = "";
-      cardEl.classList.remove("card-priority", "card-confirmed-safe");
-
-      var activeConditions = (conditions || []).filter(function (c) {
-        var statusCode = getStatusCode(c.clinicalStatus).toLowerCase() || "active";
-        return statusCode !== "resolved" && statusCode !== "inactive" && statusCode !== "remission";
-      });
-
-      if (activeConditions.length === 0) {
-        listEl.hidden = true;
-        confirmNoCondBtn.hidden = false;
-
-        if (currentRecordState.noConditionsConfirmed) {
-          confirmNoCondBtn.classList.add("active-confirm");
-          confirmNoCondBtn.textContent = "\u2713 Confirmed at Check-In";
-          cardEl.classList.add("card-confirmed-safe");
-
-          var verifiedBox = document.createElement("div");
-          verifiedBox.className = "pertinent-negative-box";
-          verifiedBox.textContent = "Patient-Verified at Check-In: No Active Medical Conditions";
-          statusBox.appendChild(verifiedBox);
-        } else {
-          confirmNoCondBtn.classList.remove("active-confirm");
-          confirmNoCondBtn.textContent = "Confirm No Active Conditions";
-
-          var unverifiedBox = document.createElement("div");
-          unverifiedBox.className = "unverified-box";
-          unverifiedBox.textContent = "No active conditions documented — tap 'Confirm No Active Conditions' if accurate.";
-          statusBox.appendChild(unverifiedBox);
-        }
-        return;
+    document.getElementById("confirm-no-conditions-btn").addEventListener("click", function () { currentRecordState.noConditionsConfirmed = !currentRecordState.noConditionsConfirmed; renderConditions(currentRecordState.conditions); });
+    function renderConditions(conds) {
+      var cardEl = document.getElementById("conditions-card"), statusBox = document.getElementById("conditions-status-box"), listEl = document.getElementById("conditions-list"), btn = document.getElementById("confirm-no-conditions-btn");
+      statusBox.innerHTML = ""; listEl.innerHTML = ""; cardEl.classList.remove("card-priority", "card-confirmed-safe");
+      var active = (conds || []).filter(function (c) { var sc = getStatusCode(c.clinicalStatus).toLowerCase() || "active"; return sc !== "resolved" && sc !== "inactive" && sc !== "remission"; });
+      if (active.length === 0) {
+        listEl.hidden = true; btn.hidden = false;
+        var box = document.createElement("div");
+        if (currentRecordState.noConditionsConfirmed) { btn.classList.add("active-confirm"); btn.textContent = "\u2713 Confirmed at Check-In"; cardEl.classList.add("card-confirmed-safe"); box.className = "pertinent-negative-box"; box.textContent = "Patient-Verified at Check-In: No Active Medical Conditions"; }
+        else { btn.classList.remove("active-confirm"); btn.textContent = "Confirm No Active Conditions"; box.className = "unverified-box"; box.textContent = "No active conditions documented — tap 'Confirm No Active Conditions' if accurate."; }
+        statusBox.appendChild(box); return;
       }
-
-      confirmNoCondBtn.hidden = true;
-      cardEl.classList.add("card-priority");
-      listEl.hidden = false;
-
-      activeConditions.forEach(function (cond) {
-        var label = getConceptDisplay(cond.code, "Unspecified problem");
-        var contextNote = lookupContextNote(label, CONDITION_NOTE_MAP);
-
-        var li = document.createElement("li");
-        var topRow = document.createElement("div");
-        topRow.className = "item-top-row";
-
-        var nameSpan = document.createElement("span");
-        nameSpan.className = "item-main";
-        nameSpan.textContent = label;
-
-        var metaSpan = document.createElement("span");
-        metaSpan.className = "item-meta";
-        metaSpan.textContent = cond.onsetDateTime ? ("Onset " + formatDate(cond.onsetDateTime)) : "Active";
-
-        topRow.appendChild(nameSpan);
-        topRow.appendChild(metaSpan);
-        li.appendChild(topRow);
-
-        if (contextNote) {
-          var noteDiv = document.createElement("div");
-          noteDiv.className = "patient-note";
-          noteDiv.textContent = "Note: " + contextNote;
-          li.appendChild(noteDiv);
-        }
-
+      btn.hidden = true; cardEl.classList.add("card-priority"); listEl.hidden = false;
+      active.forEach(function (cond) {
+        var label = getConceptDisplay(cond.code, "Unspecified problem"), note = lookupContextNote(label, CONDITION_NOTE_MAP);
+        var li = document.createElement("li"), top = document.createElement("div"); top.className = "item-top-row";
+        var ns = document.createElement("span"); ns.className = "item-main"; ns.textContent = label;
+        var ms = document.createElement("span"); ms.className = "item-meta"; ms.textContent = cond.onsetDateTime ? ("Onset " + formatDate(cond.onsetDateTime)) : "Active";
+        top.appendChild(ns); top.appendChild(ms); li.appendChild(top);
+        if (note) { var nd = document.createElement("div"); nd.className = "patient-note"; nd.textContent = "Note: " + note; li.appendChild(nd); }
         listEl.appendChild(li);
       });
     }
 
-    function renderFamilyHistory(familyList) {
-      var listEl = document.getElementById("family-history-list");
-      var emptyEl = document.getElementById("family-history-empty");
+    function renderFamilyHistory(list) {
+      var listEl = document.getElementById("family-history-list"), emptyEl = document.getElementById("family-history-empty");
       listEl.innerHTML = "";
-
-      var validRecords = (familyList || []).filter(function (fmh) {
-        return fmh && fmh.status !== "entered-in-error";
-      });
-
-      if (validRecords.length === 0) {
-        emptyEl.hidden = false;
-        listEl.hidden = true;
-        return;
-      }
-
-      emptyEl.hidden = true;
-      listEl.hidden = false;
-
-      validRecords.forEach(function (fmh) {
-        var relation = getConceptDisplay(fmh.relationship, "Relative");
-        var conditions = Array.isArray(fmh.condition) ? fmh.condition : [];
-
-        if (conditions.length === 0) {
-          var liEmpty = document.createElement("li");
-          var row = document.createElement("div");
-          row.className = "item-top-row";
-          var title = document.createElement("span");
-          title.className = "item-main";
-          title.textContent = relation;
-          var meta = document.createElement("span");
-          meta.className = "item-meta";
-          meta.textContent = fmh.deceasedBoolean ? "Deceased (no specific condition listed)" : "Recorded";
-          row.appendChild(title);
-          row.appendChild(meta);
-          liEmpty.appendChild(row);
-          listEl.appendChild(liEmpty);
-          return;
+      var valid = (list || []).filter(function (f) { return f && f.status !== "entered-in-error"; });
+      emptyEl.hidden = valid.length > 0; listEl.hidden = valid.length === 0;
+      valid.forEach(function (fmh) {
+        var rel = getConceptDisplay(fmh.relationship, "Relative"), conds = Array.isArray(fmh.condition) ? fmh.condition : [];
+        if (conds.length === 0) {
+          var li = document.createElement("li"), r = document.createElement("div"); r.className = "item-top-row";
+          var t = document.createElement("span"); t.className = "item-main"; t.textContent = rel;
+          var m = document.createElement("span"); m.className = "item-meta"; m.textContent = fmh.deceasedBoolean ? "Deceased (no specific condition listed)" : "Recorded";
+          r.appendChild(t); r.appendChild(m); li.appendChild(r); listEl.appendChild(li); return;
         }
-
-        conditions.forEach(function (cond) {
-          var li = document.createElement("li");
-          var topRow = document.createElement("div");
-          topRow.className = "item-top-row";
-
-          var nameSpan = document.createElement("span");
-          nameSpan.className = "item-main";
-          nameSpan.textContent = getConceptDisplay(cond.code, "Family condition");
-          appendBadgeToElement(nameSpan, relation, "badge-category");
-
-          if (cond.contributedToDeath === true || fmh.deceasedBoolean === true) {
-            appendBadgeToElement(nameSpan, "Deceased", "");
-          }
-
-          var metaSpan = document.createElement("span");
-          metaSpan.className = "item-meta";
-          var metaParts = [];
-          if (cond.onsetAge && typeof cond.onsetAge.value === "number") {
-            metaParts.push("Onset age " + cond.onsetAge.value + (cond.onsetAge.unit ? " " + cond.onsetAge.unit : " yrs"));
-          } else if (typeof cond.onsetString === "string") {
-            metaParts.push("Onset: " + cond.onsetString);
-          }
-          if (fmh.deceasedAge && typeof fmh.deceasedAge.value === "number") {
-            metaParts.push("Age at death: " + fmh.deceasedAge.value);
-          }
-          metaSpan.textContent = metaParts.length > 0 ? metaParts.join(" • ") : "Family history";
-
-          topRow.appendChild(nameSpan);
-          topRow.appendChild(metaSpan);
-          li.appendChild(topRow);
-          listEl.appendChild(li);
+        conds.forEach(function (cond) {
+          var li = document.createElement("li"), top = document.createElement("div"); top.className = "item-top-row";
+          var ns = document.createElement("span"); ns.className = "item-main"; ns.textContent = getConceptDisplay(cond.code, "Family condition");
+          appendBadgeToElement(ns, rel, "badge-category");
+          if (cond.contributedToDeath === true || fmh.deceasedBoolean === true) appendBadgeToElement(ns, "Deceased", "");
+          var ms = document.createElement("span"); ms.className = "item-meta";
+          var mp = [];
+          if (cond.onsetAge && typeof cond.onsetAge.value === "number") mp.push("Onset age " + cond.onsetAge.value + (cond.onsetAge.unit ? " " + cond.onsetAge.unit : " yrs"));
+          else if (typeof cond.onsetString === "string") mp.push("Onset: " + cond.onsetString);
+          if (fmh.deceasedAge && typeof fmh.deceasedAge.value === "number") mp.push("Age at death: " + fmh.deceasedAge.value);
+          ms.textContent = mp.length > 0 ? mp.join(" • ") : "Family history";
+          top.appendChild(ns); top.appendChild(ms); li.appendChild(top); listEl.appendChild(li);
         });
       });
     }
 
     function classifyEncounterSetting(enc) {
-      var code = (enc && enc.class && enc.class.code) ? String(enc.class.code).toUpperCase() : "";
-      var disp = (enc && enc.class && enc.class.display) ? String(enc.class.display).toLowerCase() : "";
-      var typeText = (Array.isArray(enc.type) && enc.type[0]) ? getConceptDisplay(enc.type[0], "").toLowerCase() : "";
-
-      if (code === "EMER" || disp.indexOf("emergency") !== -1 || typeText.indexOf("emergency") !== -1) {
-        return { label: "Emergency Dept", badgeClass: "badge-warn", isEd: true };
-      }
-      if (code === "IMP" || code === "ACUTE" || code === "NONAC" || disp.indexOf("inpatient") !== -1 || typeText.indexOf("inpatient") !== -1) {
-        return { label: "Inpatient / Hospital", badgeClass: "badge-high", isEd: false };
-      }
-      if (code === "VR" || disp.indexOf("virtual") !== -1 || typeText.indexOf("telehealth") !== -1) {
-        return { label: "Telehealth", badgeClass: "badge-category", isEd: false };
-      }
-      if (code === "HH" || disp.indexOf("home") !== -1) {
-        return { label: "Home Health", badgeClass: "badge-category", isEd: false };
-      }
-      if (code === "AMB" || disp.indexOf("ambulatory") !== -1 || typeText.indexOf("outpatient") !== -1 || typeText.indexOf("wellness") !== -1 || typeText.indexOf("office") !== -1) {
-        return { label: "Clinic / Office Visit", badgeClass: "badge-category", isEd: false };
-      }
-      if (enc && enc.class && enc.class.display) {
-        return { label: enc.class.display, badgeClass: "", isEd: false };
-      }
-      return null;
+      var code = (enc && enc.class && enc.class.code) ? String(enc.class.code).toUpperCase() : "", disp = (enc && enc.class && enc.class.display) ? String(enc.class.display).toLowerCase() : "", tt = (Array.isArray(enc.type) && enc.type[0]) ? getConceptDisplay(enc.type[0], "").toLowerCase() : "";
+      if (code === "EMER" || disp.indexOf("emergency") !== -1 || tt.indexOf("emergency") !== -1) return { label: "Emergency Dept", badgeClass: "badge-warn", isEd: true };
+      if (code === "IMP" || code === "ACUTE" || code === "NONAC" || disp.indexOf("inpatient") !== -1 || tt.indexOf("inpatient") !== -1) return { label: "Inpatient / Hospital", badgeClass: "badge-high", isEd: false };
+      if (code === "VR" || disp.indexOf("virtual") !== -1 || tt.indexOf("telehealth") !== -1) return { label: "Telehealth", badgeClass: "badge-category", isEd: false };
+      if (code === "HH" || disp.indexOf("home") !== -1) return { label: "Home Health", badgeClass: "badge-category", isEd: false };
+      if (code === "AMB" || disp.indexOf("ambulatory") !== -1 || tt.indexOf("outpatient") !== -1 || tt.indexOf("wellness") !== -1 || tt.indexOf("office") !== -1) return { label: "Clinic / Office Visit", badgeClass: "badge-category", isEd: false };
+      return (enc && enc.class && enc.class.display) ? { label: enc.class.display, badgeClass: "", isEd: false } : null;
     }
-
-    function getEncounterTimestamp(enc) {
-      var rawDate = (enc && enc.period && (enc.period.start || enc.period.end)) || "";
-      var time = Date.parse(rawDate);
-      return isNaN(time) ? 0 : time;
-    }
-
+    function getEncounterTimestamp(e) { var t = Date.parse((e && e.period && (e.period.start || e.period.end)) || ""); return isNaN(t) ? 0 : t; }
     function buildEncounterListItem(enc) {
-      var li = document.createElement("li");
-      var topRow = document.createElement("div");
-      topRow.className = "item-top-row";
-
-      var visitTitle = (Array.isArray(enc.type) && enc.type[0])
-        ? getConceptDisplay(enc.type[0], "Healthcare Visit")
-        : "Healthcare Visit";
-
-      var nameSpan = document.createElement("span");
-      nameSpan.className = "item-main";
-      nameSpan.textContent = visitTitle;
-
-      var setting = classifyEncounterSetting(enc);
-      if (setting) {
-        appendBadgeToElement(nameSpan, setting.label, setting.badgeClass);
-      }
-
-      var metaSpan = document.createElement("span");
-      metaSpan.className = "item-meta";
-      var rawStart = (enc.period && (enc.period.start || enc.period.end)) || "";
-      metaSpan.textContent = rawStart ? formatDate(rawStart) : "Date not recorded";
-
-      topRow.appendChild(nameSpan);
-      topRow.appendChild(metaSpan);
-      li.appendChild(topRow);
-
-      var detailParts = [];
-      if (Array.isArray(enc.participant) && enc.participant.length > 0) {
-        var providers = enc.participant.map(function (p) {
-          return (p && p.individual && p.individual.display) ? p.individual.display : "";
-        }).filter(Boolean);
-        if (providers.length > 0) {
-          detailParts.push("Provider: " + providers.join(", "));
-        }
-      }
-
-      var facilityName = "";
-      if (Array.isArray(enc.location) && enc.location[0] && enc.location[0].location && enc.location[0].location.display) {
-        facilityName = enc.location[0].location.display;
-      } else if (enc.serviceProvider && enc.serviceProvider.display) {
-        facilityName = enc.serviceProvider.display;
-      }
-      if (facilityName) {
-        detailParts.push("Location: " + facilityName);
-      }
-
-      if (Array.isArray(enc.reasonCode) && enc.reasonCode[0]) {
-        var reasonStr = getConceptDisplay(enc.reasonCode[0], "");
-        if (reasonStr) {
-          detailParts.push("Reason: " + reasonStr);
-        }
-      }
-
-      if (detailParts.length > 0) {
-        var detailDiv = document.createElement("div");
-        detailDiv.className = "item-meta";
-        detailDiv.textContent = detailParts.join(" • ");
-        li.appendChild(detailDiv);
-      }
-
+      var li = document.createElement("li"), top = document.createElement("div"); top.className = "item-top-row";
+      var ns = document.createElement("span"); ns.className = "item-main"; ns.textContent = (Array.isArray(enc.type) && enc.type[0]) ? getConceptDisplay(enc.type[0], "Healthcare Visit") : "Healthcare Visit";
+      var st = classifyEncounterSetting(enc); if (st) appendBadgeToElement(ns, st.label, st.badgeClass);
+      var ms = document.createElement("span"); ms.className = "item-meta";
+      var rs = (enc.period && (enc.period.start || enc.period.end)) || ""; ms.textContent = rs ? formatDate(rs) : "Date not recorded";
+      top.appendChild(ns); top.appendChild(ms); li.appendChild(top);
+      var dp = [];
+      if (Array.isArray(enc.participant)) { var pr = enc.participant.map(function (p) { return p && p.individual && p.individual.display ? p.individual.display : ""; }).filter(Boolean); if (pr.length) dp.push("Provider: " + pr.join(", ")); }
+      var fac = (Array.isArray(enc.location) && enc.location[0] && enc.location[0].location && enc.location[0].location.display) || (enc.serviceProvider && enc.serviceProvider.display) || "";
+      if (fac) dp.push("Location: " + fac);
+      if (Array.isArray(enc.reasonCode) && enc.reasonCode[0]) { var rsn = getConceptDisplay(enc.reasonCode[0], ""); if (rsn) dp.push("Reason: " + rsn); }
+      if (dp.length > 0) { var dd = document.createElement("div"); dd.className = "item-meta"; dd.textContent = dp.join(" • "); li.appendChild(dd); }
       return li;
     }
-
-    function renderEncounters(encounters) {
-      var listEl = document.getElementById("encounters-list");
-      var emptyEl = document.getElementById("encounters-empty");
-      var olderDrawer = document.getElementById("older-encounters-drawer");
-      var olderSummary = document.getElementById("older-encounters-summary");
-      var olderList = document.getElementById("older-encounters-list");
-
-      listEl.innerHTML = "";
-      olderList.innerHTML = "";
-
-      var sorted = (encounters || []).slice().sort(function (a, b) {
-        return getEncounterTimestamp(b) - getEncounterTimestamp(a);
-      });
-
-      var cutoffMs = getTwoYearsAgoCutoff();
-      var recentVisits = [];
-      var olderVisits = [];
-
-      sorted.forEach(function (enc) {
-        var ts = getEncounterTimestamp(enc);
-        if (ts > 0 && ts < cutoffMs) {
-          olderVisits.push(enc);
-        } else {
-          recentVisits.push(enc);
-        }
-      });
-
-      if (recentVisits.length === 0) {
-        emptyEl.hidden = false;
-        listEl.hidden = true;
-      } else {
-        emptyEl.hidden = true;
-        listEl.hidden = false;
-        recentVisits.slice(0, 15).forEach(function (enc) {
-          listEl.appendChild(buildEncounterListItem(enc));
-        });
-      }
-
-      if (olderVisits.length === 0) {
-        olderDrawer.hidden = true;
-      } else {
-        olderDrawer.hidden = false;
-        olderSummary.textContent = "View Older Visits (> 2 years ago • " + olderVisits.length + ")";
-        olderVisits.slice(0, 25).forEach(function (enc) {
-          olderList.appendChild(buildEncounterListItem(enc));
-        });
-      }
-
+    function renderEncounters(encs) {
+      var listEl = document.getElementById("encounters-list"), emptyEl = document.getElementById("encounters-empty"), oDrawer = document.getElementById("older-encounters-drawer"), oSum = document.getElementById("older-encounters-summary"), oList = document.getElementById("older-encounters-list");
+      listEl.innerHTML = ""; oList.innerHTML = "";
+      var sorted = (encs || []).slice().sort(function (a, b) { return getEncounterTimestamp(b) - getEncounterTimestamp(a); });
+      var cutoff = getTwoYearsAgoCutoff(), recent = [], older = [];
+      sorted.forEach(function (e) { var ts = getEncounterTimestamp(e); if (ts > 0 && ts < cutoff) older.push(e); else recent.push(e); });
+      emptyEl.hidden = recent.length > 0; listEl.hidden = recent.length === 0;
+      recent.slice(0, 15).forEach(function (e) { listEl.appendChild(buildEncounterListItem(e)); });
+      oDrawer.hidden = older.length === 0;
+      if (older.length > 0) { oSum.textContent = "View Older Visits (> 2 years ago • " + older.length + ")"; older.slice(0, 25).forEach(function (e) { oList.appendChild(buildEncounterListItem(e)); }); }
       renderTriageHighlights();
     }
 
-    function getImmunizationTimestamp(imm) {
-      var rawDate = (imm && (imm.occurrenceDateTime || imm.recorded)) || "";
-      var time = Date.parse(rawDate);
-      return isNaN(time) ? 0 : time;
-    }
-
+    function getImmunizationTimestamp(i) { var t = Date.parse((i && (i.occurrenceDateTime || i.recorded)) || ""); return isNaN(t) ? 0 : t; }
     function buildImmunizationListItem(imm) {
-      var li = document.createElement("li");
-      var topRow = document.createElement("div");
-      topRow.className = "item-top-row";
-
-      var nameSpan = document.createElement("span");
-      nameSpan.className = "item-main";
-      nameSpan.textContent = getConceptDisplay(imm.vaccineCode, "Recorded vaccine");
-
-      var metaSpan = document.createElement("span");
-      metaSpan.className = "item-meta";
-      var rawDate = imm.occurrenceDateTime || imm.recorded || "";
-      metaSpan.textContent = rawDate ? formatDate(rawDate) : "Recorded";
-
-      topRow.appendChild(nameSpan);
-      topRow.appendChild(metaSpan);
-      li.appendChild(topRow);
-      return li;
+      var li = document.createElement("li"), top = document.createElement("div"); top.className = "item-top-row";
+      var ns = document.createElement("span"); ns.className = "item-main"; ns.textContent = getConceptDisplay(imm.vaccineCode, "Recorded vaccine");
+      var ms = document.createElement("span"); ms.className = "item-meta"; var rd = imm.occurrenceDateTime || imm.recorded || ""; ms.textContent = rd ? formatDate(rd) : "Recorded";
+      top.appendChild(ns); top.appendChild(ms); li.appendChild(top); return li;
+    }
+    function renderImmunizations(imms) {
+      var listEl = document.getElementById("immunizations-list"), emptyEl = document.getElementById("immunizations-empty"), oDrawer = document.getElementById("older-immunizations-drawer"), oSum = document.getElementById("older-immunizations-summary"), oList = document.getElementById("older-immunizations-list");
+      listEl.innerHTML = ""; oList.innerHTML = "";
+      var sorted = (imms || []).slice().sort(function (a, b) { return getImmunizationTimestamp(b) - getImmunizationTimestamp(a); });
+      var cutoff = getTwoYearsAgoCutoff(), recent = [], older = [];
+      sorted.forEach(function (i) { var ts = getImmunizationTimestamp(i); if (ts > 0 && ts < cutoff) older.push(i); else recent.push(i); });
+      emptyEl.hidden = recent.length > 0; listEl.hidden = recent.length === 0;
+      recent.forEach(function (i) { listEl.appendChild(buildImmunizationListItem(i)); });
+      oDrawer.hidden = older.length === 0;
+      if (older.length > 0) { oSum.textContent = "View Older Immunizations (> 2 years ago • " + older.length + ")"; older.slice(0, 30).forEach(function (i) { oList.appendChild(buildImmunizationListItem(i)); }); }
     }
 
-    function renderImmunizations(immunizations) {
-      var listEl = document.getElementById("immunizations-list");
-      var emptyEl = document.getElementById("immunizations-empty");
-      var olderDrawer = document.getElementById("older-immunizations-drawer");
-      var olderSummary = document.getElementById("older-immunizations-summary");
-      var olderList = document.getElementById("older-immunizations-list");
-
-      listEl.innerHTML = "";
-      olderList.innerHTML = "";
-
-      var sorted = (immunizations || []).slice().sort(function (a, b) {
-        return getImmunizationTimestamp(b) - getImmunizationTimestamp(a);
-      });
-
-      var cutoffMs = getTwoYearsAgoCutoff();
-      var recentImms = [];
-      var olderImms = [];
-
-      sorted.forEach(function (imm) {
-        var ts = getImmunizationTimestamp(imm);
-        if (ts > 0 && ts < cutoffMs) {
-          olderImms.push(imm);
-        } else {
-          recentImms.push(imm);
-        }
-      });
-
-      if (recentImms.length === 0) {
-        emptyEl.hidden = false;
-        listEl.hidden = true;
-      } else {
-        emptyEl.hidden = true;
-        listEl.hidden = false;
-        recentImms.forEach(function (imm) {
-          listEl.appendChild(buildImmunizationListItem(imm));
-        });
-      }
-
-      if (olderImms.length === 0) {
-        olderDrawer.hidden = true;
-      } else {
-        olderDrawer.hidden = false;
-        olderSummary.textContent = "View Older Immunizations (> 2 years ago • " + olderImms.length + ")";
-        olderImms.slice(0, 30).forEach(function (imm) {
-          olderList.appendChild(buildImmunizationListItem(imm));
-        });
-      }
-    }
-
-    function extractBundleResources(bundle, expectedType) {
-      var entries = (bundle && Array.isArray(bundle.entry)) ? bundle.entry : [];
-      return entries
-        .map(function (entry) { return entry && entry.resource; })
-        .filter(function (res) { return res && res.resourceType === expectedType; });
-    }
-
-    function fetchResourceArray(client, query, expectedType) {
-      return client.request(query)
-        .then(function (bundle) {
-          return extractBundleResources(bundle, expectedType);
-        })
-        .catch(function () {
-          return [];
-        });
-    }
-
-    function fetchWithFallback(client, patientPath, directPath, expectedType, errBannerId, scopeName) {
-      var errBanner = document.getElementById(errBannerId);
-      if (errBanner) errBanner.hidden = true;
-
-      return client.patient.request(patientPath)
-        .then(function (bundle) {
-          return extractBundleResources(bundle, expectedType);
-        })
-        .catch(function () {
-          return client.request(directPath)
-            .then(function (bundle) {
-              return extractBundleResources(bundle, expectedType);
-            });
-        })
+    function extractBundleResources(b, type) { return ((b && Array.isArray(b.entry)) ? b.entry : []).map(function (e) { return e && e.resource; }).filter(function (r) { return r && r.resourceType === type; }); }
+    function fetchResourceArray(client, q, type) { return client.request(q).then(function (b) { return extractBundleResources(b, type); }).catch(function () { return []; }); }
+    function fetchWithFallback(client, pPath, dPath, type, errId, scope) {
+      var eb = document.getElementById(errId); if (eb) eb.hidden = true;
+      return client.patient.request(pPath).then(function (b) { return extractBundleResources(b, type); })
+        .catch(function () { return client.request(dPath).then(function (b) { return extractBundleResources(b, type); }); })
         .catch(function (err) {
-          if (errBanner) {
-            var statusCode = err && err.status;
-            if (statusCode === 401 || statusCode === 403) {
-              errBanner.textContent = expectedType + " permissions were not granted in this session (" + statusCode +
-                "). Click Sign out and launch again from launch.html to authorize " + scopeName + ".";
-            } else {
-              errBanner.textContent = "Could not retrieve " + expectedType + " records (" +
-                (err && err.message ? err.message : "server error") + ").";
-            }
-            errBanner.hidden = false;
+          if (eb) {
+            eb.textContent = (err && (err.status === 401 || err.status === 403)) ? (type + " permissions were not granted (" + err.status + "). Sign out and re-launch to authorize " + scope + ".") : ("Could not retrieve " + type + " records (" + (err && err.message ? err.message : "server error") + ").");
+            eb.hidden = false;
           }
           return [];
         });
     }
 
     function fetchAllClinicalData(client, patientId) {
-      var cleanId = String(patientId).replace(/^Patient\//, "");
-
-      var obsPromise = client.request("Observation?patient=" + encodeURIComponent(cleanId) + "&_sort=-date&_count=200")
-        .then(function (bundle) {
-          var observations = extractBundleResources(bundle, "Observation");
-          currentRecordState.observations = observations;
-          renderObservations(observations);
-        })
-        .catch(function (err) {
-          var obsError = document.getElementById("obs-error");
-          obsError.textContent = "Unable to load vital signs and labs right now. (" +
-            (err && err.message ? err.message : "Observation request failed") + ")";
-          obsError.hidden = false;
-        });
-
-      var allergiesPromise = fetchWithFallback(
-        client,
-        "AllergyIntolerance?_count=100",
-        "AllergyIntolerance?patient=" + encodeURIComponent(cleanId) + "&_count=100",
-        "AllergyIntolerance",
-        "allergies-error",
-        "AllergyIntolerance.read"
-      ).then(function (list) {
-        currentRecordState.allergies = list;
-        renderAllergies(list);
-      });
-
-      var medsPromise = fetchResourceArray(
-        client,
-        "MedicationRequest?patient=" + encodeURIComponent(cleanId) + "&_count=100",
-        "MedicationRequest"
-      ).then(function (list) {
-        currentRecordState.medications = list;
-        renderMedications(list);
-      });
-
-      var conditionsPromise = fetchResourceArray(
-        client,
-        "Condition?patient=" + encodeURIComponent(cleanId) + "&_count=100",
-        "Condition"
-      ).then(function (list) {
-        currentRecordState.conditions = list;
-        renderConditions(list);
-      });
-
-      var familyHistoryPromise = fetchWithFallback(
-        client,
-        "FamilyMemberHistory?_count=100",
-        "FamilyMemberHistory?patient=" + encodeURIComponent(cleanId) + "&_count=100",
-        "FamilyMemberHistory",
-        "family-history-error",
-        "FamilyMemberHistory.read"
-      ).then(function (list) {
-        currentRecordState.familyHistory = list;
-        renderFamilyHistory(list);
-      });
-
-      var encountersPromise = fetchWithFallback(
-        client,
-        "Encounter?_sort=-date&_count=100",
-        "Encounter?patient=" + encodeURIComponent(cleanId) + "&_sort=-date&_count=100",
-        "Encounter",
-        "encounters-error",
-        "Encounter.read"
-      ).then(function (list) {
-        currentRecordState.encounters = list;
-        renderEncounters(list);
-      });
-
-      var immunizationsPromise = fetchResourceArray(
-        client,
-        "Immunization?patient=" + encodeURIComponent(cleanId) + "&_count=100",
-        "Immunization"
-      ).then(function (list) {
-        currentRecordState.immunizations = list;
-        renderImmunizations(list);
-      });
-
+      var id = encodeURIComponent(String(patientId).replace(/^Patient\//, ""));
       return Promise.all([
-        obsPromise,
-        allergiesPromise,
-        medsPromise,
-        conditionsPromise,
-        familyHistoryPromise,
-        encountersPromise,
-        immunizationsPromise
+        client.request("Observation?patient=" + id + "&_sort=-date&_count=200").then(function (b) { currentRecordState.observations = extractBundleResources(b, "Observation"); renderObservations(currentRecordState.observations); }).catch(function (err) { var oe = document.getElementById("obs-error"); oe.textContent = "Unable to load vital signs and labs. (" + (err && err.message ? err.message : "request failed") + ")"; oe.hidden = false; }),
+        fetchWithFallback(client, "AllergyIntolerance?_count=100", "AllergyIntolerance?patient=" + id + "&_count=100", "AllergyIntolerance", "allergies-error", "AllergyIntolerance.read").then(function (l) { currentRecordState.allergies = l; renderAllergies(l); }),
+        fetchResourceArray(client, "MedicationRequest?patient=" + id + "&_count=100", "MedicationRequest").then(function (l) { currentRecordState.medications = l; renderMedications(l); }),
+        fetchResourceArray(client, "Condition?patient=" + id + "&_count=100", "Condition").then(function (l) { currentRecordState.conditions = l; renderConditions(l); }),
+        fetchWithFallback(client, "FamilyMemberHistory?_count=100", "FamilyMemberHistory?patient=" + id + "&_count=100", "FamilyMemberHistory", "family-history-error", "FamilyMemberHistory.read").then(function (l) { currentRecordState.familyHistory = l; renderFamilyHistory(l); }),
+        fetchWithFallback(client, "Encounter?_sort=-date&_count=100", "Encounter?patient=" + id + "&_sort=-date&_count=100", "Encounter", "encounters-error", "Encounter.read").then(function (l) { currentRecordState.encounters = l; renderEncounters(l); }),
+        fetchResourceArray(client, "Immunization?patient=" + id + "&_count=100", "Immunization").then(function (l) { currentRecordState.immunizations = l; renderImmunizations(l); })
       ]);
     }
 
+    function escapeXml(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
     function buildIPSBundle() {
-      var patient = currentRecordState.patient;
-      var nowIso = new Date().toISOString();
-      var patientRef = "Patient/" + (patient && patient.id ? patient.id : "unknown");
+      var p = currentRecordState.patient, nowIso = new Date().toISOString(), pRef = "Patient/" + (p && p.id ? p.id : "unknown");
+      function toRefs(list, t) { return (list || []).filter(function (r) { return r && r.id; }).map(function (r) { return { reference: t + "/" + r.id }; }); }
+      var ptAllergies = (currentRecordState.patientReportedAllergies || []).map(function (i) { return { resourceType: "AllergyIntolerance", id: i.id, clinicalStatus: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/allergyintolerance-clinical", code: "active" }] }, verificationStatus: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/allergyintolerance-verification", code: "unconfirmed" }] }, code: { text: i.text }, patient: { reference: pRef }, recordedDate: nowIso, note: [{ text: "Patient-reported at check-in" }] }; });
+      var ptMeds = (currentRecordState.patientReportedMeds || []).map(function (i) { return { resourceType: "MedicationRequest", id: i.id, status: "active", intent: "order", medicationCodeableConcept: { text: i.text }, subject: { reference: pRef }, authoredOn: nowIso, note: [{ text: "Patient-reported medication/OTC at check-in" }] }; });
+      var annMeds = (currentRecordState.medications || []).map(function (m, idx) {
+        var vs = currentRecordState.medVerification[m.id || ("med-" + idx)]; if (!vs) return m;
+        var cp = JSON.parse(JSON.stringify(m)); cp.note = Array.isArray(cp.note) ? cp.note : [];
+        cp.note.push({ text: vs === "taking" ? "Patient verified at check-in: Still actively taking" : "Patient reported at check-in: Stopped taking medication", time: nowIso }); return cp;
+      }).concat(ptMeds);
+      var allAllergies = (currentRecordState.allergies || []).concat(ptAllergies);
 
-      function toRefs(list, typeName) {
-        return (list || []).filter(function (r) { return r && r.id; }).map(function (r) {
-          return { reference: typeName + "/" + r.id };
-        });
-      }
+      var aSec = { title: "Allergies and Intolerances", code: { coding: [{ system: "http://loinc.org", code: "48765-2", display: "Allergies and adverse reactions Document" }] }, entry: toRefs(allAllergies, "AllergyIntolerance") };
+      if (currentRecordState.allergiesConfirmed) aSec.text = { status: "generated", div: "<div xmlns=\"http://www.w3.org/1999/xhtml\">Patient confirmed allergy status at check-in (" + nowIso + ").</div>" };
+      var mSec = { title: "Medication Summary", code: { coding: [{ system: "http://loinc.org", code: "10160-0", display: "History of Medication use Narrative" }] }, entry: toRefs(annMeds, "MedicationRequest") };
+      if (currentRecordState.noMedsConfirmed) mSec.text = { status: "generated", div: "<div xmlns=\"http://www.w3.org/1999/xhtml\">Patient confirmed no active medications at check-in (" + nowIso + ").</div>" };
+      var cSec = { title: "Problem List", code: { coding: [{ system: "http://loinc.org", code: "11450-4", display: "Problem list - Reported" }] }, entry: toRefs(currentRecordState.conditions, "Condition") };
+      if (currentRecordState.noConditionsConfirmed) cSec.text = { status: "generated", div: "<div xmlns=\"http://www.w3.org/1999/xhtml\">Patient confirmed no active conditions at check-in (" + nowIso + ").</div>" };
 
-      var annotatedMeds = (currentRecordState.medications || []).map(function (med, idx) {
-        var medKey = med.id || ("med-" + idx);
-        var verifyState = currentRecordState.medVerification[medKey];
-        if (!verifyState) return med;
+      var sections = [];
+      if (currentRecordState.chiefComplaint) sections.push({ title: "Reason for Visit (Patient-Reported)", code: { coding: [{ system: "http://loinc.org", code: "29299-5", display: "Reason for visit Narrative" }] }, text: { status: "additional", div: "<div xmlns=\"http://www.w3.org/1999/xhtml\">" + escapeXml(currentRecordState.chiefComplaint) + "</div>" } });
+      sections.push(aSec, mSec, cSec,
+        { title: "Family History", code: { coding: [{ system: "http://loinc.org", code: "10157-6", display: "History of family member diseases Narrative" }] }, entry: toRefs(currentRecordState.familyHistory, "FamilyMemberHistory") },
+        { title: "Results", code: { coding: [{ system: "http://loinc.org", code: "30954-2", display: "Relevant diagnostic tests/laboratory data Narrative" }] }, entry: toRefs(currentRecordState.observations, "Observation") },
+        { title: "Immunizations", code: { coding: [{ system: "http://loinc.org", code: "11369-6", display: "History of Immunization Narrative" }] }, entry: toRefs(currentRecordState.immunizations, "Immunization") },
+        { title: "History of Encounters", code: { coding: [{ system: "http://loinc.org", code: "46240-8", display: "History of Hospitalizations+Outpatient visits Narrative" }] }, entry: toRefs(currentRecordState.encounters.slice(0, 15), "Encounter") }
+      );
 
-        var copy = JSON.parse(JSON.stringify(med));
-        copy.note = Array.isArray(copy.note) ? copy.note : [];
-        copy.note.push({
-          text: verifyState === "taking"
-            ? "Patient verified at check-in: Still actively taking"
-            : "Patient reported at check-in: Stopped taking medication",
-          time: nowIso
-        });
-        return copy;
-      });
-
-      var allergySection = {
-        title: "Allergies and Intolerances",
-        code: { coding: [{ system: "http://loinc.org", code: "48765-2", display: "Allergies and adverse reactions Document" }] },
-        entry: toRefs(currentRecordState.allergies, "AllergyIntolerance")
-      };
-      if (currentRecordState.allergiesConfirmed) {
-        allergySection.text = {
-          status: "generated",
-          div: "<div xmlns=\"http://www.w3.org/1999/xhtml\">Patient confirmed allergy status at check-in (" + nowIso + ").</div>"
-        };
-      }
-
-      var medSection = {
-        title: "Medication Summary",
-        code: { coding: [{ system: "http://loinc.org", code: "10160-0", display: "History of Medication use Narrative" }] },
-        entry: toRefs(annotatedMeds, "MedicationRequest")
-      };
-      if (currentRecordState.noMedsConfirmed) {
-        medSection.text = {
-          status: "generated",
-          div: "<div xmlns=\"http://www.w3.org/1999/xhtml\">Patient confirmed no active medications at check-in (" + nowIso + ").</div>"
-        };
-      }
-
-      var conditionSection = {
-        title: "Problem List",
-        code: { coding: [{ system: "http://loinc.org", code: "11450-4", display: "Problem list - Reported" }] },
-        entry: toRefs(currentRecordState.conditions, "Condition")
-      };
-      if (currentRecordState.noConditionsConfirmed) {
-        conditionSection.text = {
-          status: "generated",
-          div: "<div xmlns=\"http://www.w3.org/1999/xhtml\">Patient confirmed no active conditions at check-in (" + nowIso + ").</div>"
-        };
-      }
-
-      var composition = {
-        resourceType: "Composition",
-        id: "ips-composition-" + Date.now(),
-        status: "final",
-        type: {
-          coding: [{
-            system: "http://loinc.org",
-            code: "60591-5",
-            display: "Patient summary Document"
-          }]
-        },
-        subject: { reference: patientRef },
-        date: nowIso,
-        author: [{ display: "Emergency & Urgent Care Summary SMART App" }],
-        title: "International Patient Summary — " + formatPatientName(patient),
-        section: [
-          allergySection,
-          medSection,
-          conditionSection,
-          {
-            title: "Family History",
-            code: { coding: [{ system: "http://loinc.org", code: "10157-6", display: "History of family member diseases Narrative" }] },
-            entry: toRefs(currentRecordState.familyHistory, "FamilyMemberHistory")
-          },
-          {
-            title: "Results",
-            code: { coding: [{ system: "http://loinc.org", code: "30954-2", display: "Relevant diagnostic tests/laboratory data Narrative" }] },
-            entry: toRefs(currentRecordState.observations, "Observation")
-          },
-          {
-            title: "Immunizations",
-            code: { coding: [{ system: "http://loinc.org", code: "11369-6", display: "History of Immunization Narrative" }] },
-            entry: toRefs(currentRecordState.immunizations, "Immunization")
-          },
-          {
-            title: "History of Encounters",
-            code: { coding: [{ system: "http://loinc.org", code: "46240-8", display: "History of Hospitalizations+Outpatient visits Narrative" }] },
-            entry: toRefs(currentRecordState.encounters.slice(0, 15), "Encounter")
-          }
-        ]
-      };
-
-      var allResources = [composition];
-      if (patient) {
-        allResources.push(patient);
-      }
-      allResources = allResources
-        .concat(currentRecordState.allergies)
-        .concat(annotatedMeds)
-        .concat(currentRecordState.conditions)
-        .concat(currentRecordState.familyHistory)
-        .concat(currentRecordState.observations.slice(0, 35))
-        .concat(currentRecordState.immunizations)
-        .concat(currentRecordState.encounters.slice(0, 15));
-
-      return {
-        resourceType: "Bundle",
-        id: "ips-bundle-" + Date.now(),
-        type: "document",
-        timestamp: nowIso,
-        entry: allResources.map(function (res) {
-          return {
-            fullUrl: "urn:uuid:" + (res.id || Math.random().toString(36).slice(2)),
-            resource: res
-          };
-        })
-      };
+      var comp = { resourceType: "Composition", id: "ips-composition-" + Date.now(), status: "final", type: { coding: [{ system: "http://loinc.org", code: "60591-5", display: "Patient summary Document" }] }, subject: { reference: pRef }, date: nowIso, author: [{ display: "Emergency & Urgent Care Summary SMART App" }], title: "International Patient Summary — " + formatPatientName(p), section: sections };
+      var allRes = [comp].concat(p ? [p] : [], allAllergies, annMeds, currentRecordState.conditions, currentRecordState.familyHistory, currentRecordState.observations.slice(0, 35), currentRecordState.immunizations, currentRecordState.encounters.slice(0, 15));
+      return { resourceType: "Bundle", id: "ips-bundle-" + Date.now(), type: "document", timestamp: nowIso, entry: allRes.map(function (r) { return { fullUrl: "urn:uuid:" + (r.id || Math.random().toString(36).slice(2)), resource: r }; }) };
     }
 
-    function toBase64Url(buffer) {
-      var bytes = buffer instanceof Uint8Array ? buffer : new Uint8Array(buffer);
-      var binary = "";
-      for (var i = 0; i < bytes.byteLength; i++) {
-        binary += String.fromCharCode(bytes[i]);
-      }
-      return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    function toBase64Url(buf) {
+      var bytes = buf instanceof Uint8Array ? buf : new Uint8Array(buf), bin = "";
+      for (var i = 0; i < bytes.byteLength; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
     }
 
     function createHealthLink() {
-      var btn = document.getElementById("create-shl-btn");
-      var statusEl = document.getElementById("shl-status");
-      var errEl = document.getElementById("shl-error");
-      var resultEl = document.getElementById("shl-result");
-
-      btn.disabled = true;
-      errEl.hidden = true;
-      resultEl.hidden = true;
-      statusEl.textContent = "Building IPS bundle, encrypting with 256-bit key, and creating SMART Health Link...";
-      statusEl.hidden = false;
-
+      var btn = document.getElementById("create-shl-btn"), statusEl = document.getElementById("shl-status"), errEl = document.getElementById("shl-error"), resEl = document.getElementById("shl-result");
+      btn.disabled = true; errEl.hidden = true; resEl.hidden = true;
+      statusEl.textContent = "Building IPS bundle, encrypting with 256-bit key, and creating SMART Health Link..."; statusEl.hidden = false;
       var ipsBundle = buildIPSBundle();
       document.getElementById("ips-json-preview").textContent = JSON.stringify(ipsBundle, null, 2);
-
-      var rawKey = crypto.getRandomValues(new Uint8Array(32));
-      var iv = crypto.getRandomValues(new Uint8Array(12));
-      var keyB64Url = toBase64Url(rawKey);
-      var encodedPlaintext = new TextEncoder().encode(JSON.stringify(ipsBundle));
+      var rawKey = crypto.getRandomValues(new Uint8Array(32)), iv = crypto.getRandomValues(new Uint8Array(12)), keyB64 = toBase64Url(rawKey), pt = new TextEncoder().encode(JSON.stringify(ipsBundle));
 
       crypto.subtle.importKey("raw", rawKey, { name: "AES-GCM" }, false, ["encrypt"])
-        .then(function (cryptoKey) {
-          return crypto.subtle.encrypt({ name: "AES-GCM", iv: iv }, cryptoKey, encodedPlaintext);
-        })
-        .then(function (cipherBuffer) {
-          var cipherBytes = new Uint8Array(cipherBuffer);
-          var tagLength = 16;
-          var bodyBytes = cipherBytes.slice(0, cipherBytes.length - tagLength);
-          var tagBytes = cipherBytes.slice(cipherBytes.length - tagLength);
-          var jweHeader = toBase64Url(new TextEncoder().encode(JSON.stringify({
-            alg: "dir",
-            enc: "A256GCM",
-            cty: "application/fhir+json"
-          })));
-          var compactJwe = jweHeader + ".." + toBase64Url(iv) + "." + toBase64Url(bodyBytes) + "." + toBase64Url(tagBytes);
-
-          return fetch(SHL_DEMO_SERVER, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              passcode: "",
-              exp: Math.floor(Date.now() / 1000) + 86400
-            })
-          }).then(function (res) {
-            if (!res.ok) {
-              throw new Error("SHLink server returned HTTP " + res.status);
-            }
-            return res.json();
-         }).then(function (manifestData) {
-            var manifestUrl = manifestData.url || (SHL_DEMO_SERVER + "/" + manifestData.id);
-            var uploadUrl = manifestUrl.replace(/\/$/, "") + "/file";
-
-            return fetch(uploadUrl, {
-              method: "POST",
-              headers: {
-                "Content-Type": "application/fhir+json",
-                "Authorization": "Bearer " + manifestData.managementToken
-              },
-              body: compactJwe
-            }).then(function (uploadRes) {
-              if (!uploadRes.ok) {
-                throw new Error("Encrypted payload upload failed (HTTP " + uploadRes.status + ")");
-              }
-              var shlPayload = {
-                url: manifestUrl,
-                key: keyB64Url,
-                v: 1,
-                label: "Emergency & Urgent Care IPS — " + formatPatientName(currentRecordState.patient)
-              };
-              return SHL_VIEWER_BASE + "shlink:/" + toBase64Url(new TextEncoder().encode(JSON.stringify(shlPayload)));
+        .then(function (k) { return crypto.subtle.encrypt({ name: "AES-GCM", iv: iv }, k, pt); })
+        .then(function (cb) {
+          var bytes = new Uint8Array(cb), body = bytes.slice(0, bytes.length - 16), tag = bytes.slice(bytes.length - 16);
+          var hdr = toBase64Url(new TextEncoder().encode(JSON.stringify({ alg: "dir", enc: "A256GCM", cty: "application/fhir+json" })));
+          var jwe = hdr + ".." + toBase64Url(iv) + "." + toBase64Url(body) + "." + toBase64Url(tag);
+          return fetch(SHL_DEMO_SERVER, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ passcode: "", exp: Math.floor(Date.now() / 1000) + 86400 }) })
+            .then(function (r) { if (!r.ok) throw new Error("SHLink server returned HTTP " + r.status); return r.json(); })
+            .then(function (md) {
+              var mUrl = md.url || (SHL_DEMO_SERVER + "/" + md.id);
+              return fetch(mUrl.replace(/\/$/, "") + "/file", { method: "POST", headers: { "Content-Type": "application/fhir+json", "Authorization": "Bearer " + md.managementToken }, body: jwe })
+                .then(function (ur) {
+                  if (!ur.ok) throw new Error("Encrypted payload upload failed (HTTP " + ur.status + ")");
+                  var payload = { url: mUrl, key: keyB64, v: 1, label: "Emergency & Urgent Care IPS — " + formatPatientName(currentRecordState.patient) };
+                  return SHL_VIEWER_BASE + "shlink:/" + toBase64Url(new TextEncoder().encode(JSON.stringify(payload)));
+                });
             });
-          });
         })
-        .then(function (shlinkUri) {
-          statusEl.hidden = true;
-          drawQRCode(shlinkUri);
-          resultEl.hidden = false;
-          btn.disabled = false;
-        })
+        .then(function (uri) { statusEl.hidden = true; drawQRCode(uri); resEl.hidden = false; btn.disabled = false; })
         .catch(function (err) {
           statusEl.hidden = true;
-          errEl.textContent = "Could not publish to the external SHLink demo server (" +
-            (err && err.message ? err.message : "network error") +
-            "). Your IPS Bundle JSON was still generated and can be inspected below.";
+          errEl.textContent = "Could not publish to the external SHLink demo server (" + (err && err.message ? err.message : "network error") + "). Your IPS Bundle JSON was still generated and can be inspected below.";
           errEl.hidden = false;
-
-          var fallbackPayload = {
-            url: "https://example.org/shl/demo-manifest",
-            key: keyB64Url,
-            label: "Emergency & Urgent Care IPS — " + formatPatientName(currentRecordState.patient)
-          };
-          var fallbackUri = "shlink:/" + toBase64Url(new TextEncoder().encode(JSON.stringify(fallbackPayload)));
-          drawQRCode(fallbackUri);
-          resultEl.hidden = false;
-          btn.disabled = false;
+          var fb = { url: "https://example.org/shl/demo-manifest", key: keyB64, label: "Emergency & Urgent Care IPS — " + formatPatientName(currentRecordState.patient) };
+          drawQRCode("shlink:/" + toBase64Url(new TextEncoder().encode(JSON.stringify(fb))));
+          resEl.hidden = false; btn.disabled = false;
         });
     }
 
-    function drawQRCode(shlinkUri) {
-      var qrContainer = document.getElementById("qr-container");
-      qrContainer.innerHTML = "";
-      document.getElementById("shl-uri-display").textContent = shlinkUri;
-
-      if (typeof QRCode === "function") {
-        new QRCode(qrContainer, {
-          text: shlinkUri,
-          width: 200,
-          height: 200,
-          colorDark: "#0f172a",
-          colorLight: "#ffffff",
-          correctLevel: QRCode.CorrectLevel.M
-        });
-      } else {
-        qrContainer.textContent = "QR library failed to load.";
-      }
+    function drawQRCode(uri) {
+      var qr = document.getElementById("qr-container"); qr.innerHTML = "";
+      document.getElementById("shl-uri-display").textContent = uri;
+      if (typeof QRCode === "function") new QRCode(qr, { text: uri, width: 200, height: 200, colorDark: "#0f172a", colorLight: "#ffffff", correctLevel: QRCode.CorrectLevel.M });
+      else qr.textContent = "QR library failed to load.";
     }
-
     document.getElementById("create-shl-btn").addEventListener("click", createHealthLink);
-
     document.getElementById("copy-shl-btn").addEventListener("click", function () {
-      var text = document.getElementById("shl-uri-display").textContent;
-      if (navigator.clipboard && text) {
-        navigator.clipboard.writeText(text);
-        this.textContent = "Copied!";
-        var btn = this;
-        setTimeout(function () { btn.textContent = "Copy Link"; }, 2000);
-      }
+      var t = document.getElementById("shl-uri-display").textContent;
+      if (navigator.clipboard && t) { navigator.clipboard.writeText(t); this.textContent = "Copied!"; var b = this; setTimeout(function () { b.textContent = "Copy Link"; }, 2000); }
     });
 
     function signOut() {
-      try {
-        sessionStorage.clear();
-      } catch (e) {}
+      try { sessionStorage.clear(); } catch (e) {}
       showUnmaskedIds = false;
-      currentRecordState = {
-        patient: null,
-        allergies: [],
-        medications: [],
-        conditions: [],
-        familyHistory: [],
-        encounters: [],
-        observations: [],
-        immunizations: [],
-        allergiesConfirmed: false,
-        noMedsConfirmed: false,
-        noConditionsConfirmed: false,
-        medVerification: {}
-      };
-      document.getElementById("record-view").hidden = true;
-      document.getElementById("loading-banner").hidden = true;
-      document.getElementById("page-error").hidden = true;
-      document.getElementById("sign-out-btn").hidden = true;
-      document.getElementById("page-title").textContent = "Patient Health Record";
-      document.title = "Emergency & Urgent Care Health Summary";
+      currentRecordState = { patient: null, allergies: [], medications: [], conditions: [], familyHistory: [], encounters: [], observations: [], immunizations: [], allergiesConfirmed: false, noMedsConfirmed: false, noConditionsConfirmed: false, medVerification: {}, chiefComplaint: "", patientReportedAllergies: [], patientReportedMeds: [] };
+      document.getElementById("chief-complaint-input").value = "";
+      document.getElementById("record-view").hidden = true; document.getElementById("loading-banner").hidden = true; document.getElementById("page-error").hidden = true;
+      document.getElementById("sign-out-btn").hidden = true; document.getElementById("print-summary-btn").hidden = true;
+      document.getElementById("page-title").textContent = "Patient Health Record"; document.title = "Emergency & Urgent Care Health Summary";
       document.getElementById("signed-out-view").hidden = false;
     }
-
     document.getElementById("sign-out-btn").addEventListener("click", signOut);
 
-    var urlParams = new URLSearchParams(window.location.search);
-    var oauthError = urlParams.get("error");
-    var oauthErrorDesc = urlParams.get("error_description");
-
+    var urlParams = new URLSearchParams(window.location.search), oauthError = urlParams.get("error"), oauthErrorDesc = urlParams.get("error_description");
     if (oauthError) {
-      try {
-        sessionStorage.clear();
-      } catch (e) {}
+      try { sessionStorage.clear(); } catch (e) {}
       document.getElementById("loading-banner").hidden = true;
-      var pageError = document.getElementById("page-error");
-      pageError.textContent = "Authorization failed (" + oauthError + "): " +
-        (oauthErrorDesc || "The authorization server rejected the request.");
-      pageError.hidden = false;
-      document.getElementById("signed-out-view").hidden = false;
+      var pe = document.getElementById("page-error");
+      pe.textContent = "Authorization failed (" + oauthError + "): " + (oauthErrorDesc || "The authorization server rejected the request.");
+      pe.hidden = false; document.getElementById("signed-out-view").hidden = false;
     } else {
       FHIR.oauth2.ready()
         .then(function (client) {
           document.getElementById("sign-out-btn").hidden = false;
-
+          document.getElementById("print-summary-btn").hidden = false;
           return client.patient.read().then(function (patient) {
             currentRecordState.patient = patient;
             renderPatientIdentity(patient);
             document.getElementById("record-view").hidden = false;
-
-            var patientId = (patient && patient.id) || client.patient.id;
-            if (!patientId) {
-              throw new Error("Authorized patient ID was not returned by the server.");
-            }
-            return fetchAllClinicalData(client, patientId);
+            var pid = (patient && patient.id) || client.patient.id;
+            if (!pid) throw new Error("Authorized patient ID was not returned by the server.");
+            return fetchAllClinicalData(client, pid);
           });
         })
-        .then(function () {
-          document.getElementById("loading-banner").hidden = true;
-        })
+        .then(function () { document.getElementById("loading-banner").hidden = true; })
         .catch(function (err) {
           document.getElementById("loading-banner").hidden = true;
-          var isNotSignedIn = !sessionStorage.getItem("SMART_KEY") &&
-                              err && /No 'state' parameter|not found/i.test(err.message || "");
-
-          if (isNotSignedIn) {
-            document.getElementById("signed-out-view").hidden = false;
-          } else {
-            var pageError = document.getElementById("page-error");
-            var statusNote = (err && err.status === 401)
-              ? "Your session or access token has expired (401 Unauthorized). Please sign in again."
-              : (err && err.message ? err.message : "Authorization or patient read failed.");
-            pageError.textContent = "Could not load the patient record: " + statusNote;
-            pageError.hidden = false;
-            document.getElementById("signed-out-view").hidden = false;
+          var isNotSignedIn = !sessionStorage.getItem("SMART_KEY") && err && /No 'state' parameter|not found/i.test(err.message || "");
+          if (isNotSignedIn) { document.getElementById("signed-out-view").hidden = false; }
+          else {
+            var pe = document.getElementById("page-error");
+            pe.textContent = "Could not load the patient record: " + ((err && err.status === 401) ? "Your session or access token has expired (401 Unauthorized). Please sign in again." : (err && err.message ? err.message : "Authorization or patient read failed."));
+            pe.hidden = false; document.getElementById("signed-out-view").hidden = false;
           }
         });
     }
