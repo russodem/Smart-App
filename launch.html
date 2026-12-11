@@ -52,31 +52,14 @@
     } catch (e) {}
 
     var urlParams = new URLSearchParams(window.location.search);
-    var launchToken = urlParams.get("launch");
-    var hasEhrLaunch = Boolean(launchToken && launchToken.trim() !== "");
-
-    var resourceScopes = [
-      "openid",
-      "fhirUser",
-      "patient/Patient.read",
-      "patient/Observation.read",
-      "patient/AllergyIntolerance.read",
-      "patient/Condition.read",
-      "patient/MedicationRequest.read",
-      "patient/Immunization.read",
-      "patient/Encounter.read",
-      "patient/FamilyMemberHistory.read"
-    ];
-
-    // Only include launch/patient when an actual EHR launch token is present
-    var scopeString = (hasEhrLaunch ? "launch/patient " : "") + resourceScopes.join(" ");
 
     var authOptions = {
       clientId: "my_web_app",
-      scope: scopeString,
+      scope: "launch/patient openid fhirUser patient/Patient.read patient/Observation.read patient/AllergyIntolerance.read patient/Condition.read patient/MedicationRequest.read patient/Immunization.read patient/Encounter.read patient/FamilyMemberHistory.read",
       redirectUri: "index.html"
     };
 
+    // If launched directly without an EHR ?iss= parameter, target the SMART Health IT R4 sandbox
     if (!urlParams.get("iss") && !urlParams.get("fhirServiceUrl")) {
       authOptions.iss = "https://launch.smarthealthit.org/v/r4/fhir";
     }
