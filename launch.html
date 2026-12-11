@@ -51,23 +51,16 @@
     } catch (e) {}
 
     var urlParams = new URLSearchParams(window.location.search);
-    var hasIss = Boolean(urlParams.get("iss"));
-    var hasLaunch = Boolean(urlParams.get("launch"));
-
-    var baseScopes = "openid fhirUser patient/Patient.read patient/Observation.read patient/AllergyIntolerance.read patient/Condition.read patient/MedicationRequest.read patient/Immunization.read patient/Encounter.read patient/FamilyMemberHistory.read";
 
     var authOptions = {
       clientId: "my_web_app",
+      scope: "launch/patient openid fhirUser patient/Patient.read patient/Observation.read patient/AllergyIntolerance.read patient/Condition.read patient/MedicationRequest.read patient/Immunization.read patient/Encounter.read patient/FamilyMemberHistory.read",
       redirectUri: "index.html"
     };
 
-    if (hasIss && hasLaunch) {
-      // EHR Launch from SMART Launcher (iss & launch params already in URL)
-      authOptions.scope = "launch/patient " + baseScopes;
-    } else {
-      // Direct Standalone Launch (use fhirServiceUrl so fhirclient never sends a blank launch param)
-      authOptions.fhirServiceUrl = "https://launch.smarthealthit.org/v/r4/fhir";
-      authOptions.scope = baseScopes;
+    // If opened directly (standalone), use SMART Health IT's Patient Standalone Launch (Option 3) URL
+    if (!urlParams.get("iss")) {
+      authOptions.iss = "https://launch.smarthealthit.org/v/r4/sim/WzMsIiIsIiIsIkFVVE8iLDAsMCwwLCIiLCIiLCIiLCIiLCIiLCIiLCIiLDAsMV0/fhir";
     }
 
     FHIR.oauth2.authorize(authOptions).catch(function (err) {
