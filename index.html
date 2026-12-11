@@ -319,16 +319,31 @@
             </form>
           </section>
 
-          <section id="family-history-card" class="card" aria-labelledby="family-history-heading">
+         <section id="family-history-card" class="card" aria-labelledby="family-history-heading">
             <div class="section-header-row">
               <h2 id="family-history-heading">Pertinent Family History</h2>
               <span class="section-window-tag">First-degree &amp; relatives</span>
-            </div>
             </div>
             <div id="family-history-error" class="banner banner-error" role="alert" hidden></div>
             <p id="family-history-empty" class="item-meta">No family medical history documented in this record.</p>
             <ul id="family-history-list" class="clinical-list" hidden></ul>
           </section>
+        </div>
+      </div>
+
+      <section id="encounters-card" class="card span-full" aria-labelledby="encounters-heading">
+        <div class="section-header-row">
+          <h2 id="encounters-heading">Recent Visits &amp; Encounters</h2>
+          <span class="section-window-tag">Last 2 years</span>
+        </div>
+        <div id="encounters-error" class="banner banner-error" role="alert" hidden></div>
+        <p id="encounters-empty" class="item-meta">No healthcare visits recorded in the past 2 years.</p>
+        <ul id="encounters-list" class="clinical-list" hidden></ul>
+        <details id="older-encounters-drawer" class="section-drawer" hidden>
+          <summary id="older-encounters-summary">View Older Visits (&gt; 2 years ago)</summary>
+          <div class="drawer-content"><ul id="older-encounters-list" class="clinical-list"></ul></div>
+        </details>
+      </section>
 
          
 <section id="encounters-card" class="card span-full" aria-labelledby="encounters-heading">
